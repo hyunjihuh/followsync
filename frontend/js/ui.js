@@ -1,0 +1,36 @@
+// Rendering only. The interaction design team can rewrite this freely,
+// as long as main.js can still call these functions.
+
+const $ = id => document.getElementById(id);
+const fmt = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+export function renderSteps(tutorial, cur, onPick) {
+  const el = $('steps');
+  el.innerHTML = (tutorial?.steps || []).map((s, i) => `
+    <li class="${i === cur ? 'on' : ''} ${i < cur ? 'done' : ''}" data-i="${i}">
+      <span class="n">${i < cur ? '✓' : s.index}</span>
+      <div><b>${esc(s.title)}</b><div class="goal">${esc(s.goal)}</div></div>
+      <span class="mute">${fmt(s.start)}–${fmt(s.end)}</span>
+    </li>`).join('');
+  el.onclick = e => { const li = e.target.closest('li'); if (li) onPick(+li.dataset.i); };
+}
+
+export function setStatus(state, text) {
+  $('status').dataset.state = state;
+  $('statusText').textContent = text;
+}
+
+const rows = [];
+export function addLog({ result, step }) {
+  rows.unshift({ t: new Date().toLocaleTimeString(), step: step.index, ...result });
+  const n = rows.length, avg = Math.round(rows.reduce((a, r) => a + (r.latency_ms || 0), 0) / n);
+  $('stat').textContent = `${n} checks · avg ${avg} ms`;
+  $('log').innerHTML = rows.slice(0, 80).map(r =>
+    `<div class="${r.completed ? 'ok' : 'no'}">${r.t} · step ${r.step} · ${r.completed ? 'done' : 'not yet'} (${r.confidence.toFixed(2)}) ${esc(r.reason)} · ${r.latency_ms} ms</div>`
+  ).join('');
+}
+
+export function setMode(health) {
+  $('mode').textContent = health.mock ? 'mock mode' : health.check_model;
+}

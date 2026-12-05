@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FollowSync</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<!-- Placeholder layout. The interaction design team owns this file, css/ and js/ui.js. -->
+<header>
+  <b class="logo">FollowSync</b>
+  <input id="url" placeholder="Paste a YouTube tutorial link">
+  <button id="analyze">Analyze</button>
+  <span id="mode" class="tag"></span>
+</header>
+
+<main>
+  <section class="col-main">
+    <div class="card">
+      <div id="player"></div>
+      <div id="status" class="status"><span class="dot"></span><span id="statusText">Paste a link to start</span></div>
+      <div class="row">
+        <button id="start" disabled>Start</button>
+        <button class="ghost" id="back" disabled>Back</button>
+        <button class="ghost" id="replay" disabled>Replay</button>
+        <button class="ghost" id="next" disabled>Next</button>
+        <label class="mute"><input type="checkbox" id="auto" checked> Auto check</label>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Steps</h3>
+      <ol id="steps" class="steps"></ol>
+    </div>
+  </section>
+
+  <aside class="col-side">
+    <div class="card">
+      <h3>Camera</h3>
+      <video id="cam" autoplay playsinline muted></video>
+      <div class="row">
+        <select id="camSel"></select>
+        <button class="ghost" id="camOn">Camera on</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Check log <span class="mute" id="stat"></span></h3>
+      <div id="log" class="log"></div>
+    </div>
+  </aside>
+</main>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

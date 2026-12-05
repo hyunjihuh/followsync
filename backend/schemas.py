@@ -1,0 +1,57 @@
+"""Shared data contract. Every part of the app reads and writes these shapes.
+
+Change a field here only after telling the team: the frontend (frontend/js/api.js)
+and both backend parts depend on it. See docs/data-contract.md.
+"""
+from typing import List, Literal, Optional
+
+from pydantic import BaseModel, Field
+
+
+# ---------- Tutorial (output of Analyze, input of everything else) ----------
+
+class Source(BaseModel):
+    type: Literal["youtube", "file"] = "youtube"
+    url: str
+    video_id: str
+    title: Optional[str] = None
+    duration: Optional[float] = None  # seconds
+
+
+class Step(BaseModel):
+    index: int = Field(..., description="1-based step number")
+    title: str = Field(..., description="Short label shown in the UI, e.g. 'Fold in half'")
+    goal: str = Field(..., description="What the paper looks like when this step is done. Used by Check.")
+    start: float = Field(..., description="Segment start in seconds")
+    end: float = Field(..., description="Segment end in seconds")
+    ref_frames: List[str] = Field(default_factory=list,
+                                  description="URLs of reference frames: start, mid-fold, completed")
+
+
+class Tutorial(BaseModel):
+    id: str
+    source: Source
+    steps: List[Step]
+    created_by: Literal["pipeline", "sample", "manual"] = "pipeline"
+    version: int = 1
+
+
+class AnalyzeRequest(BaseModel):
+    url: str
+    force: bool = False  # ignore cache and re-analyze
+
+
+# ---------- Check (webcam frame -> is the current step done?) ----------
+
+class CheckRequest(BaseModel):
+    tutorial_id: str
+    step_index: int
+    image: str = Field(..., description="Webcam frame as a data URL (image/jpeg;base64,...)")
+
+
+class CheckResult(BaseModel):
+    completed: bool
+    confidence: float = Field(..., ge=0, le=1)
+    reason: str = ""
+    latency_ms: int = 0
+    mock: bool = False

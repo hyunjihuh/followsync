@@ -1,0 +1,86 @@
+{
+  "id": "b29eyGD81LQ",
+  "source": {
+    "type": "youtube",
+    "url": "https://www.youtube.com/watch?v=b29eyGD81LQ",
+    "video_id": "b29eyGD81LQ",
+    "title": "Origami jumping frog (sample used in the W14 PoC)",
+    "duration": null
+  },
+  "steps": [
+    {
+      "index": 1,
+      "title": "Step 1",
+      "goal": "PLACEHOLDER - describe what the paper looks like when step 1 is done (to be filled by Analyze)",
+      "start": 5,
+      "end": 30,
+      "ref_frames": []
+    },
+    {
+      "index": 2,
+      "title": "Step 2",
+      "goal": "PLACEHOLDER - describe what the paper looks like when step 2 is done (to be filled by Analyze)",
+      "start": 30,
+      "end": 65,
+      "ref_frames": []
+    },
+    {
+      "index": 3,
+      "title": "Step 3",
+      "goal": "PLACEHOLDER - describe what the paper looks like when step 3 is done (to be filled by Analyze)",
+      "start": 65,
+      "end": 95,
+      "ref_frames": []
+    },
+    {
+      "index": 4,
+      "title": "Step 4",
+      "goal": "PLACEHOLDER - describe what the paper looks like when step 4 is done (to be filled by Analyze)",
+      "start": 95,
+      "end": 120,
+      "ref_frames": []
+    },
+    {
+      "index": 5,
+      "title": "Step 5",
+      "goal": "PLACEHOLDER - describe what the paper looks like when step 5 is done (to be filled by Analyze)",
+      "start": 120,
+      "end": 138,
+      "ref_frames": []
+    },
+    {
+      "index": 6,
+      "title": "Step 6",
+      "goal": "PLACEHOLDER - describe what the paper looks like when step 6 is done (to be filled by Analyze)",
+      "start": 138,
+      "end": 163,
+      "ref_frames": []
+    },
+    {
+      "index": 7,
+      "title": "Step 7",
+      "goal": "PLACEHOLDER - describe what the paper looks like when step 7 is done (to be filled by Analyze)",
+      "start": 163,
+      "end": 203,
+      "ref_frames": []
+    },
+    {
+      "index": 8,
+      "title": "Step 8",
+      "goal": "PLACEHOLDER - describe what the paper looks like when step 8 is done (to be filled by Analyze)",
+      "start": 203,
+      "end": 218,
+      "ref_frames": []
+    },
+    {
+      "index": 9,
+      "title": "Step 9",
+      "goal": "PLACEHOLDER - describe what the paper looks like when step 9 is done (to be filled by Analyze)",
+      "start": 218,
+      "end": 238,
+      "ref_frames": []
+    }
+  ],
+  "created_by": "sample",
+  "version": 1
+}

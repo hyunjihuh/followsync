@@ -1,6 +1,6 @@
 """Check: one webcam frame + the current step -> is the step done?
 
-Owner: step matching / sync
+Owner: 단계 연동
 
 Ported from the W14 PoC. Changes based on the feasibility test:
   - compares with the CURRENT step only (next-step text confused the check)

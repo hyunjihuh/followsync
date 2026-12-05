@@ -1,4 +1,4 @@
-// Rendering only. The interaction design team can rewrite this freely,
+// Rendering only. 인터랙션 담당이 자유롭게 바꿔도 됩니다,
 // as long as main.js can still call these functions.
 
 const $ = id => document.getElementById(id);

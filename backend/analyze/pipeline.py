@@ -1,6 +1,6 @@
 """Analyze: YouTube link -> Tutorial (steps with time ranges + reference frames).
 
-Owner: Hyunji (video analysis)
+Owner: 영상 분석 (현지)
 
 Pipeline
   1. fetch_video      yt-dlp downloads a low-res copy             [working]

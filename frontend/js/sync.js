@@ -1,5 +1,5 @@
 // Playback sync: loop the current step until it is confirmed done, then move on.
-// Owner: step matching / sync. UI only listens to the events below.
+// Owner: 단계 연동. UI only listens to the events below.
 //
 // Events (sync.on(name, fn)):
 //   step    {index, step}            current step changed

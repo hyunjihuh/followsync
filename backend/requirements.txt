@@ -2,5 +2,7 @@ fastapi>=0.110
 uvicorn[standard]>=0.29
 openai>=1.40
 python-dotenv>=1.0
-yt-dlp>=2024.8.6
+yt-dlp[default]>=2025.11.12
+deno>=2.4
 imageio-ffmpeg>=0.5
+pillow

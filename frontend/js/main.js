@@ -27,6 +27,12 @@ $('analyze').onclick = async () => {
   const url = $('url').value.trim();
   if (!url) return;
   ui.setStatus('checking', 'Analyzing video…');
+  // Show which stage the backend is in while the (30 s or so) analysis runs.
+  const vid = (url.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/) || [])[1];
+  const poll = vid && setInterval(async () => {
+    const p = await api.analyzeStatus(vid).catch(() => null);
+    if (p && p.detail && !['done', 'idle', 'error'].includes(p.stage)) ui.setStatus('checking', p.detail + '…');
+  }, 1000);
   try {
     tutorial = await api.analyze(url);
     sync.setTutorial(tutorial);
@@ -35,6 +41,8 @@ $('analyze').onclick = async () => {
     enable(true);
   } catch (e) {
     ui.setStatus('error', e.message);
+  } finally {
+    clearInterval(poll);
   }
 };
 

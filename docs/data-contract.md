@@ -46,6 +46,11 @@ Response
 - `goal` describes the finished state of the step. Check compares the webcam against it, so write what is **visible**, not the action
 - `ref_frames` = [start, mid-fold, completed]. Check uses the last one
 - `created_by`: `pipeline` (analyzed), `sample` (mock fallback), `manual` (hand-edited)
+- Steps where the paper doesn't visibly change (flipping it over) are merged into the next step, so every step can be checked by camera
+- Segments are back to back: a step's `end` is usually the next step's `start`
+
+While `POST /api/analyze` runs (about 30 s to 1 min for a new video), `GET /api/analyze/status/<video_id>` returns
+`{ "stage": "download" | "frames" | "segment" | "refine" | "done" | "error" | "idle", "detail": "Refining 12 steps (2/3)" }`.
 
 ## Check — `POST /api/check`
 

@@ -3,9 +3,9 @@
 Owner: 영상 분석 (현지)
 
 Pipeline
-  1. fetch_video      yt-dlp downloads a low-res copy (+ captions if any)
+  1. fetch_video      yt-dlp downloads a low-res copy (+ captions, chapters, description)
   2. extract_frames   FFmpeg samples 1 frame per second with timestamps
-  3. segment_steps    GPT looks at frames (+ captions) and returns steps
+  3. segment_steps    GPT looks at frames (+ those hints) and returns steps
   4. pick_ref_frames  start / mid-fold / completed frame for each step
   5. save             data/tutorials/<video_id>/tutorial.json
 
@@ -63,6 +63,11 @@ def fetch_video(url: str, out_dir: Path) -> Tuple[Path, dict]:
         info = ydl.extract_info(url, download=True)
         path = Path(ydl.prepare_filename(info))
     meta = {"title": info.get("title"), "duration": info.get("duration")}
+    hints = {
+        "description": (info.get("description") or "")[:3000],
+        "chapters": [(c.get("start_time"), c.get("end_time"), c.get("title")) for c in (info.get("chapters") or [])],
+    }
+    (out_dir / "hints.json").write_text(json.dumps(hints, ensure_ascii=False, indent=2), encoding="utf-8")
     return path, meta
 
 
@@ -130,7 +135,9 @@ SEGMENT_SCHEMA = {
 SEGMENT_PROMPT = """You split a hands-on video tutorial (e.g. origami) into steps a beginner can follow one at a time.
 Video title: {title}
 Duration: {duration} seconds
-You get frames sampled every {interval:.1f} s, each labeled with its timestamp{caption_note}.
+You get frames sampled every {interval:.1f} s, each labeled with its timestamp{hint_note}.
+Use chapters, captions and the description as hints for where steps are and what they are called,
+but trust the frames for the exact start, end and finished shape.
 
 Return the steps in order. For each step:
 - title: short action label, max 6 words (e.g. "Fold the top corners down")
@@ -170,7 +177,13 @@ def _call_model(content: list) -> dict:
     return json.loads(res.output_text)
 
 
-def segment_steps(frames: List[Frame], meta: dict, captions: Optional[List[Tuple[float, str]]] = None) -> List[dict]:
+def read_hints(out_dir: Path) -> dict:
+    p = out_dir / "hints.json"
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+
+
+def segment_steps(frames: List[Frame], meta: dict, captions: Optional[List[Tuple[float, str]]] = None,
+                  hints: Optional[dict] = None) -> List[dict]:
     """Ask the model for step boundaries and a checkable 'goal' per step."""
     if not frames:
         raise ValueError("No frames to analyze")
@@ -178,13 +191,19 @@ def segment_steps(frames: List[Frame], meta: dict, captions: Optional[List[Tuple
     duration = meta.get("duration") or frames[-1][0]
     interval = duration / max(len(picked), 1)
 
-    caption_note = ""
-    if captions:
-        caption_note = ", plus the spoken captions with timestamps"
+    hints = hints or {}
+    extra = [name for name, ok in (("chapters", hints.get("chapters")), ("captions", captions),
+                                   ("the video description", hints.get("description"))) if ok]
+    hint_note = (", plus " + ", ".join(extra)) if extra else ""
 
     content = [{"type": "input_text", "text": SEGMENT_PROMPT.format(
         title=meta.get("title") or "unknown", duration=round(duration), interval=interval,
-        caption_note=caption_note, min_step=MIN_STEP_SEC)}]
+        hint_note=hint_note, min_step=MIN_STEP_SEC)}]
+    if hints.get("chapters"):
+        content.append({"type": "input_text", "text": "Chapters:\n" + "\n".join(
+            f"[{a or 0:.0f}s-{(str(round(b)) + 's') if b else 'end'}] {t}" for a, b, t in hints["chapters"])})
+    if hints.get("description"):
+        content.append({"type": "input_text", "text": "Description:\n" + hints["description"]})
     if captions:
         cap_text = "\n".join(f"[{t:.0f}s] {txt}" for t, txt in captions)[:12000]
         content.append({"type": "input_text", "text": "Captions:\n" + cap_text})
@@ -275,7 +294,7 @@ def analyze(url: str, force: bool = False) -> Tutorial:
     d = work_dir(vid)
     video, meta = fetch_video(url, d)
     frames = extract_frames(video, d)
-    raw_steps = segment_steps(frames, meta, read_captions(d))
+    raw_steps = segment_steps(frames, meta, read_captions(d), read_hints(d))
 
     steps = [
         Step(index=i + 1, title=s["title"], goal=s["goal"], start=s["start"], end=s["end"],

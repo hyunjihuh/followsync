@@ -15,6 +15,8 @@ export const api = {
   health: () => fetch('/api/health').then(r => r.json()),
   /** @returns {Promise<Tutorial>} */
   analyze: (url, force = false) => post('/api/analyze', { url, force }),
+  /** Stage of a running analysis: { stage: 'download'|'frames'|'segment'|'refine'|'done'|'error'|'idle', detail } */
+  analyzeStatus: videoId => fetch(`/api/analyze/status/${videoId}`).then(r => r.json()),
   /** @returns {Promise<CheckResult>} */
   check: (tutorialId, stepIndex, image) =>
     post('/api/check', { tutorial_id: tutorialId, step_index: stepIndex, image }),

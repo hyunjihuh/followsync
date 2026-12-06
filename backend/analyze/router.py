@@ -18,6 +18,12 @@ def analyze(req: AnalyzeRequest):
         raise HTTPException(502, f"Analyze failed: {e}")
 
 
+@router.get("/analyze/status/{video_id}")
+def analyze_status(video_id: str):
+    """Which stage a running analysis is in: download, frames, segment, refine, done, error (or idle)."""
+    return pipeline.progress(video_id)
+
+
 @router.get("/tutorials/{tutorial_id}", response_model=Tutorial)
 def get_tutorial(tutorial_id: str):
     t = pipeline.load_cached(tutorial_id)

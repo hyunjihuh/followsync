@@ -36,8 +36,13 @@ def main():
         print(f"\n== {url}")
         d = P.work_dir(vid)
         t0 = time.time()
-        video, meta = P.fetch_video(url, d)
-        frames = P.extract_frames(video, d)
+        try:
+            video, meta = P.fetch_video(url, d)
+            frames = P.extract_frames(video, d)
+        except Exception as e:
+            print(f"  download failed: {e}")
+            lines += [f"## {url}", "", f"download failed: {e}", ""]
+            continue
         caps, hints = P.read_captions(d), P.read_hints(d)
         prep = time.time() - t0
         lines += [f"## {meta.get('title')}", url, "",

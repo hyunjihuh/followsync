@@ -55,23 +55,28 @@ def work_dir(video_id: str) -> Path:
 
 # 1 ---------------------------------------------------------------------------
 def fetch_video(url: str, out_dir: Path) -> Tuple[Path, dict]:
-    """Download a small copy (<=480p) and English/Korean captions when available."""
+    """Download a small copy (<=480p), then try captions separately so a caption error never blocks the video."""
     import yt_dlp
 
-    opts = {
-        "format": "bv*[height<=480][ext=mp4]/b[height<=480]/b",
-        "outtmpl": str(out_dir / "video.%(ext)s"),
-        "quiet": True,
-        "noplaylist": True,
-        "writesubtitles": True,
-        "writeautomaticsub": True,
-        "subtitleslangs": ["en", "en-orig", "ko"],
-        "subtitlesformat": "vtt",
-        "ignoreerrors": "only_download",  # missing captions should not stop the download
-    }
-    with yt_dlp.YoutubeDL(opts) as ydl:
+    base = {"quiet": True, "noprogress": True, "noplaylist": True, "ffmpeg_location": ffmpeg_exe(),
+            "outtmpl": str(out_dir / "video.%(ext)s")}
+    with yt_dlp.YoutubeDL({**base, "format": "bv*[height<=480][ext=mp4]/b[height<=480]/b"}) as ydl:
         info = ydl.extract_info(url, download=True)
         path = Path(ydl.prepare_filename(info))
+
+    # Captions are optional hints. YouTube often rate-limits these (HTTP 429), so failures are ignored.
+    if not list(out_dir.glob("video*.vtt")):
+        for langs in (["en"], ["en-orig"], ["ko"]):
+            try:
+                with yt_dlp.YoutubeDL({**base, "skip_download": True, "writesubtitles": True,
+                                       "writeautomaticsub": True, "subtitleslangs": langs,
+                                       "subtitlesformat": "vtt", "ignoreerrors": True}) as ydl:
+                    ydl.extract_info(url, download=True)
+            except Exception:
+                pass
+            if list(out_dir.glob("video*.vtt")):
+                break
+
     meta = {"title": info.get("title"), "duration": info.get("duration")}
     hints = {
         "description": (info.get("description") or "")[:3000],

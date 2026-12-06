@@ -14,6 +14,7 @@ MOCK mode (no API key) skips all of this and returns the sample tutorial.
 import base64
 import json
 import re
+import shutil
 import subprocess
 from pathlib import Path
 from typing import List, Optional, Tuple
@@ -28,6 +29,15 @@ Frame = Tuple[float, Path]  # (timestamp in seconds, image path)
 # How many frames go to the model. Each is sent at low detail, so ~60 is cheap.
 MAX_FRAMES = 60
 MIN_STEP_SEC = 3.0
+
+
+def ffmpeg_exe() -> str:
+    """System ffmpeg if installed, otherwise the binary bundled with imageio-ffmpeg (no brew needed)."""
+    exe = shutil.which("ffmpeg")
+    if exe:
+        return exe
+    import imageio_ffmpeg
+    return imageio_ffmpeg.get_ffmpeg_exe()
 
 
 def video_id_from_url(url: str) -> str:
@@ -99,7 +109,7 @@ def extract_frames(video: Path, out_dir: Path, fps: float = 1.0, width: int = 51
     for old in frames_dir.glob("f_*.jpg"):
         old.unlink()
     subprocess.run(
-        ["ffmpeg", "-y", "-loglevel", "error", "-i", str(video),
+        [ffmpeg_exe(), "-y", "-loglevel", "error", "-i", str(video),
          "-vf", f"fps={fps},scale={width}:-2", "-q:v", "4",
          str(frames_dir / "f_%05d.jpg")],
         check=True,

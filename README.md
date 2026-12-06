@@ -14,7 +14,7 @@ cp .env.example .env
 uvicorn backend.main:app --reload
 ```
 
-http://localhost:8000 에서 확인할 수 있습니다. ffmpeg가 필요합니다.
+http://localhost:8000 에서 확인할 수 있습니다. ffmpeg는 없으면 pip 패키지에 든 걸 씁니다.
 API 키가 없으면 샘플 데이터로 돌아갑니다.
 
 

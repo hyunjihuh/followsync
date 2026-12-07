@@ -1,4 +1,4 @@
-# White editor UI
+# Interface editor UI
 
 Branch: `followsync-interface-editor`  
 Base: `790b595` (`main` at the time this branch was created)

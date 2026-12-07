@@ -1,0 +1,12 @@
+{
+  "name": "followsync-ui-checks",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/sync.test.js",
+    "test:ui": "node tests/ui-smoke.cjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.58.0"
+  }
+}

@@ -1,67 +1,263 @@
-// Wiring: connects player, camera, sync engine and UI.
-
-import { api } from './api.js';
-import { Player } from './player.js';
-import { Camera } from './camera.js';
-import { Sync } from './sync.js';
-import * as ui from './ui.js';
-
-const $ = id => document.getElementById(id);
-const player = new Player('player');
-const camera = new Camera($('cam'));
+// Existing API / camera / sync contracts are retained; this file wires the editor UI.
+import { api } from "./api.js";
+import { Player } from "./player.js";
+import { Camera } from "./camera.js";
+import { Sync } from "./sync.js";
+import * as ui from "./ui.js";
+const $ = (id) => document.getElementById(id);
+const player = new Player("player");
+const camera = new Camera($("cam"));
 const sync = new Sync(player, camera, { gap: 2.5, need: 2 });
-
 let tutorial = null;
-const controls = ['start', 'back', 'replay', 'next'];
-const enable = on => controls.forEach(id => ($(id).disabled = !on));
-
+let analyzed = false;
+const completed = new Set();
+const controls = [
+  "start",
+  "back",
+  "replay",
+  "next",
+  "playPause",
+  "seek",
+  "rate",
+  "mute",
+];
+const enable = (on) => controls.forEach((id) => ($(id).disabled = !on));
+const render = () =>
+  ui.renderSteps(tutorial, sync.cur, (i) => sync.goTo(i), completed);
 sync
-  .on('step', ({ index }) => ui.renderSteps(tutorial, index, i => sync.goTo(i)))
-  .on('check', ui.addLog)
-  .on('status', ({ state, text }) => {
+  .on("step", render)
+  .on("check", (data) => {
+    ui.addLog(data);
+    if (data.hits >= sync.opts.need && !data.result.mock) {
+      completed.add(data.step.index);
+      render();
+    }
+  })
+  .on("status", ({ state, text }) => {
     ui.setStatus(state, text);
-    $('start').textContent = sync.running ? 'Stop' : 'Start';
+    ui.setSession(sync.running);
   });
-
-$('analyze').onclick = async () => {
-  const url = $('url').value.trim();
-  if (!url) return;
-  ui.setStatus('checking', 'Analyzing video…');
-  // Show which stage the backend is in while the (30 s or so) analysis runs.
-  const vid = (url.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/) || [])[1];
-  const poll = vid && setInterval(async () => {
-    const p = await api.analyzeStatus(vid).catch(() => null);
-    if (p && p.detail && !['done', 'idle', 'error'].includes(p.stage)) ui.setStatus('checking', p.detail + '…');
-  }, 1000);
+$("analyzeForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const url = $("url").value.trim();
+  if (!url || $("analyze").disabled) return;
+  sync.stop();
+  enable(false);
+  $("analyze").disabled = true;
+  $("analyze").textContent = "Analyzing…";
+  ui.setStatus("checking", "Analyzing video…");
+  const vid = (url.match(
+    /(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/,
+  ) || [])[1];
+  const poll =
+    vid &&
+    setInterval(async () => {
+      const p = await api.analyzeStatus(vid).catch(() => null);
+      if (p?.detail && !["done", "idle", "error"].includes(p.stage))
+        ui.setStatus("checking", p.detail + "…");
+    }, 1000);
   try {
-    tutorial = await api.analyze(url);
+    const nextTutorial = await api.analyze(url);
+    if (!nextTutorial.steps?.length)
+      throw new Error("No steps were found. Try another tutorial.");
+    // Load the video before enabling the session or seeking the first step.
+    await player.load(nextTutorial.source.video_id);
+    tutorial = nextTutorial;
+    completed.clear();
+    ui.resetLog();
     sync.setTutorial(tutorial);
-    ui.setStatus('idle', `${tutorial.steps.length} steps ready${tutorial.created_by === 'sample' ? ' (sample steps)' : ''}`);
-    await player.load(tutorial.source.video_id);
+    player.pause();
+    $("playerEmpty").hidden = true;
+    analyzed = true;
+    ui.setStatus(
+      "idle",
+      `${tutorial.steps.length} steps ready${tutorial.created_by === "sample" ? " · Sample steps (demo)" : ""}`,
+    );
     enable(true);
-  } catch (e) {
-    ui.setStatus('error', e.message);
+    const rates = player.rates();
+    Array.from($("rate").options).forEach(
+      (option) => (option.disabled = !rates.includes(Number(option.value))),
+    );
+    $("rate").value = "1";
+  } catch (error) {
+    ui.setStatus("error", error.message);
+    // A failed replacement analysis leaves the previously loaded tutorial usable.
+    enable(analyzed);
   } finally {
     clearInterval(poll);
+    $("analyze").disabled = false;
+    $("analyze").textContent = "Analyze";
   }
 };
-
-$('start').onclick = () => (sync.running ? sync.stop() : sync.start());
-$('back').onclick = () => sync.back();
-$('replay').onclick = () => sync.replay();
-$('next').onclick = () => sync.next();
-$('auto').onchange = e => (sync.opts.auto = e.target.checked);
-
-$('camOn').onclick = async () => {
+$("start").onclick = () => (sync.running ? sync.stop() : sync.start());
+$("back").onclick = () => sync.back();
+$("replay").onclick = () => {
+  sync.replay();
+  player.play();
+};
+$("next").onclick = () => sync.next();
+$("auto").onchange = (e) => (sync.opts.auto = e.target.checked);
+function setBehavior(behavior) {
+  sync.opts.endBehavior = behavior;
+  for (const [id, value] of [
+    ["loopMode", "loop"],
+    ["holdMode", "pause"],
+  ]) {
+    $(id).classList.toggle("selected", behavior === value);
+    $(id).setAttribute("aria-pressed", String(behavior === value));
+  }
+  if (
+    sync.running &&
+    behavior === "loop" &&
+    player.time() >= sync.step.end - 0.25
+  ) {
+    sync.replay();
+    player.play();
+  }
+}
+$("loopMode").onclick = () => setBehavior("loop");
+$("holdMode").onclick = () => setBehavior("pause");
+$("playPause").onclick = () =>
+  player.isPlaying() ? player.pause() : player.play();
+$("seek").oninput = (e) =>
+  player.seek((Number(e.target.value) / 100) * player.duration());
+$("rate").onchange = (e) => player.setRate(Number(e.target.value));
+$("mute").onclick = () => {
+  player.toggleMute();
+  $("mute").setAttribute(
+    "aria-label",
+    player.isMuted() ? "Unmute video" : "Mute video",
+  );
+  $("mute").setAttribute("aria-pressed", String(player.isMuted()));
+};
+$("fullscreen").onclick = async () => {
   try {
-    await camera.start($('camSel').value || undefined);
-    const cams = await Camera.list();
-    $('camSel').innerHTML = cams.map(c => `<option value="${c.deviceId}">${c.label || 'Camera'}</option>`).join('');
-  } catch (e) {
-    ui.setStatus('error', 'Camera: ' + e.message);
+    document.fullscreenElement
+      ? await document.exitFullscreen()
+      : await $("videoStage").requestFullscreen();
+  } catch {
+    ui.setStatus("idle", "Full screen is not available in this browser.");
   }
 };
-$('camSel').onchange = () => camera.start($('camSel').value);
-
-api.health().then(ui.setMode).catch(() => {});
-$('url').value = 'https://www.youtube.com/watch?v=b29eyGD81LQ';
+async function listCameras() {
+  if (!navigator.mediaDevices?.enumerateDevices) return;
+  const selected =
+    camera.stream?.getVideoTracks()[0]?.getSettings().deviceId ||
+    $("camSel").value;
+  const cams = await Camera.list();
+  $("camSel").replaceChildren(
+    ...(cams.length
+      ? cams.map(
+          (cam, i) => new Option(cam.label || `Camera ${i + 1}`, cam.deviceId),
+        )
+      : [new Option("Default camera", "")]),
+  );
+  if (selected && cams.some((cam) => cam.deviceId === selected))
+    $("camSel").value = selected;
+}
+async function startCamera() {
+  $("camOn").disabled = true;
+  try {
+    if (!navigator.mediaDevices?.getUserMedia)
+      throw new Error("Use HTTPS or localhost to connect your camera.");
+    await camera.start($("camSel").value || undefined);
+    ui.setCamera(true);
+    await listCameras();
+    camera.stream?.getVideoTracks().forEach((track) =>
+      track.addEventListener("ended", () => {
+        camera.stop();
+        ui.setCamera(false);
+      }),
+    );
+  } catch (error) {
+    camera.stop();
+    ui.setCamera(false);
+    ui.setStatus("error", "Camera: " + error.message);
+  } finally {
+    $("camOn").disabled = false;
+  }
+}
+$("camOn").onclick = () => {
+  if (camera.on) {
+    camera.stop();
+    $("cam").srcObject = null;
+    ui.setCamera(false);
+  } else startCamera();
+};
+$("camSel").onchange = () => {
+  if (camera.on) startCamera();
+};
+navigator.mediaDevices?.addEventListener?.("devicechange", () =>
+  listCameras().catch(() => {}),
+);
+listCameras().catch(() => {});
+$("mirrorCamera").onchange = (e) =>
+  $("cam").classList.toggle("unmirrored", !e.target.checked);
+$("timelineToggle").onclick = () => {
+  const expanded = $("timelineToggle").getAttribute("aria-expanded") === "true";
+  $("timelineToggle").setAttribute("aria-expanded", String(!expanded));
+  $("timelineBody").hidden = expanded;
+};
+for (const [id, target] of [
+  ["guideNav", "videoStage"],
+  ["cameraNav", "cameraPanel"],
+  ["logNav", "logPanel"],
+]) {
+  $(id).onclick = () => {
+    document
+      .querySelectorAll(".rail-item")
+      .forEach((button) => button.classList.toggle("active", button.id === id));
+    if (target === "logPanel") $("logPanel").open = true;
+    $(target).scrollIntoView({ block: "nearest", behavior: "smooth" });
+  };
+}
+$("settings").onclick = $("railSettings").onclick = () =>
+  $("settingsDialog").showModal();
+$("closeSettings").onclick = () => $("settingsDialog").close();
+$("settingsDialog").onclick = (e) => {
+  if (e.target === $("settingsDialog")) {
+    const r = e.target.getBoundingClientRect();
+    if (
+      e.clientX < r.left ||
+      e.clientX > r.right ||
+      e.clientY < r.top ||
+      e.clientY > r.bottom
+    )
+      e.target.close();
+  }
+};
+// Timer updates native playback state too (e.g. YouTube keyboard commands).
+setInterval(() => {
+  if (!player.ready || !tutorial) return;
+  ui.updateTime(
+    player.time(),
+    player.duration() ||
+      tutorial.source.duration ||
+      tutorial.steps.at(-1)?.end ||
+      0,
+    tutorial,
+  );
+  ui.setPlaying(player.isPlaying());
+}, 250);
+let resizeTimer;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    if (tutorial) render();
+  }, 150);
+});
+window.addEventListener("pagehide", () => {
+  sync.stop();
+  camera.stop();
+});
+api
+  .health()
+  .then(ui.setMode)
+  .catch(() => {
+    $("mode").textContent = "Offline";
+    ui.setStatus(
+      "error",
+      "Cannot reach the server. Check the backend connection.",
+    );
+  });
+$("url").value = "https://www.youtube.com/watch?v=b29eyGD81LQ";

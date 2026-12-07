@@ -21,6 +21,7 @@ sync
   .on('step', ({ index }) => ui.renderSteps(tutorial, index, i => sync.goTo(i)))
   .on('check', ui.addLog)
   .on('explanation', ui.updateCheckExplanation)
+  .on('motion', ui.setWorkStatus)
   .on('status', ({ state, text }) => {
     ui.setStatus(state, text);
     $('start').textContent = sync.running ? 'Stop' : 'Start';

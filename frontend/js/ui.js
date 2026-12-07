@@ -21,6 +21,23 @@ export function setStatus(state, text) {
   $('statusText').textContent = text;
 }
 
+const workLabels = {
+  loading: 'Loading hand tracking…',
+  waiting: 'Waiting for movement',
+  working: 'Working',
+  settling: 'Waiting for the paper to settle',
+  covered: 'Move your hands aside to check',
+  paused: 'Paused',
+  unavailable: 'Hand tracking unavailable · use Next to continue',
+};
+
+export function setWorkStatus(state) {
+  const element = $('workStatus');
+  element.dataset.state = state;
+  element.textContent = workLabels[state] ?? '';
+  element.hidden = state === 'idle';
+}
+
 const rows = [];
 const phaseLabel = { folding: 'folding', completed: 'complete', uncertain: 'uncertain' };
 export function addLog({ result, step }) {

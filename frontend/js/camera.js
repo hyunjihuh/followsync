@@ -71,28 +71,34 @@ export class Camera {
     const v = this.video;
     if (!this.on || v.readyState < 2 || !v.videoWidth || !v.videoHeight) return false;
     const k = Math.min(1, width / v.videoWidth);
-    canvas.width = Math.round(v.videoWidth * k);
-    canvas.height = Math.max(1, Math.round(v.videoHeight * k));
+    const frameWidth = Math.max(1, Math.round(v.videoWidth * k));
+    const frameHeight = Math.max(1, Math.round(v.videoHeight * k));
+    if (canvas.width !== frameWidth) canvas.width = frameWidth;
+    if (canvas.height !== frameHeight) canvas.height = frameHeight;
     canvas.getContext('2d').drawImage(v, 0, 0, canvas.width, canvas.height);
     return true;
   }
 
-  /** Current JPEG frame in mat coordinates when calibration is active. */
-  capture(width = 512, quality = 0.7) {
-    if (this.calibrating) return null;
-    if (!this.calibration) {
-      return this.drawFrame(this.canvas, width) ? this.canvas.toDataURL('image/jpeg', quality) : null;
-    }
-    if (!this.hasCalibration || !this.drawFrame(this.sourceCanvas, width * 2)) return null;
+  /** Draw the work area in mat coordinates when calibration is active. */
+  drawWorkFrame(canvas, width) {
+    if (this.calibrating) return false;
+    if (!this.calibration) return this.drawFrame(canvas, width);
+    if (!this.hasCalibration || !this.drawFrame(this.sourceCanvas, width * 2)) return false;
 
     const source = this.sourceContext.getImageData(0, 0, this.sourceCanvas.width, this.sourceCanvas.height);
     const { matAspect, transform } = this.calibration;
-    this.canvas.width = Math.max(1, Math.round(Math.min(width, width * matAspect)));
-    this.canvas.height = Math.max(1, Math.round(Math.min(width, width / matAspect)));
-    const context = this.canvas.getContext('2d');
-    const output = context.createImageData(this.canvas.width, this.canvas.height);
+    const frameWidth = Math.max(1, Math.round(Math.min(width, width * matAspect)));
+    const frameHeight = Math.max(1, Math.round(Math.min(width, width / matAspect)));
+    if (canvas.width !== frameWidth) canvas.width = frameWidth;
+    if (canvas.height !== frameHeight) canvas.height = frameHeight;
+    const context = canvas.getContext('2d');
+    const output = context.createImageData(canvas.width, canvas.height);
     warpPerspective(source, output, transform);
     context.putImageData(output, 0, 0);
-    return this.canvas.toDataURL('image/jpeg', quality);
+    return true;
+  }
+
+  capture(width = 512, quality = 0.7) {
+    return this.drawWorkFrame(this.canvas, width) ? this.canvas.toDataURL('image/jpeg', quality) : null;
   }
 }

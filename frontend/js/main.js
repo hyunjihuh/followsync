@@ -78,4 +78,4 @@ $('camOn').onclick = startCamera;
 $('camSel').onchange = startCamera;
 
 api.health().then(ui.setMode).catch(() => {});
-$('url').value = 'https://www.youtube.com/watch?v=b29eyGD81LQ';
+$('url').value = 'https://www.youtube.com/watch?v=Vlb2udqPx-M';

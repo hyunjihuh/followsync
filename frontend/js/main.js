@@ -50,18 +50,27 @@ $('start').onclick = () => (sync.running ? sync.stop() : sync.start());
 $('back').onclick = () => sync.back();
 $('replay').onclick = () => sync.replay();
 $('next').onclick = () => sync.next();
-$('auto').onchange = e => (sync.opts.auto = e.target.checked);
+$('auto').onchange = e => sync.setAuto(e.target.checked);
 
-$('camOn').onclick = async () => {
+async function startCamera() {
+  const button = $('camOn');
+  const select = $('camSel');
+  button.disabled = select.disabled = true;
+  sync.resetChecks();
   try {
-    await camera.start($('camSel').value || undefined);
+    await camera.start(select.value || undefined);
     const cams = await Camera.list();
-    $('camSel').innerHTML = cams.map(c => `<option value="${c.deviceId}">${c.label || 'Camera'}</option>`).join('');
+    const activeId = camera.stream.getVideoTracks()[0]?.getSettings().deviceId;
+    select.replaceChildren(...cams.map(c => new Option(c.label || 'Camera', c.deviceId)));
+    if (cams.some(c => c.deviceId === activeId)) select.value = activeId;
   } catch (e) {
     ui.setStatus('error', 'Camera: ' + e.message);
+  } finally {
+    button.disabled = select.disabled = false;
   }
-};
-$('camSel').onchange = () => camera.start($('camSel').value);
+}
+$('camOn').onclick = startCamera;
+$('camSel').onchange = startCamera;
 
 api.health().then(ui.setMode).catch(() => {});
 $('url').value = 'https://www.youtube.com/watch?v=b29eyGD81LQ';

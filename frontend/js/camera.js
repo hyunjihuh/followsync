@@ -1,4 +1,4 @@
-// Webcam input. Phone pairing (QR) comes later; for now any camera the browser sees.
+// Camera input from any browser-visible video device, including Continuity Camera.
 
 export class Camera {
   constructor(videoEl) {
@@ -18,20 +18,28 @@ export class Camera {
       video: deviceId ? { deviceId: { exact: deviceId }, width: 1280 } : { width: 1280 },
     });
     this.video.srcObject = this.stream;
-    await this.video.play();
+    try {
+      await this.video.play();
+    } catch (error) {
+      this.stop();
+      throw error;
+    }
   }
 
   stop() {
     if (this.stream) this.stream.getTracks().forEach(t => t.stop());
     this.stream = null;
+    this.video.srcObject = null;
   }
 
-  get on() { return !!this.stream; }
+  get on() {
+    return this.stream?.getVideoTracks().some(track => track.readyState === 'live' && !track.muted) ?? false;
+  }
 
   /** Current frame as a JPEG data URL. Smaller width = faster check. */
   capture(width = 512, quality = 0.7) {
     const v = this.video;
-    if (!v.videoWidth) return null;
+    if (!this.on || v.readyState < 2 || !v.videoWidth) return null;
     const k = Math.min(1, width / v.videoWidth);
     this.canvas.width = Math.round(v.videoWidth * k);
     this.canvas.height = Math.round(v.videoHeight * k);

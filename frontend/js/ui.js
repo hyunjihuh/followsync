@@ -22,12 +22,13 @@ export function setStatus(state, text) {
 }
 
 const rows = [];
+const phaseLabel = { folding: 'folding', completed: 'complete', uncertain: 'uncertain' };
 export function addLog({ result, step }) {
   rows.unshift({ t: new Date().toLocaleTimeString(), step: step.index, ...result });
   const n = rows.length, avg = Math.round(rows.reduce((a, r) => a + (r.latency_ms || 0), 0) / n);
   $('stat').textContent = `${n} checks · avg ${avg} ms`;
   $('log').innerHTML = rows.slice(0, 80).map(r =>
-    `<div class="${r.completed ? 'ok' : 'no'}">${r.t} · step ${r.step} · ${r.completed ? 'done' : 'not yet'} (${r.confidence.toFixed(2)}) ${esc(r.reason)} · ${r.latency_ms} ms</div>`
+    `<div class="${r.completed ? 'ok' : 'no'}">${r.t} · step ${r.step} · ${phaseLabel[r.phase]} (${r.confidence.toFixed(2)}) ${esc(r.reason)} · ${r.latency_ms} ms</div>`
   ).join('');
 }
 

@@ -21,6 +21,7 @@ export class Sync {
     this.handlers = {};
     this._loopTimer = null;
     this._checkTimer = null;
+    this._checkGeneration = 0;
   }
 
   on(name, fn) { (this.handlers[name] ||= []).push(fn); return this; }
@@ -36,7 +37,7 @@ export class Sync {
   }
 
   start() {
-    if (!this.tutorial) return;
+    if (this.running || !this.step) return;
     this.running = true;
     this.goTo(this.cur);
     this.player.play();
@@ -44,11 +45,11 @@ export class Sync {
     this._loopTimer = setInterval(() => this._enforceLoop(), 250);
     // ask the AI on a fixed beat
     this._checkTimer = setInterval(() => this._check(), this.opts.gap * 1000);
-    this.emit('status', { state: 'running', text: 'Following along' });
   }
 
   stop() {
     this.running = false;
+    this.resetChecks();
     clearInterval(this._loopTimer);
     clearInterval(this._checkTimer);
     this.player.pause();
@@ -56,11 +57,12 @@ export class Sync {
   }
 
   goTo(i) {
-    if (!this.tutorial) return;
+    if (!this.tutorial?.steps.length) return;
     this.cur = Math.max(0, Math.min(i, this.tutorial.steps.length - 1));
-    this.hits = 0;
+    this.resetChecks();
     this.player.seek(this.step.start);
     this.emit('step', { index: this.cur, step: this.step });
+    if (this.running) this._showPlaybackStatus();
   }
 
   next() {
@@ -75,27 +77,70 @@ export class Sync {
   back() { this.goTo(this.cur - 1); }
   replay() { this.goTo(this.cur); }
 
+  resetChecks() {
+    this.hits = 0;
+    this._checkGeneration++;
+  }
+
+  setAuto(enabled) {
+    this.opts.auto = enabled;
+    this.resetChecks();
+    if (this.running) this._showPlaybackStatus();
+  }
+
+  _showPlaybackStatus() {
+    const text = this.opts.auto ? 'Following step' : 'Manual playback · Step';
+    this.emit('status', { state: 'running', text: `${text} ${this.step.index}` });
+  }
+
   _enforceLoop() {
     if (!this.running || !this.step) return;
     if (this.player.time() >= this.step.end) this.player.seek(this.step.start);
   }
 
   async _check() {
-    if (!this.running || !this.opts.auto || this.busy || !this.camera.on) return;
+    if (!this.running || !this.opts.auto || !this.step) return;
+    if (!this.camera.on) {
+      this.resetChecks();
+      return;
+    }
+    if (this.busy) return;
     const image = this.camera.capture();
-    if (!image) return;
+    if (!image) {
+      this.resetChecks();
+      return;
+    }
     this.busy = true;
     const step = this.step;
+    const generation = this._checkGeneration;
     this.emit('status', { state: 'checking', text: 'Checking your paper…' });
     try {
       const result = await api.check(this.tutorial.id, step.index, image);
-      if (step !== this.step) return; // user moved on meanwhile
-      this.hits = result.completed ? this.hits + 1 : 0;
+      if (generation !== this._checkGeneration) return;
+      if (!this.camera.on) {
+        this._showPlaybackStatus();
+        this.resetChecks();
+        return;
+      }
+      const confirmed = result.completed
+        && result.phase === 'completed'
+        && result.matched_step_index === step.index;
+      this.hits = confirmed ? this.hits + 1 : 0;
       this.emit('check', { result, hits: this.hits, step });
-      if (this.hits >= this.opts.need) this.next();
-      else this.emit('status', { state: 'running', text: result.completed ? 'Looks done, confirming…' : 'Keep going' });
+      if (this.hits >= this.opts.need) {
+        this.next();
+        return;
+      }
+      let text = result.reason || 'Waiting for a clear match';
+      if (result.phase === 'folding') text = `Step ${result.matched_step_index} · Folding`;
+      if (result.phase === 'completed') text = `Step ${result.matched_step_index} · Complete`;
+      if (confirmed) text += ` (${this.hits}/${this.opts.need})`;
+      this.emit('status', { state: 'running', text });
     } catch (e) {
-      this.emit('status', { state: 'error', text: e.message });
+      if (generation === this._checkGeneration) {
+        this.resetChecks();
+        this.emit('status', { state: 'error', text: e.message });
+      }
     } finally {
       this.busy = false;
     }

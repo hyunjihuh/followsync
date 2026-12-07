@@ -37,28 +37,17 @@ STEP_PHASE_QUESTION = {
     "type": "choice",
     "name": "fold_phase",
     "instructions": (
-        f"{PAPER_ORIENTATION} Identify the paper in the webcam photo. "
-        f"{PAPER_COMPARISON}"
+        "Compare the webcam photo with the completed reference. Use the paper’s outline "
+        "and visible creases to decide whether both photos show the same origami stage."
     ),
     "choices": [
         {
             "value": "completed",
-            "description": (
-                "The overall outline and the relevant visible creases match this step's completed reference."
-            ),
+            "description": "The webcam photo shows the same origami stage as the completed reference.",
         },
         {
             "value": "folding",
-            "description": (
-                "The outline or visible crease pattern shows the paper is still in an earlier or unfinished state."
-            ),
-        },
-        {
-            "value": "uncertain",
-            "description": (
-                "There is insufficient visual evidence, a required feature is obscured, the image "
-                "is blurry, or the photo shows another step or an unrelated subject."
-            ),
+            "description": "The webcam photo does not clearly show the same origami stage as the completed reference.",
         },
     ],
 }
@@ -66,7 +55,6 @@ STEP_PHASE_QUESTION = {
 PHASE_MESSAGES = {
     "completed": "The current step appears complete",
     "folding": "The current fold appears unfinished",
-    "uncertain": "Could not confirm the current step",
 }
 
 FAILURE_EXPLANATION = (
@@ -122,18 +110,13 @@ def _current_step_content(step, webcam):
     if complete is None:
         return None
 
-    step_text = f"Current step {step.index}: {step.title}"
-    content = [{"type": "input_text", "text": step_text}]
-
-    references = [("Reference: completed fold", complete)]
-    if len(urls) > 1:
-        example = _reference_image(urls[-2])
-        if example is not None and example != complete:
-            references.insert(0, ("Reference: earlier in this step", example))
-    references.append(("Webcam photo to judge", _image_part(webcam)))
-    for label, image in references:
-        content.extend([{"type": "input_text", "text": label}, image])
-    return content
+    return [
+        {"type": "input_text", "text": f"Current step {step.index}: {step.title}"},
+        {"type": "input_text", "text": "Reference: completed fold"},
+        complete,
+        {"type": "input_text", "text": "Webcam photo to judge"},
+        _image_part(webcam),
+    ]
 
 
 def _explain_failure(content, phase):
@@ -203,7 +186,7 @@ def judge(tutorial: Tutorial, step: Step, image_data_url: str, *, include_explan
     failure_reason = _explain_failure(content, phase) if not completed and include_explanation else None
     return CheckResult(
         completed=completed,
-        matched_step_index=step.index if phase != "uncertain" else None,
+        matched_step_index=step.index,
         phase=phase,
         confidence=answer.confidence,
         reason=PHASE_MESSAGES[phase],

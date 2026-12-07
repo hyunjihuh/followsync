@@ -77,10 +77,10 @@ Response
 }
 ```
 
-- `phase` is `folding`, `completed`, or `uncertain`. Missing completion references, hidden features, or a different step can result in `uncertain`.
+- The model compares the webcam photo and the completed reference. `phase` is `completed` when they match and `folding` otherwise. The app returns `uncertain` if there is no completion reference or no valid model answer.
 - `matched_step_index` is the requested step for `folding` and `completed`, and `null` for `uncertain`.
 - `confidence` is diagnostic. `reason` is an app status message.
-- `failure_reason` is a short visual explanation requested from the Responses API after a `folding` or `uncertain` decision.
+- `failure_reason` is a short visual explanation requested from the Responses API after a `folding` decision.
 - The browser sends `include_explanation=false` as a query parameter to display the decision immediately. If `explanation_pending` is true, it submits the same request body plus `phase` to `POST /api/check/explanation`. The response contains `failure_reason`, which updates the original log entry.
 - `latency_ms` includes image preparation and the phase decision. It also includes the explanation when requested in the same call.
 

@@ -583,6 +583,11 @@ def load_cached(video_id: str):
     p = config.TUTORIAL_DIR / video_id / "tutorial.json"
     if p.exists():
         return Tutorial.model_validate_json(p.read_text(encoding="utf-8"))
+    # A portable, previously analyzed example restored from the committed report.
+    # Keep machine-local fresh analysis ahead of this bundled fallback.
+    bundled = config.SAMPLE_DIR / "analyzed" / video_id / "tutorial.json"
+    if bundled.exists():
+        return Tutorial.model_validate_json(bundled.read_text(encoding="utf-8"))
     return None
 
 

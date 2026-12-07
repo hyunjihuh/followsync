@@ -1,0 +1,94 @@
+{
+  "id": "b29eyGD81LQ",
+  "source": {
+    "type": "youtube",
+    "url": "https://www.youtube.com/watch?v=b29eyGD81LQ",
+    "video_id": "b29eyGD81LQ",
+    "title": "How to make an Origami Jumping Frog | Extreme Beginners Tutorial",
+    "duration": 266
+  },
+  "steps": [
+    {
+      "index": 1,
+      "title": "Fold paper in half",
+      "goal": "A tall white rectangle with the yellow edge across the top and a single vertical crease down the center. The side edges are straight and parallel.",
+      "start": 5,
+      "end": 31,
+      "ref_frames": [
+        "/data/samples/analyzed/b29eyGD81LQ/step-01.jpg"
+      ]
+    },
+    {
+      "index": 2,
+      "title": "Make diagonal guide creases",
+      "goal": "A tall white rectangle with one diagonal crease visible across the upper half. The top edge is yellow and the green side edges remain straight.",
+      "start": 31,
+      "end": 69,
+      "ref_frames": [
+        "/data/samples/analyzed/b29eyGD81LQ/step-02.jpg"
+      ]
+    },
+    {
+      "index": 3,
+      "title": "Collapse into diamond base",
+      "goal": "A narrow house-like shape with a pointed white top and a flat bottom edge. A thin yellow band runs horizontally just below the peak, with green side edges framing the body.",
+      "start": 86,
+      "end": 118,
+      "ref_frames": [
+        "/data/samples/analyzed/b29eyGD81LQ/step-03.jpg"
+      ]
+    },
+    {
+      "index": 4,
+      "title": "Fold the yellow side tips up to the top point",
+      "goal": "A peaked kite-like flap with a white triangular top and a horizontal yellow band below it. The left side has a narrow green strip running up to the point, and the lower section stays rectangular.",
+      "start": 118,
+      "end": 137,
+      "ref_frames": [
+        "/data/samples/analyzed/b29eyGD81LQ/step-04.jpg"
+      ]
+    },
+    {
+      "index": 5,
+      "title": "Fold the light green edge inward to the center crease",
+      "goal": "The model is a tall, narrow shape with a white center body and two folded side flaps tucked inward toward the vertical center crease. A peaked top remains, with green edges forming a slim kite-like outline.",
+      "start": 137,
+      "end": 157,
+      "ref_frames": [
+        "/data/samples/analyzed/b29eyGD81LQ/step-05.jpg"
+      ]
+    },
+    {
+      "index": 6,
+      "title": "Repeat the same inward fold with the dark green edge",
+      "goal": "The model is a slimmer, taller kite shape with both side flaps folded inward and aligned along the center crease. The top narrows to a pointed white tip above a straight, rectangular body.",
+      "start": 157,
+      "end": 162,
+      "ref_frames": [
+        "/data/samples/analyzed/b29eyGD81LQ/step-06.jpg"
+      ]
+    },
+    {
+      "index": 7,
+      "title": "Narrow the top points",
+      "goal": "The upper section forms a small house-like shape with a white triangular roof at the top. Yellow side tips fold inward toward the center, while the body remains a long narrow rectangle below.",
+      "start": 167,
+      "end": 204,
+      "ref_frames": [
+        "/data/samples/analyzed/b29eyGD81LQ/step-07.jpg"
+      ]
+    },
+    {
+      "index": 8,
+      "title": "Lift the bottom upward",
+      "goal": "The model is shortened into a compact body with a white triangular top and a small folded-up lower section meeting beneath it. The finished shape looks like a squat rectangle with the roof-like top still visible.",
+      "start": 204,
+      "end": 235,
+      "ref_frames": [
+        "/data/samples/analyzed/b29eyGD81LQ/step-08.jpg"
+      ]
+    }
+  ],
+  "created_by": "manual",
+  "version": 1
+}

@@ -10,6 +10,7 @@ const camera = new Camera($("cam"));
 const sync = new Sync(player, camera, { gap: 2.5, need: 2 });
 let tutorial = null;
 let analyzed = false;
+let loadVersion = 0;
 const completed = new Set();
 const controls = [
   "start",
@@ -37,10 +38,48 @@ sync
     ui.setStatus(state, text);
     ui.setSession(sync.running);
   });
+async function openTutorial(nextTutorial, version) {
+  if (!nextTutorial.steps?.length)
+    throw new Error("No steps were found. Try another tutorial.");
+  // Render saved analysis and reference images immediately. Playback initialization
+  // must not hide valid step data when YouTube is slow or unavailable.
+  tutorial = nextTutorial;
+  analyzed = false;
+  completed.clear();
+  ui.resetLog();
+  sync.setTutorial(tutorial);
+  ui.setStatus(
+    "checking",
+    `${tutorial.steps.length} steps loaded · Connecting video…`,
+  );
+  try {
+    await player.load(nextTutorial.source.video_id);
+    if (version !== loadVersion) return;
+    player.pause();
+    player.seek(tutorial.steps[0].start);
+    $("playerEmpty").hidden = true;
+    analyzed = true;
+    enable(true);
+    const rates = player.rates();
+    Array.from($("rate").options).forEach(
+      (option) => (option.disabled = !rates.includes(Number(option.value))),
+    );
+    $("rate").value = "1";
+    ui.setStatus(
+      "idle",
+      `${tutorial.steps.length} steps ready${tutorial.created_by === "sample" ? " · Sample steps (demo)" : ""}`,
+    );
+  } catch (error) {
+    if (version !== loadVersion) return;
+    ui.setStatus("error", `Steps loaded. ${error.message}`);
+    throw error;
+  }
+}
 $("analyzeForm").onsubmit = async (e) => {
   e.preventDefault();
   const url = $("url").value.trim();
   if (!url || $("analyze").disabled) return;
+  const version = ++loadVersion;
   sync.stop();
   enable(false);
   $("analyze").disabled = true;
@@ -58,27 +97,16 @@ $("analyzeForm").onsubmit = async (e) => {
     }, 1000);
   try {
     const nextTutorial = await api.analyze(url);
-    if (!nextTutorial.steps?.length)
-      throw new Error("No steps were found. Try another tutorial.");
-    // Load the video before enabling the session or seeking the first step.
-    await player.load(nextTutorial.source.video_id);
-    tutorial = nextTutorial;
-    completed.clear();
-    ui.resetLog();
-    sync.setTutorial(tutorial);
-    player.pause();
-    $("playerEmpty").hidden = true;
-    analyzed = true;
-    ui.setStatus(
-      "idle",
-      `${tutorial.steps.length} steps ready${tutorial.created_by === "sample" ? " · Sample steps (demo)" : ""}`,
-    );
-    enable(true);
-    const rates = player.rates();
-    Array.from($("rate").options).forEach(
-      (option) => (option.disabled = !rates.includes(Number(option.value))),
-    );
-    $("rate").value = "1";
+    if (version !== loadVersion) return;
+    await openTutorial(nextTutorial, version);
+    try {
+      localStorage.setItem(
+        "followsync:last-video",
+        nextTutorial.source.video_id,
+      );
+    } catch {
+      /* Storage can be unavailable in private browsing. */
+    }
   } catch (error) {
     ui.setStatus("error", error.message);
     // A failed replacement analysis leaves the previously loaded tutorial usable.
@@ -261,3 +289,27 @@ api
     );
   });
 $("url").value = "https://www.youtube.com/watch?v=b29eyGD81LQ";
+
+// Reopen an existing tutorial without running Analyze or incurring model costs.
+(async function restoreSavedTutorial() {
+  const version = loadVersion;
+  let videoId = "b29eyGD81LQ";
+  try {
+    const saved = localStorage.getItem("followsync:last-video");
+    if (/^[A-Za-z0-9_-]{11}$/.test(saved || "")) videoId = saved;
+  } catch {
+    /* Use the bundled example when storage is disabled. */
+  }
+  try {
+    const saved = await api.tutorial(videoId);
+    if (!saved || version !== loadVersion) return;
+    $("url").value = saved.source.url;
+    await openTutorial(saved, version);
+  } catch (error) {
+    if (version === loadVersion)
+      ui.setStatus(
+        "error",
+        tutorial ? `Steps loaded. ${error.message}` : error.message,
+      );
+  }
+})();

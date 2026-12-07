@@ -15,18 +15,18 @@ The approved visual reference is [followsync-white-editor-v3.png](design/follows
 - Thumbnails and current-step images use the **last `ref_frames` image** supplied by Analyze. Missing reference frames get neutral placeholders, never fabricated result images.
 - A completion badge requires two consecutive successful **non-mock** checks. Manually skipping a step never marks it completed. Mock results are explicitly labeled in the log.
 
-The mock sample intentionally retains the repository's original placeholder instructions and has no reference images. Run with the team's existing real analysis configuration to populate the real instructions and thumbnails. The camera panel displays a real camera feed only after permission is granted. The reference image's staged origami photography is not baked into the app.
+The original `frog.json` mock sample is unchanged. A portable eight-step example is now restored from the committed analysis report and opens automatically, with its real reference images. Run with the team's existing real analysis configuration to populate the real instructions and thumbnails. The camera panel displays a real camera feed only after permission is granted. The reference image's staged origami photography is not baked into the app.
 
 ## Files
 
-- `frontend/index.html`, `frontend/css/style.css`: editor structure, inline SVG icons, responsive visual styles.
+- `frontend/index.html`, `frontend/css/style.css`: editor structure, PNG icons extracted from the approved image, responsive visual styles.
 - `frontend/js/ui.js`: rendering; retains the existing `renderSteps`, `setStatus`, `addLog`, `setMode` exports.
 - `frontend/js/main.js`: connects the editor controls to existing modules; retains analysis-progress polling.
 - `frontend/js/player.js`: adds read-only playback state, duration, mute/rate helpers, timeout/error handling; custom transport replaces native controls.
 - `frontend/js/sync.js`: adds `opts.endBehavior` (`loop` by default, or `pause`), resumes after step navigation, and invalidates delayed results after stop/replay/navigation.
 - `package.json`, `package-lock.json`, `tests/`: optional development-only checks. No frontend build step or runtime npm dependency is introduced.
 
-Backend, API schema, analysis pipeline, camera-capture module, sample data and secrets are unchanged. This branch does not implement QR/remote phone pairing; any camera exposed by the browser, including supported Continuity Camera devices, uses the original camera module.
+The API schema, AI analysis process, camera-capture module, original sample and secrets are unchanged. `load_cached` now checks a bundled saved example after checking the machine-local cache. This branch does not implement QR/remote phone pairing; any camera exposed by the browser, including supported Continuity Camera devices, uses the original camera module.
 
 ## Run
 
@@ -53,3 +53,13 @@ On macOS with Chrome installed, `CHROME_PATH='/Applications/Google Chrome.app/Co
 - Four sync regression tests cover loop/hold behavior, two-check confirmation, stale-result rejection, and manual navigation.
 - Browser integration uses deterministic YouTube/API stubs; it covers analysis, navigation, mode changes, speed/mute, settings, camera denial, failed-analysis recovery, and overflow/header collisions at 1584, 1280, 1024, 768 and 390 px. These checks do not measure live AI accuracy.
 - Separately verified the real backend health endpoint, sample analysis response (nine steps), and real YouTube IFrame initialization. No paid AI request or real-camera recognition accuracy test was performed.
+
+## Follow-up: raster icons and saved example
+
+- All UI icons, including the main logo and dynamically rendered controls, use transparent PNGs cropped from the approved screenshot. `scripts/extract-ui-icons.py` and `frontend/assets/icons/source.json` record the extraction coordinates. No SVG symbols are used.
+- The old clone did not include `data/tutorials` cache files because they are intentionally Git-ignored. Only the report/contact sheets were tracked.
+- `data/samples/analyzed/b29eyGD81LQ` restores run 1's eight steps from the original report, and crops its eight original done frames from the contact sheet. It is marked `created_by: manual` to distinguish the import from new pipeline output.
+- `/api/tutorials/<id>` and `/api/analyze` reuse the bundle when no newer local cache exists. The normal real-AI pipeline remains available for other videos and forced refreshes.
+- Page load restores the last saved video, or the bundled jumping-frog example, via a GET request only. It does not trigger a new model analysis. Steps/thumbnails appear before waiting for YouTube.
+- Video segments are still timestamp-controlled sections of the YouTube video, not separate downloadable clip files.
+- `npm run test:example` verifies real-backend saved data, all eight images, PNG asset loading, segment selection and absence of new Analyze requests (YouTube stubbed). Python fallback/cache-priority regression checks: `python -m unittest discover -s tests -p test_bundled_example.py`.

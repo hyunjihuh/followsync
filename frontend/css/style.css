@@ -1314,3 +1314,54 @@ button.busy .icon {
     scroll-behavior: auto !important;
   }
 }
+
+/* Approved-image raster assets: no SVG symbol rendering or custom path geometry. */
+img.icon {
+  object-fit: contain;
+  display: inline-block;
+  filter: none;
+}
+.segmented button.selected img.icon,
+.rail-item.active img.icon,
+.transport img.icon,
+.step-overlay img.icon {
+  filter: invert(1);
+}
+.icon-button img.icon,
+.rail-item:not(.active) img.icon,
+.url-field img.icon,
+.camera-select img.icon {
+  opacity: 0.66;
+}
+.transport .icon-button img.icon {
+  opacity: 1;
+}
+.step-thumb > img.icon {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  opacity: 0.3;
+}
+.detail-image > img.icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  opacity: 0.3;
+}
+.current-reference > img.icon {
+  object-fit: contain;
+  padding: 25px;
+  opacity: 0.3;
+}
+.player-empty > img.icon {
+  filter: invert(1);
+  opacity: 0.7;
+}
+
+.step-check > img.icon,
+.log-row.ok .check-mark > img.icon {
+  width: 10px;
+  height: 10px;
+  filter: invert(1);
+  object-fit: contain;
+}

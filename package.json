@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/sync.test.js",
-    "test:ui": "node tests/ui-smoke.cjs"
+    "test:ui": "node tests/ui-smoke.cjs",
+    "test:example": "node tests/cached-example.cjs"
   },
   "devDependencies": {
     "playwright": "^1.58.0"

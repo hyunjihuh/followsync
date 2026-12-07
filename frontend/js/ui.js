@@ -11,7 +11,7 @@ const esc = (s) =>
       ],
   );
 const icon = (name) =>
-  `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+  `<img class="icon" src="assets/icons/${name}.png" alt="" aria-hidden="true">`;
 export const reference = (step) => {
   const raw = step?.ref_frames?.at(-1);
   if (!raw) return "";
@@ -55,7 +55,7 @@ export function renderSteps(tutorial, cur, onPick, completed = new Set()) {
   el.innerHTML = steps
     .map(
       (s, i) =>
-        `<li class="${i === cur ? "on" : ""}"><button type="button" class="step-button" data-i="${i}" ${i === cur ? 'aria-current="step"' : ""} aria-label="Step ${esc(s.index)}: ${esc(s.title)}"><span class="step-thumb">${image(s, s.title + " reference")}</span><span class="step-caption"><span class="step-number">${String(s.index).padStart(2, "0")}</span><b>${esc(s.title)}</b>${completed.has(s.index) ? '<span class="step-check" aria-label="Completion confirmed">✓</span>' : ""}</span><span class="step-time">${fmt(s.start)} – ${fmt(s.end)}</span></button></li>`,
+        `<li class="${i === cur ? "on" : ""}"><button type="button" class="step-button" data-i="${i}" ${i === cur ? 'aria-current="step"' : ""} aria-label="Step ${esc(s.index)}: ${esc(s.title)}"><span class="step-thumb">${image(s, s.title + " reference")}</span><span class="step-caption"><span class="step-number">${String(s.index).padStart(2, "0")}</span><b>${esc(s.title)}</b>${completed.has(s.index) ? `<span class="step-check" aria-label="Completion confirmed">${icon("check")}</span>` : ""}</span><span class="step-time">${fmt(s.start)} – ${fmt(s.end)}</span></button></li>`,
     )
     .join("");
   el.onclick = (e) => {
@@ -186,7 +186,7 @@ export function addLog({ result, step }) {
     .slice(0, 80)
     .map(
       (r) =>
-        `<details class="log-row ${r.completed ? "ok" : "no"}"><summary><span class="check-mark">${r.completed ? "✓" : "·"}</span><b>${String(r.step).padStart(2, "0")}</b><span>${esc(r.title)} · ${r.completed ? "Complete" : "Not yet"}${r.mock ? " (mock)" : ""}</span></summary><p>${esc(r.reason)}<br>Confidence ${Number(r.confidence || 0).toFixed(2)} · ${r.latency_ms || 0} ms<br><time>${esc(r.t)}</time></p></details>`,
+        `<details class="log-row ${r.completed ? "ok" : "no"}"><summary><span class="check-mark">${r.completed ? icon("check") : "·"}</span><b>${String(r.step).padStart(2, "0")}</b><span>${esc(r.title)} · ${r.completed ? "Complete" : "Not yet"}${r.mock ? " (mock)" : ""}</span></summary><p>${esc(r.reason)}<br>Confidence ${Number(r.confidence || 0).toFixed(2)} · ${r.latency_ms || 0} ms<br><time>${esc(r.t)}</time></p></details>`,
     )
     .join("");
 }

@@ -52,6 +52,9 @@ const path = require("node:path");
   await page.route("**/api/analyze", (route) =>
     route.fulfill({ json: tutorial }),
   );
+  await page.route("**/api/tutorials/*", (route) =>
+    route.fulfill({ status: 404, json: { detail: "No cached fixture" } }),
+  );
   await page.goto(base, { waitUntil: "domcontentloaded" });
   await page.getByText("Demo mode", { exact: true }).waitFor();
   assert.equal(await page.locator("#start").isDisabled(), true);

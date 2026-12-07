@@ -94,6 +94,7 @@ export class Sync {
   _enforceLoop() {
     if (!this.running || !this.step) return;
     if (this.player.time() >= this.step.end) {
+      this.emit("segment-end", { step: this.step });
       if (this.opts.endBehavior === "pause") {
         this.player.seek(this.step.end);
         this.player.pause();

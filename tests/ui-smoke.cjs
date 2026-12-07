@@ -86,6 +86,16 @@ const path = require("node:path");
     "Step 03 / 07",
   );
   await page.locator("#start").click();
+  await page.waitForTimeout(300);
+  assert.equal(
+    await page.locator(".step-check").count(),
+    0,
+    "starting playback does not check a segment",
+  );
+  // Design-only preview explicitly permits seeking directly to the segment end.
+  await page.evaluate(() => {
+    window.__testPlayer.t = 87;
+  });
   await page
     .locator('.step-progress[data-step-index="3"][data-check-state="played"]')
     .waitFor();
@@ -96,7 +106,7 @@ const path = require("node:path");
   assert.equal(
     await page.locator(".step-check").count(),
     1,
-    "playing checks just this segment in preview mode",
+    "reaching or seeking to the segment end checks the selected segment",
   );
   assert.equal(
     await page.locator("#checkDisplayLabel").textContent(),

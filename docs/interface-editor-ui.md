@@ -67,7 +67,10 @@ On macOS with Chrome installed, `CHROME_PATH='/Applications/Google Chrome.app/Co
 ## Temporary playback-check handoff
 
 `frontend/js/main.js` currently uses `CHECK_DISPLAY_SOURCE = "playback-preview"`.
-A 250 ms playback observer checks the segment whose time interval is actually playing.
+A playback observer checks the selected segment only after playback reaches its end.
+Seeking directly to the end is allowed for design preview. A `segment-end` event from
+Sync captures the boundary before loop/hold resets the player. This does not verify
+that the whole video interval was watched or that the physical task was completed.
 Paused card selection, skipping over other segments, and mock camera checks do not
 create a real completion. Played checks persist within the loaded tutorial and clear
 when another tutorial is loaded. They do not advance the sync engine or change AI requests.
@@ -85,4 +88,4 @@ For Yoono's checkpoint implementation:
    its check, loading a new tutorial resets checks, and mock results remain distinguishable.
 
 Current change touches only the frontend UI/wiring, browser regression check and this
-handoff note. The sync engine, camera module, backend and API contract are unchanged.
+handoff note. The sync engine adds a presentation-only `segment-end` event before looping/holding; completion and auto-advance rules are unchanged. The camera module, backend and API contract are unchanged.

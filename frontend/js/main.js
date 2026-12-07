@@ -39,6 +39,7 @@ const render = () =>
   );
 sync
   .on("step", render)
+  .on("segment-end", ({ step }) => markFinishedPlayback(step, player.time()))
   .on("check", (data) => {
     ui.addLog(data);
     if (data.hits >= sync.opts.need && !data.result.mock) {
@@ -267,6 +268,15 @@ $("settingsDialog").onclick = (e) => {
       e.target.close();
   }
 };
+// Design preview: reaching the selected segment's end counts, including seeking.
+// Yoono's real completion event replaces this path in checkpoint mode.
+function markFinishedPlayback(step, time) {
+  if (CHECK_DISPLAY_SOURCE !== "playback-preview" || !step) return;
+  if (time >= step.end && !played.has(step.index)) {
+    played.add(step.index);
+    ui.updateStepChecks(completed, previewChecks());
+  }
+}
 // Timer updates native playback state too (e.g. YouTube keyboard commands).
 setInterval(() => {
   if (!player.ready || !tutorial) return;
@@ -280,16 +290,7 @@ setInterval(() => {
   );
   const playing = player.isPlaying();
   ui.setPlaying(playing);
-  if (CHECK_DISPLAY_SOURCE === "playback-preview" && playing) {
-    // Mark only the segment actually playing, not a selected or skipped card.
-    const step = tutorial.steps.find(
-      (s) => player.time() >= s.start && player.time() < s.end,
-    );
-    if (step && !played.has(step.index)) {
-      played.add(step.index);
-      ui.updateStepChecks(completed, previewChecks());
-    }
-  }
+  markFinishedPlayback(sync.step, player.time());
 }, 250);
 let resizeTimer;
 window.addEventListener("resize", () => {

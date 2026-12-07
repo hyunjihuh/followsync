@@ -69,7 +69,7 @@ export function renderSteps(
     ? "Playback preview"
     : "Checkpoint checks";
   $("checkDisplayLabel").title = previewPlayed
-    ? "Temporary checks show that a segment has started playing, not that the task is complete."
+    ? "Temporary checks show that a segment has reached its end, including seeking, not that the task is complete."
     : "Checks appear after checkpoint completion is confirmed.";
   el.onclick = (e) => {
     const button = e.target.closest("[data-i]");
@@ -140,7 +140,7 @@ export function updateStepChecks(completed, previewPlayed = null) {
       const label = confirmed
         ? "Checkpoint confirmed"
         : played
-          ? "Played · preview check"
+          ? "Reached end · preview check"
           : "Not checked";
       box.classList.toggle("step-check", checked);
       box.dataset.checkState = confirmed

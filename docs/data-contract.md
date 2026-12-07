@@ -43,8 +43,8 @@ Response
 
 - `index` starts at 1
 - `start`, `end` are seconds in the YouTube video
-- `goal` describes the finished state of the step for display in the tutorial.
-- `completion_criteria` optionally lists observable conditions for completion. Check uses the step title, reference photos and any listed criteria.
+- `goal` describes the finished state of the step for tutorial display.
+- `completion_criteria` optionally lists observable conditions for completion. Check compares the step title, reference photos and any listed criteria with the camera frame.
 - `ref_frames` = [start, mid-fold, completed]. Check sends the last frame and, if available and distinct, the preceding frame for comparison.
 - `created_by`: `pipeline` (analyzed), `sample` (mock fallback), `manual` (hand-edited)
 - Steps where the paper doesn't visibly change (flipping it over) are merged into the next step, so every step can be checked by camera
@@ -88,5 +88,5 @@ Response
 
 - Loop the current step: when playback passes `end`, seek to `start`
 - Check every `gap` seconds (default 2.5), skip if the previous check is still running
-- Advance after `need` consecutive completions for the current step (default 2). An unfinished fold, uncertain result, failed check, or camera or playback change resets the count.
+- Advance after one confirmed completion for the current step (`need` defaults to 1). An unfinished fold, uncertain result, failed check, or camera or playback change resets the count.
 - Manual: Back, Replay, Next, click a step

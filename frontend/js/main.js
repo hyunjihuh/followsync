@@ -3,13 +3,15 @@
 import { api } from './api.js';
 import { Player } from './player.js';
 import { Camera } from './camera.js';
+import { bindMatCalibration } from './calibration.js';
 import { Sync } from './sync.js';
 import * as ui from './ui.js';
 
 const $ = id => document.getElementById(id);
 const player = new Player('player');
 const camera = new Camera($('cam'));
-const sync = new Sync(player, camera, { gap: 2.5, need: 2 });
+const sync = new Sync(player, camera);
+const matCalibration = bindMatCalibration(camera, () => sync.resetChecks());
 
 let tutorial = null;
 const controls = ['start', 'back', 'replay', 'next'];
@@ -57,16 +59,18 @@ async function startCamera() {
   const button = $('camOn');
   const select = $('camSel');
   button.disabled = select.disabled = true;
+  matCalibration.cancel();
   sync.resetChecks();
   try {
     await camera.start(select.value || undefined);
     const cams = await Camera.list();
-    const activeId = camera.stream.getVideoTracks()[0]?.getSettings().deviceId;
+    const activeId = camera.deviceId;
     select.replaceChildren(...cams.map(c => new Option(c.label || 'Camera', c.deviceId)));
     if (cams.some(c => c.deviceId === activeId)) select.value = activeId;
   } catch (e) {
     ui.setStatus('error', 'Camera: ' + e.message);
   } finally {
+    matCalibration.restore();
     button.disabled = select.disabled = false;
   }
 }

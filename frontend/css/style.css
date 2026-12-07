@@ -20,6 +20,10 @@ button:disabled { opacity: .45; cursor: default; }
 #player { width: 100%; aspect-ratio: 16/9; border-radius: 10px; overflow: hidden; background: #000; }
 #player iframe { width: 100%; height: 100%; }
 #cam { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 10px; background: #111; transform: scaleX(-1); }
+#matCalibrationFrame { display: block; width: 100%; max-width: 100%; height: auto; border-radius: 10px; cursor: crosshair; }
+#matCalibrationFrame[hidden] { display: none; }
+#matCalibrationStatus:not(:empty) { margin-top: 8px; }
+.mat-size input { width: 5rem; padding: 5px 8px; }
 .status { display: flex; gap: 10px; align-items: center; margin-top: 12px; font-weight: 600; }
 .status .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
 .status[data-state="running"] .dot { background: var(--g2); }

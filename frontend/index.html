@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FollowSync</title>
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=mat-calibration">
 </head>
 <body>
 <!-- 임시 레이아웃. 인터랙션 담당이 이 파일, css/, js/ui.js 를 자유롭게 바꿔도 됩니다. -->
@@ -38,9 +38,25 @@
     <div class="card">
       <h3>Camera</h3>
       <video id="cam" autoplay playsinline muted></video>
+      <canvas id="matCalibrationFrame" aria-label="Camera frame for selecting mat corners" hidden></canvas>
       <div class="row">
         <select id="camSel"></select>
         <button class="ghost" id="camOn">Camera on</button>
+        <button class="ghost" id="calibrateMat" disabled>Calibrate mat</button>
+        <button class="ghost" id="clearMatCalibration" hidden>Clear calibration</button>
+      </div>
+      <div id="matCalibrationStatus" class="mute" role="status"></div>
+      <div id="matCalibration" hidden>
+        <p class="mute" id="matCalibrationInstructions" role="status"></p>
+        <div class="row mat-size">
+          <label>Mat width <input id="matWidth" type="number" min="0" step="any" value="1"></label>
+          <label>Mat height <input id="matHeight" type="number" min="0" step="any" value="1"></label>
+        </div>
+        <div class="row">
+          <button class="ghost" id="undoMatCorner">Undo corner</button>
+          <button class="ghost" id="cancelMatCalibration">Cancel</button>
+          <button id="saveMatCalibration">Save calibration</button>
+        </div>
       </div>
     </div>
     <div class="card">

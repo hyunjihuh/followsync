@@ -13,7 +13,7 @@ export class Sync {
   constructor(player, camera, opts = {}) {
     this.player = player;
     this.camera = camera;
-    this.opts = { gap: 2.5, need: 2, auto: true, ...opts };
+    this.opts = { gap: 2.5, need: 1, auto: true, ...opts };
     this.tutorial = null;
     this.cur = 0;          // 0-based index into tutorial.steps
     this.hits = 0;         // consecutive "completed" answers

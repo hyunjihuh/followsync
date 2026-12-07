@@ -1,6 +1,6 @@
 # White editor UI
 
-Branch: `codex/followsync-white-editor`  
+Branch: `codex/followsync-interface-editor`  
 Base: `790b595` (`main` at the time this branch was created)
 
 The approved visual reference is [followsync-white-editor-v3.png](design/followsync-white-editor-v3.png).

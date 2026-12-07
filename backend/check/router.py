@@ -2,14 +2,13 @@ from fastapi import APIRouter, HTTPException
 
 from .. import config
 from ..analyze import pipeline
-from ..schemas import CheckRequest, CheckResult
+from ..schemas import CheckExplanation, CheckExplanationRequest, CheckRequest, CheckResult
 from . import judge
 
 router = APIRouter(prefix="/api", tags=["check"])
 
 
-@router.post("/check", response_model=CheckResult)
-def check(req: CheckRequest):
+def _load_step(req: CheckRequest):
     if not config.MOCK and not config.OPENAI_API_KEY:
         raise HTTPException(503, "Set OPENAI_API_KEY to enable automatic checks")
 
@@ -23,9 +22,25 @@ def check(req: CheckRequest):
     step = next((s for s in t.steps if s.index == req.step_index), None)
     if not step:
         raise HTTPException(404, f"Step {req.step_index} not found")
+    return t, step
+
+
+@router.post("/check", response_model=CheckResult)
+def check(req: CheckRequest, include_explanation: bool = True):
+    t, step = _load_step(req)
     try:
-        return judge.judge(t, step, req.image)
+        return judge.judge(t, step, req.image, include_explanation=include_explanation)
     except judge.InvalidFrame as e:
         raise HTTPException(422, str(e)) from e
     except Exception as e:  # keep the loop alive on API hiccups
         raise HTTPException(502, "The vision model check failed. Retrying on the next frame.") from e
+
+
+@router.post("/check/explanation", response_model=CheckExplanation)
+def explain(req: CheckExplanationRequest):
+    _, step = _load_step(req)
+    try:
+        reason = judge.explain_failure(step, req.image, req.phase)
+    except judge.InvalidFrame as e:
+        raise HTTPException(422, str(e)) from e
+    return CheckExplanation(failure_reason=reason)

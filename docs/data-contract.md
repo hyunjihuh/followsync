@@ -43,8 +43,8 @@ Response
 
 - `index` starts at 1
 - `start`, `end` are seconds in the YouTube video
-- `goal` describes the finished state of the step. Check compares the webcam against it, so write what is **visible**, not the action
-- `completion_criteria` optionally lists observable conditions for completion. Check also accepts tutorials with only `goal` and reference photos.
+- `goal` describes the finished state of the step for display in the tutorial.
+- `completion_criteria` optionally lists observable conditions for completion. Check uses the step title, reference photos and any listed criteria.
 - `ref_frames` = [start, mid-fold, completed]. Check sends the last frame and, if available and distinct, the preceding frame for comparison.
 - `created_by`: `pipeline` (analyzed), `sample` (mock fallback), `manual` (hand-edited)
 - Steps where the paper doesn't visibly change (flipping it over) are merged into the next step, so every step can be checked by camera
@@ -70,6 +70,8 @@ Response
   "phase": "folding",
   "confidence": 0.88,
   "reason": "The current fold appears unfinished",
+  "failure_reason": "오른쪽 모서리가 기준 사진처럼 중앙 접힌 선에 닿아 있지 않아요.",
+  "explanation_pending": false,
   "latency_ms": 430,
   "mock": false
 }
@@ -77,7 +79,10 @@ Response
 
 - `phase` is `folding`, `completed`, or `uncertain`. Missing completion references, hidden features, or a different step can result in `uncertain`.
 - `matched_step_index` is the requested step for `folding` and `completed`, and `null` for `uncertain`.
-- `confidence` is diagnostic. `reason` is an app status message. `latency_ms` includes preparing the reference images and calling the Decisions API.
+- `confidence` is diagnostic. `reason` is an app status message.
+- `failure_reason` is a short visual explanation requested from the Responses API after a `folding` or `uncertain` decision.
+- The browser sends `include_explanation=false` as a query parameter to display the decision immediately. If `explanation_pending` is true, it submits the same request body plus `phase` to `POST /api/check/explanation`. The response contains `failure_reason`, which updates the original log entry.
+- `latency_ms` includes image preparation and the phase decision. It also includes the explanation when requested in the same call.
 
 ## Sync rules (frontend/js/sync.js)
 

@@ -24,12 +24,24 @@ export function setStatus(state, text) {
 const rows = [];
 const phaseLabel = { folding: 'folding', completed: 'complete', uncertain: 'uncertain' };
 export function addLog({ result, step }) {
-  rows.unshift({ t: new Date().toLocaleTimeString(), step: step.index, ...result });
-  const n = rows.length, avg = Math.round(rows.reduce((a, r) => a + (r.latency_ms || 0), 0) / n);
+  rows.unshift({ t: new Date().toLocaleTimeString(), step: step.index, result });
+  const n = rows.length, avg = Math.round(rows.reduce((a, r) => a + (r.result.latency_ms || 0), 0) / n);
   $('stat').textContent = `${n} checks · avg ${avg} ms`;
-  $('log').innerHTML = rows.slice(0, 80).map(r =>
-    `<div class="${r.completed ? 'ok' : 'no'}">${r.t} · step ${r.step} · ${phaseLabel[r.phase]} (${r.confidence.toFixed(2)}) ${esc(r.reason)} · ${r.latency_ms} ms</div>`
-  ).join('');
+  renderLog();
+}
+
+export function updateCheckExplanation({ result, reason }) {
+  const row = rows.find(r => r.result === result);
+  if (!row) return;
+  row.result = { ...result, explanation_pending: false, failure_reason: reason ?? '상세 설명을 받지 못했어요.' };
+  renderLog();
+}
+
+function renderLog() {
+  $('log').innerHTML = rows.slice(0, 80).map(({ t, step, result: r }) => {
+    const detail = r.explanation_pending ? '설명 불러오는 중…' : (r.failure_reason ?? r.reason);
+    return `<div class="${r.completed ? 'ok' : 'no'}">${t} · step ${step} · ${phaseLabel[r.phase]} (${r.confidence.toFixed(2)}) ${esc(detail)} · ${r.latency_ms} ms</div>`;
+  }).join('');
 }
 
 export function setMode(health) {

@@ -4,6 +4,7 @@
 // Events (sync.on(name, fn)):
 //   step    {index, step}            current step changed
 //   check   {result, hits, step}     a check came back
+//   explanation {result, reason}    a check's explanation finished
 //   status  {state, text}            'idle' | 'running' | 'checking' | 'done' | 'error'
 
 import { api } from './api.js';
@@ -111,11 +112,12 @@ export class Sync {
       return;
     }
     this.busy = true;
+    const tutorialId = this.tutorial.id;
     const step = this.step;
     const generation = this._checkGeneration;
     this.emit('status', { state: 'checking', text: 'Checking your paper…' });
     try {
-      const result = await api.check(this.tutorial.id, step.index, image);
+      const result = await api.check(tutorialId, step.index, image);
       if (generation !== this._checkGeneration) return;
       if (!this.camera.on) {
         this._showPlaybackStatus();
@@ -127,6 +129,12 @@ export class Sync {
         && result.matched_step_index === step.index;
       this.hits = confirmed ? this.hits + 1 : 0;
       this.emit('check', { result, hits: this.hits, step });
+      if (result.explanation_pending) {
+        api.explainCheck(tutorialId, step.index, image, result.phase).then(
+          detail => this.emit('explanation', { result, reason: detail.failure_reason }),
+          () => this.emit('explanation', { result, reason: null }),
+        );
+      }
       if (this.hits >= this.opts.need) {
         this.next();
         return;

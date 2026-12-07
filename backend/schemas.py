@@ -53,11 +53,21 @@ class CheckRequest(BaseModel):
     image: str = Field(..., description="Webcam frame as a data URL (image/jpeg;base64,...)")
 
 
+class CheckExplanationRequest(CheckRequest):
+    phase: Literal["folding", "uncertain"]
+
+
+class CheckExplanation(BaseModel):
+    failure_reason: Optional[str] = None
+
+
 class CheckResult(BaseModel):
     completed: bool
     matched_step_index: Optional[int] = None
     phase: Literal["folding", "completed", "uncertain"] = "uncertain"
     confidence: float = Field(..., ge=0, le=1)
     reason: str = ""
+    failure_reason: Optional[str] = None
+    explanation_pending: bool = False
     latency_ms: int = 0
     mock: bool = False

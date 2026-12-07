@@ -18,6 +18,7 @@ const enable = on => controls.forEach(id => ($(id).disabled = !on));
 sync
   .on('step', ({ index }) => ui.renderSteps(tutorial, index, i => sync.goTo(i)))
   .on('check', ui.addLog)
+  .on('explanation', ui.updateCheckExplanation)
   .on('status', ({ state, text }) => {
     ui.setStatus(state, text);
     $('start').textContent = sync.running ? 'Stop' : 'Start';

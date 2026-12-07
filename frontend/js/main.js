@@ -18,7 +18,10 @@ const controls = ['start', 'back', 'replay', 'next'];
 const enable = on => controls.forEach(id => ($(id).disabled = !on));
 
 sync
-  .on('step', ({ index }) => ui.renderSteps(tutorial, index, i => sync.goTo(i)))
+  .on('step', ({ index, step }) => {
+    ui.renderSteps(tutorial, index, i => sync.goTo(i));
+    ui.renderCompletionReference(step);
+  })
   .on('check', ui.addLog)
   .on('explanation', ui.updateCheckExplanation)
   .on('motion', ui.setWorkStatus)

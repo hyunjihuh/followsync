@@ -23,6 +23,7 @@ button:disabled { opacity: .45; cursor: default; }
 #workStatus:not([hidden]) { width: fit-content; margin-top: 6px; padding: 4px 9px; border-radius: 99px; background: var(--bg); }
 #workStatus[data-state="working"] { color: var(--warn); }
 #workStatus[data-state="paused"] { color: var(--g); background: var(--mint); }
+#completionReferenceImage:not([hidden]) { display: block; width: 100%; max-height: 220px; object-fit: contain; background: var(--bg); border-radius: 10px; }
 #matCalibrationFrame { display: block; width: 100%; max-width: 100%; height: auto; border-radius: 10px; cursor: crosshair; }
 #matCalibrationFrame[hidden] { display: none; }
 #matCalibrationStatus:not(:empty) { margin-top: 8px; }

@@ -16,6 +16,37 @@ export function renderSteps(tutorial, cur, onPick) {
   el.onclick = e => { const li = e.target.closest('li'); if (li) onPick(+li.dataset.i); };
 }
 
+export function renderCompletionReference(step) {
+  const panel = $('completionReference');
+  const image = $('completionReferenceImage');
+  const status = $('completionReferenceStatus');
+  const source = step?.ref_frames?.at(-1);
+
+  panel.hidden = !step;
+  $('completionReferenceStep').textContent = step ? `· Step ${step.index}` : '';
+  image.alt = step ? `Step ${step.index} completed fold: ${step.title}` : '';
+  if (source && image.getAttribute('src') === source) return;
+
+  image.hidden = true;
+  if (!source?.startsWith('/data/')) {
+    image.removeAttribute('src');
+    status.textContent = step ? 'No completion photo is available for this step.' : '';
+    return;
+  }
+
+  status.textContent = 'Loading completion photo…';
+  image.onload = () => {
+    image.hidden = false;
+    status.textContent = '';
+  };
+  image.onerror = () => {
+    image.hidden = true;
+    image.removeAttribute('src');
+    status.textContent = 'Could not load the completion photo.';
+  };
+  image.src = source;
+}
+
 export function setStatus(state, text) {
   $('status').dataset.state = state;
   $('statusText').textContent = text;

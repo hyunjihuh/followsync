@@ -25,7 +25,6 @@ const workLabels = {
   loading: 'Loading hand tracking…',
   waiting: 'Waiting for movement',
   working: 'Working',
-  settling: 'Waiting for the paper to settle',
   covered: 'Move your hands aside to check',
   paused: 'Paused',
   unavailable: 'Hand tracking unavailable · use Next to continue',

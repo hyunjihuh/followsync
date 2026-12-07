@@ -87,6 +87,6 @@ Response
 ## Sync rules (frontend/js/sync.js)
 
 - Loop the current step: when playback passes `end`, seek to `start`
-- Monitor hands and changes in the work area in the browser. Send one photo per pause after approximately one second of stillness following movement.
+- Monitor hands and changes in the work area in the browser. Send one photo per pause on the first frame without motion or hand coverage after observed movement.
 - Discard a decision if work resumes or the camera or step changes while the request is in flight. Advance after one confirmed completion for the current step (`need` defaults to 1).
 - Manual: Back, Replay, Next, click a step

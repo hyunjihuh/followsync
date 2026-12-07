@@ -81,12 +81,12 @@ Response
 - `matched_step_index` is the requested step for `folding` and `completed`, and `null` for `uncertain`.
 - `confidence` is diagnostic. `reason` is an app status message.
 - `failure_reason` is a short visual explanation requested from the Responses API after a `folding` decision.
-- The browser sends `include_explanation=false` as a query parameter to display the decision immediately. If `explanation_pending` is true, it submits the same request body plus `phase` to `POST /api/check/explanation`. The response contains `failure_reason`, which updates the original log entry.
+- The browser sends `include_explanation=false` and displays the step, phase, confidence, and latency in the check log.
 - `latency_ms` includes image preparation and the phase decision. It also includes the explanation when requested in the same call.
 
 ## Sync rules (frontend/js/sync.js)
 
 - Loop the current step: when playback passes `end`, seek to `start`
-- Monitor hands and changes in the work area in the browser. Send one photo per pause on the first frame without motion or hand coverage after observed movement.
+- Monitor hands and changes in the work area in the browser. After observed movement, send one photo per pause when the hands leave the work area or motion stops.
 - Discard a decision if work resumes or the camera or step changes while the request is in flight. Advance after one confirmed completion for the current step (`need` defaults to 1).
 - Manual: Back, Replay, Next, click a step

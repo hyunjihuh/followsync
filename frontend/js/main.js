@@ -23,7 +23,6 @@ sync
     ui.renderCompletionReference(step);
   })
   .on('check', ui.addLog)
-  .on('explanation', ui.updateCheckExplanation)
   .on('motion', ui.setWorkStatus)
   .on('status', ({ state, text }) => {
     ui.setStatus(state, text);

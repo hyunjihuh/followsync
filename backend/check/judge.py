@@ -37,17 +37,21 @@ STEP_PHASE_QUESTION = {
     "type": "choice",
     "name": "fold_phase",
     "instructions": (
-        "Compare the webcam photo with the completed reference. Use the paper’s outline "
-        "and visible creases to decide whether both photos show the same origami stage."
+        "Use the step title and completed reference to identify what changes in this step.\n"
+        "If the visible parts match the completed reference, assume hidden or hard-to-see "
+        "areas also match.\n"
+        "Choose completed if the visible evidence supports the expected change, allowing for "
+        "differences in paper orientation, lift, and curl.\n"
+        "Choose folding if the visible evidence does not support completion."
     ),
     "choices": [
         {
             "value": "completed",
-            "description": "The webcam photo shows the same origami stage as the completed reference.",
+            "description": "The visible evidence supports the expected change for this origami step.",
         },
         {
             "value": "folding",
-            "description": "The webcam photo does not clearly show the same origami stage as the completed reference.",
+            "description": "The visible evidence does not support the expected change for this origami step.",
         },
     ],
 }

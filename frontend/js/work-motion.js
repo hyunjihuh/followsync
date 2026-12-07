@@ -47,8 +47,8 @@ function workspaceMoved(before, after) {
   return changed / pixels >= 0.015;
 }
 
-function handCoversWorkArea(hands) {
-  // The central work area is a conservative proxy for the paper when a hand rests on it.
+function hasHandInWorkArea(hands) {
+  // The center of the camera frame represents the area where the user handles the paper.
   return hands.some(hand => hand.filter(({ x, y }) => (
     x >= 0.2 && x <= 0.8 && y >= 0.2 && y <= 0.8
   )).length >= 3);
@@ -120,11 +120,9 @@ export class WorkMotion {
     if (moved) {
       this.motionReference = { hands, pixels };
       this.hasMoved = true;
-      this.state = 'working';
-    } else if (handCoversWorkArea(hands)) {
-      this.state = 'covered';
-    } else {
-      this.state = this.hasMoved ? 'paused' : 'waiting';
+    }
+    if (this.hasMoved) {
+      this.state = moved && hasHandInWorkArea(hands) ? 'working' : 'paused';
     }
     return this.state;
   }

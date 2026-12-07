@@ -56,7 +56,6 @@ const workLabels = {
   loading: 'Loading hand tracking…',
   waiting: 'Waiting for movement',
   working: 'Working',
-  covered: 'Move your hands aside to check',
   paused: 'Paused',
   unavailable: 'Hand tracking unavailable · use Next to continue',
 };
@@ -74,21 +73,9 @@ export function addLog({ result, step }) {
   rows.unshift({ t: new Date().toLocaleTimeString(), step: step.index, result });
   const n = rows.length, avg = Math.round(rows.reduce((a, r) => a + (r.result.latency_ms || 0), 0) / n);
   $('stat').textContent = `${n} checks · avg ${avg} ms`;
-  renderLog();
-}
-
-export function updateCheckExplanation({ result, reason }) {
-  const row = rows.find(r => r.result === result);
-  if (!row) return;
-  row.result = { ...result, explanation_pending: false, failure_reason: reason ?? '상세 설명을 받지 못했어요.' };
-  renderLog();
-}
-
-function renderLog() {
-  $('log').innerHTML = rows.slice(0, 80).map(({ t, step, result: r }) => {
-    const detail = r.explanation_pending ? '설명 불러오는 중…' : (r.failure_reason ?? r.reason);
-    return `<div class="${r.completed ? 'ok' : 'no'}">${t} · step ${step} · ${phaseLabel[r.phase]} (${r.confidence.toFixed(2)}) ${esc(detail)} · ${r.latency_ms} ms</div>`;
-  }).join('');
+  $('log').innerHTML = rows.slice(0, 80).map(({ t, step, result: r }) =>
+    `<div class="${r.completed ? 'ok' : 'no'}">${t} · step ${step} · ${phaseLabel[r.phase]} (${r.confidence.toFixed(2)}) · ${r.latency_ms} ms</div>`,
+  ).join('');
 }
 
 export function setMode(health) {

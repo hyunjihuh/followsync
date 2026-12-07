@@ -86,6 +86,22 @@ const path = require("node:path");
     "Step 03 / 07",
   );
   await page.locator("#start").click();
+  await page
+    .locator('.step-progress[data-step-index="3"][data-check-state="played"]')
+    .waitFor();
+  assert.equal(
+    await page.locator('.step-progress[data-check-state="confirmed"]').count(),
+    0,
+  );
+  assert.equal(
+    await page.locator(".step-check").count(),
+    1,
+    "playing checks just this segment in preview mode",
+  );
+  assert.equal(
+    await page.locator("#checkDisplayLabel").textContent(),
+    "Playback preview",
+  );
   await page.locator("#holdMode").click();
   await page.evaluate(() => {
     window.__testPlayer.t = 89;
@@ -187,6 +203,21 @@ const path = require("node:path");
       .textContent.includes("Analysis unavailable"),
   );
   assert.equal(await page.locator("#start").isDisabled(), false);
+  // Loading a tutorial clears transient playback checks; a selection while paused
+  // must not count as playback or carry checks over to another tutorial.
+  await page.route("**/api/analyze", (route) =>
+    route.fulfill({ json: tutorial }),
+  );
+  await page.locator("#analyze").click();
+  await page.locator("#start:not([disabled])").waitFor();
+  assert.equal(await page.locator(".step-check").count(), 0);
+  await page.locator('.step-button[data-i="5"]').click();
+  await page.waitForTimeout(300);
+  assert.equal(
+    await page.locator(".step-check").count(),
+    0,
+    "paused selection never checks a segment",
+  );
   console.log(
     "PASS: analysis, step navigation, loop / hold, replay on mode change, speed, mute, settings, camera error, failure recovery, responsive layout; no JS errors.",
   );

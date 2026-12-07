@@ -13,7 +13,7 @@ The approved visual reference is [followsync-white-editor-v3.png](design/follows
 - Existing YouTube input, analysis progress, camera selector, automatic checks, check log, and previous/replay/next actions.
 - Speed, mute, fullscreen, camera disconnect, preview mirroring, and small-screen layouts.
 - Thumbnails and current-step images use the **last `ref_frames` image** supplied by Analyze. Missing reference frames get neutral placeholders, never fabricated result images.
-- A completion badge requires two consecutive successful **non-mock** checks. Manually skipping a step never marks it completed. Mock results are explicitly labeled in the log.
+- Real completion requires two consecutive successful **non-mock** checks. While checkpoint integration is pending, the UI also shows clearly labeled temporary playback checks; those are separate from real completion. Mock results are explicitly labeled in the log.
 
 The original `frog.json` mock sample is unchanged. A portable eight-step example is now restored from the committed analysis report and opens automatically, with its real reference images. Run with the team's existing real analysis configuration to populate the real instructions and thumbnails. The camera panel displays a real camera feed only after permission is granted. The reference image's staged origami photography is not baked into the app.
 
@@ -63,3 +63,26 @@ On macOS with Chrome installed, `CHROME_PATH='/Applications/Google Chrome.app/Co
 - Page load restores the last saved video, or the bundled jumping-frog example, via a GET request only. It does not trigger a new model analysis. Steps/thumbnails appear before waiting for YouTube.
 - Video segments are still timestamp-controlled sections of the YouTube video, not separate downloadable clip files.
 - `npm run test:example` verifies real-backend saved data, all eight images, PNG asset loading, segment selection and absence of new Analyze requests (YouTube stubbed). Python fallback/cache-priority regression checks: `python -m unittest discover -s tests -p test_bundled_example.py`.
+
+## Temporary playback-check handoff
+
+`frontend/js/main.js` currently uses `CHECK_DISPLAY_SOURCE = "playback-preview"`.
+A 250 ms playback observer checks the segment whose time interval is actually playing.
+Paused card selection, skipping over other segments, and mock camera checks do not
+create a real completion. Played checks persist within the loaded tutorial and clear
+when another tutorial is loaded. They do not advance the sync engine or change AI requests.
+
+For Yoono's checkpoint implementation:
+
+1. Agree on the definitive checkpoint-completion event and step index with the sync owner.
+2. Change `CHECK_DISPLAY_SOURCE` to `"checkpoint"` in `frontend/js/main.js`. This disables
+   preview checks and automatically changes the small label to `Checkpoint checks`.
+3. Feed confirmed step indices into the existing `completed` set in the `check` handler
+   (replace the current two-hit/non-mock gate only if the new agreed contract differs),
+   then call `render()`. `ui.updateStepChecks(completed)` is also available to update just
+   the boxes without rebuilding the timeline. Never use `played` to authorize advancing.
+4. Confirm incomplete/occluded results stay unchecked, revisiting a completed step keeps
+   its check, loading a new tutorial resets checks, and mock results remain distinguishable.
+
+Current change touches only the frontend UI/wiring, browser regression check and this
+handoff note. The sync engine, camera module, backend and API contract are unchanged.

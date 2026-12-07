@@ -1365,3 +1365,46 @@ img.icon {
   filter: invert(1);
   object-fit: contain;
 }
+
+/* Temporary playback checks; real checkpoint state uses the same presentation hook. */
+.timeline-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.check-display-label {
+  color: #9297a0;
+  font-size: 10px;
+  font-weight: 400;
+}
+.step-progress {
+  margin-left: auto;
+  width: 15px;
+  height: 15px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: 1px solid #cbd0d7;
+  border-radius: 3px;
+  background: #fff;
+}
+.step-progress.step-check {
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+  border-color: #737983;
+  background: #737983;
+}
+.step-progress[data-check-state="confirmed"] {
+  border-color: #34383f;
+  background: #34383f;
+}
+@media (max-width: 740px) {
+  .timeline-title {
+    gap: 6px;
+  }
+  .check-display-label {
+    font-size: 9px;
+  }
+}

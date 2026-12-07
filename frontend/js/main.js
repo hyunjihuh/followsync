@@ -11,7 +11,13 @@ const sync = new Sync(player, camera, { gap: 2.5, need: 2 });
 let tutorial = null;
 let analyzed = false;
 let loadVersion = 0;
+// Temporary interface preview. Yoono: switch to "checkpoint" when wiring the
+// agreed checkpoint-completion event; keep real completion separate from playback.
+const CHECK_DISPLAY_SOURCE = "playback-preview";
 const completed = new Set();
+const played = new Set();
+const previewChecks = () =>
+  CHECK_DISPLAY_SOURCE === "playback-preview" ? played : null;
 const controls = [
   "start",
   "back",
@@ -24,7 +30,13 @@ const controls = [
 ];
 const enable = (on) => controls.forEach((id) => ($(id).disabled = !on));
 const render = () =>
-  ui.renderSteps(tutorial, sync.cur, (i) => sync.goTo(i), completed);
+  ui.renderSteps(
+    tutorial,
+    sync.cur,
+    (i) => sync.goTo(i),
+    completed,
+    previewChecks(),
+  );
 sync
   .on("step", render)
   .on("check", (data) => {
@@ -46,6 +58,7 @@ async function openTutorial(nextTutorial, version) {
   tutorial = nextTutorial;
   analyzed = false;
   completed.clear();
+  played.clear();
   ui.resetLog();
   sync.setTutorial(tutorial);
   ui.setStatus(
@@ -265,7 +278,18 @@ setInterval(() => {
       0,
     tutorial,
   );
-  ui.setPlaying(player.isPlaying());
+  const playing = player.isPlaying();
+  ui.setPlaying(playing);
+  if (CHECK_DISPLAY_SOURCE === "playback-preview" && playing) {
+    // Mark only the segment actually playing, not a selected or skipped card.
+    const step = tutorial.steps.find(
+      (s) => player.time() >= s.start && player.time() < s.end,
+    );
+    if (step && !played.has(step.index)) {
+      played.add(step.index);
+      ui.updateStepChecks(completed, previewChecks());
+    }
+  }
 }, 250);
 let resizeTimer;
 window.addEventListener("resize", () => {

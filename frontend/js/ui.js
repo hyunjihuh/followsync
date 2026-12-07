@@ -41,7 +41,13 @@ function handleBrokenImages(el) {
     ),
   );
 }
-export function renderSteps(tutorial, cur, onPick, completed = new Set()) {
+export function renderSteps(
+  tutorial,
+  cur,
+  onPick,
+  completed = new Set(),
+  previewPlayed = null,
+) {
   const steps = tutorial?.steps || [];
   const el = $("steps");
   $("timelineEmpty").hidden = steps.length > 0;
@@ -55,9 +61,16 @@ export function renderSteps(tutorial, cur, onPick, completed = new Set()) {
   el.innerHTML = steps
     .map(
       (s, i) =>
-        `<li class="${i === cur ? "on" : ""}"><button type="button" class="step-button" data-i="${i}" ${i === cur ? 'aria-current="step"' : ""} aria-label="Step ${esc(s.index)}: ${esc(s.title)}"><span class="step-thumb">${image(s, s.title + " reference")}</span><span class="step-caption"><span class="step-number">${String(s.index).padStart(2, "0")}</span><b>${esc(s.title)}</b>${completed.has(s.index) ? `<span class="step-check" aria-label="Completion confirmed">${icon("check")}</span>` : ""}</span><span class="step-time">${fmt(s.start)} – ${fmt(s.end)}</span></button></li>`,
+        `<li class="${i === cur ? "on" : ""}"><button type="button" class="step-button" data-i="${i}" ${i === cur ? 'aria-current="step"' : ""} aria-label="Step ${esc(s.index)}: ${esc(s.title)}"><span class="step-thumb">${image(s, s.title + " reference")}</span><span class="step-caption"><span class="step-number">${String(s.index).padStart(2, "0")}</span><b>${esc(s.title)}</b><span class="step-progress" data-step-index="${s.index}"></span></span><span class="step-time">${fmt(s.start)} – ${fmt(s.end)}</span></button></li>`,
     )
     .join("");
+  updateStepChecks(completed, previewPlayed);
+  $("checkDisplayLabel").textContent = previewPlayed
+    ? "Playback preview"
+    : "Checkpoint checks";
+  $("checkDisplayLabel").title = previewPlayed
+    ? "Temporary checks show that a segment has started playing, not that the task is complete."
+    : "Checks appear after checkpoint completion is confirmed.";
   el.onclick = (e) => {
     const button = e.target.closest("[data-i]");
     if (button) onPick(Number(button.dataset.i));
@@ -114,6 +127,31 @@ export function renderSteps(tutorial, cur, onPick, completed = new Set()) {
       );
     }
   }
+}
+// A single presentation hook for the future checkpoint integration.
+export function updateStepChecks(completed, previewPlayed = null) {
+  $("steps")
+    .querySelectorAll(".step-progress")
+    .forEach((box) => {
+      const index = Number(box.dataset.stepIndex);
+      const confirmed = completed.has(index);
+      const played = !confirmed && !!previewPlayed?.has(index);
+      const checked = confirmed || played;
+      const label = confirmed
+        ? "Checkpoint confirmed"
+        : played
+          ? "Played · preview check"
+          : "Not checked";
+      box.classList.toggle("step-check", checked);
+      box.dataset.checkState = confirmed
+        ? "confirmed"
+        : played
+          ? "played"
+          : "empty";
+      box.setAttribute("aria-label", label);
+      box.title = label;
+      box.innerHTML = checked ? icon("check") : "";
+    });
 }
 export function updateTime(time, duration, tutorial) {
   $("videoTime").textContent = `${fmt(time)} / ${fmt(duration)}`;

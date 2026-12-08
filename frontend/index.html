@@ -38,10 +38,17 @@
     <div class="card">
       <h3>Camera</h3>
       <video id="cam" autoplay playsinline muted></video>
+      <canvas id="phonePreview" aria-label="Phone camera preview" hidden></canvas>
       <div class="row">
         <select id="camSel"></select>
         <button class="ghost" id="camOn">Camera on</button>
+        <button class="ghost" id="phonePair">Connect phone</button>
       </div>
+      <div class="phone-qr" id="phoneQr" hidden>
+        <img id="phoneQrImage" alt="QR code for pairing your phone camera" width="180" height="180">
+        <div><button class="ghost" id="phoneCopy">Copy link</button></div>
+      </div>
+      <p class="mute camera-message" id="phoneStatus" role="status"></p>
     </div>
     <div class="card">
       <h3>Check log <span class="mute" id="stat"></span></h3>

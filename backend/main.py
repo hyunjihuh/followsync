@@ -10,10 +10,12 @@ from fastapi.staticfiles import StaticFiles
 from . import config
 from .analyze.router import router as analyze_router
 from .check.router import router as check_router
+from .phone_camera import router as phone_camera_router
 
 app = FastAPI(title="FollowSync")
 app.include_router(analyze_router)
 app.include_router(check_router)
+app.include_router(phone_camera_router)
 
 
 @app.get("/api/health")

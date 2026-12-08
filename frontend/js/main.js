@@ -3,12 +3,14 @@
 import { api } from './api.js';
 import { Player } from './player.js';
 import { Camera } from './camera.js';
+import { bindPhonePairing } from './phone-pairing.js';
 import { Sync } from './sync.js';
 import * as ui from './ui.js';
 
 const $ = id => document.getElementById(id);
 const player = new Player('player');
-const camera = new Camera($('cam'));
+const camera = new Camera($('cam'), $('phonePreview'));
+const endPhonePairing = bindPhonePairing(camera);
 const sync = new Sync(player, camera, { gap: 2.5, need: 2 });
 
 let tutorial = null;
@@ -52,16 +54,28 @@ $('replay').onclick = () => sync.replay();
 $('next').onclick = () => sync.next();
 $('auto').onchange = e => (sync.opts.auto = e.target.checked);
 
-$('camOn').onclick = async () => {
+async function useWebcam(refreshDevices) {
+  endPhonePairing();
+  const selector = $('camSel');
+  const button = $('camOn');
+  selector.disabled = button.disabled = true;
   try {
-    await camera.start($('camSel').value || undefined);
-    const cams = await Camera.list();
-    $('camSel').innerHTML = cams.map(c => `<option value="${c.deviceId}">${c.label || 'Camera'}</option>`).join('');
+    const stream = await camera.start(selector.value || undefined);
+    if (stream && refreshDevices) {
+      const selected = stream.getVideoTracks()[0].getSettings().deviceId;
+      const cameras = await Camera.list();
+      selector.replaceChildren(...cameras.map(device => new Option(device.label || 'Camera', device.deviceId)));
+      if (cameras.some(device => device.deviceId === selected)) selector.value = selected;
+    }
   } catch (e) {
     ui.setStatus('error', 'Camera: ' + e.message);
+  } finally {
+    selector.disabled = button.disabled = false;
   }
-};
-$('camSel').onchange = () => camera.start($('camSel').value);
+}
+
+$('camOn').onclick = () => useWebcam(true);
+$('camSel').onchange = () => useWebcam(false);
 
 api.health().then(ui.setMode).catch(() => {});
 $('url').value = 'https://www.youtube.com/watch?v=b29eyGD81LQ';

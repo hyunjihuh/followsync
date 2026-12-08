@@ -1,9 +1,14 @@
-// Webcam input. Phone pairing (QR) comes later; for now any camera the browser sees.
+export function openCameraSocket(role) {
+  return new WebSocket(`wss://${location.host}/api/camera/${role}`);
+}
 
 export class Camera {
-  constructor(videoEl) {
+  constructor(videoEl, phonePreview = null) {
     this.video = videoEl;
+    this.phonePreview = phonePreview;
     this.stream = null;
+    this.request = 0;
+    this.lastPhoneFrame = 0;
     this.canvas = document.createElement('canvas');
   }
 
@@ -12,30 +17,81 @@ export class Camera {
     return devices.filter(d => d.kind === 'videoinput');
   }
 
-  async start(deviceId) {
+  async start(deviceId, video = { width: 1280 }) {
     this.stop();
-    this.stream = await navigator.mediaDevices.getUserMedia({
-      video: deviceId ? { deviceId: { exact: deviceId }, width: 1280 } : { width: 1280 },
+    const request = this.request;
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: deviceId ? { ...video, deviceId: { exact: deviceId } } : video,
+      audio: false,
     });
-    this.video.srcObject = this.stream;
-    await this.video.play();
+    if (request !== this.request) {
+      stream.getTracks().forEach(track => track.stop());
+      return null;
+    }
+    this.stream = stream;
+    this.video.srcObject = stream;
+    try {
+      await this.video.play();
+      return request === this.request ? stream : null;
+    } catch (error) {
+      if (request !== this.request) return null;
+      this.stop();
+      throw error;
+    }
   }
 
   stop() {
-    if (this.stream) this.stream.getTracks().forEach(t => t.stop());
+    this.request++;
+    this.stream?.getTracks().forEach(track => track.stop());
     this.stream = null;
+    this.video.srcObject = null;
+    this.video.hidden = false;
+    if (this.phonePreview && !this.phonePreview.hidden) {
+      this.phonePreview.hidden = true;
+      this.phonePreview.width = 0;
+      this.lastPhoneFrame = 0;
+    }
   }
 
-  get on() { return !!this.stream; }
+  showPhoneFrame(frame) {
+    const preview = this.phonePreview;
+    if (preview.hidden) this.stop();
+    if (preview.width !== frame.width || preview.height !== frame.height) {
+      preview.width = frame.width;
+      preview.height = frame.height;
+    }
+    preview.getContext('2d').drawImage(frame, 0, 0);
+    this.lastPhoneFrame = performance.now();
+    this.video.hidden = true;
+    preview.hidden = false;
+  }
+
+  get on() {
+    return !!this.stream || (this.lastPhoneFrame > 0 && performance.now() - this.lastPhoneFrame < 1500);
+  }
 
   /** Current frame as a JPEG data URL. Smaller width = faster check. */
   capture(width = 512, quality = 0.7) {
-    const v = this.video;
-    if (!v.videoWidth) return null;
-    const k = Math.min(1, width / v.videoWidth);
-    this.canvas.width = Math.round(v.videoWidth * k);
-    this.canvas.height = Math.round(v.videoHeight * k);
-    this.canvas.getContext('2d').drawImage(v, 0, 0, this.canvas.width, this.canvas.height);
-    return this.canvas.toDataURL('image/jpeg', quality);
+    return this.drawFrame(width)?.toDataURL('image/jpeg', quality) ?? null;
+  }
+
+  async captureBlob(width = 720, quality = 0.65) {
+    const frame = this.drawFrame(width);
+    if (!frame) return null;
+    return new Promise(resolve => frame.toBlob(resolve, 'image/jpeg', quality));
+  }
+
+  drawFrame(maxWidth) {
+    if (!this.on) return null;
+    const source = this.video.hidden ? this.phonePreview : this.video;
+    if (source === this.video && this.video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return null;
+    const width = source.videoWidth ?? source.width;
+    const height = source.videoHeight ?? source.height;
+    if (!width || !height) return null;
+    const scale = Math.min(1, maxWidth / width);
+    this.canvas.width = Math.round(width * scale);
+    this.canvas.height = Math.round(height * scale);
+    this.canvas.getContext('2d').drawImage(source, 0, 0, this.canvas.width, this.canvas.height);
+    return this.canvas;
   }
 }

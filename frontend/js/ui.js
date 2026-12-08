@@ -210,6 +210,23 @@ export function resetLog() {
   $("log").innerHTML =
     '<p class="empty-log">Progress checks will appear here during your session.</p>';
 }
+const phaseLabel = { folding: "Folding", completed: "Complete", uncertain: "Uncertain" };
+
+const workLabels = {
+  loading: "Loading hand tracking…",
+  waiting: "Waiting for movement",
+  working: "Working",
+  paused: "Paused · checking",
+  unavailable: "Hand tracking unavailable · use Next to continue",
+};
+
+export function setWorkStatus(state) {
+  const element = $("workStatus");
+  element.dataset.state = state;
+  element.textContent = workLabels[state] ?? "";
+  element.hidden = state === "idle";
+}
+
 export function addLog({ result, step }) {
   rows.unshift({
     t: new Date().toLocaleTimeString(),
@@ -224,7 +241,7 @@ export function addLog({ result, step }) {
     .slice(0, 80)
     .map(
       (r) =>
-        `<details class="log-row ${r.completed ? "ok" : "no"}"><summary><span class="check-mark">${r.completed ? icon("check") : "·"}</span><b>${String(r.step).padStart(2, "0")}</b><span>${esc(r.title)} · ${r.completed ? "Complete" : "Not yet"}${r.mock ? " (mock)" : ""}</span></summary><p>${esc(r.reason)}<br>Confidence ${Number(r.confidence || 0).toFixed(2)} · ${r.latency_ms || 0} ms<br><time>${esc(r.t)}</time></p></details>`,
+        `<details class="log-row ${r.completed ? "ok" : "no"}"><summary><span class="check-mark">${r.completed ? icon("check") : "·"}</span><b>${String(r.step).padStart(2, "0")}</b><span>${esc(r.title)} · ${phaseLabel[r.phase] || (r.completed ? "Complete" : "Not yet")}${r.mock ? " (mock)" : ""}</span></summary><p>${esc(r.reason)}<br>Confidence ${Number(r.confidence || 0).toFixed(2)} · ${r.latency_ms || 0} ms<br><time>${esc(r.t)}</time></p></details>`,
     )
     .join("");
 }

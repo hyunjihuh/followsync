@@ -2,18 +2,21 @@
 import { api } from "./api.js";
 import { Player } from "./player.js";
 import { Camera } from "./camera.js";
+import { bindMatCalibration } from "./calibration.js";
 import { Sync } from "./sync.js";
 import * as ui from "./ui.js";
 const $ = (id) => document.getElementById(id);
 const player = new Player("player");
 const camera = new Camera($("cam"));
-const sync = new Sync(player, camera, { gap: 2.5, need: 2 });
+// need: how many confirmed checks before moving on. Checks fire once per pause in work motion.
+const sync = new Sync(player, camera, { need: 1 });
+const matCalibration = bindMatCalibration(camera, () => sync.resetChecks());
 let tutorial = null;
 let analyzed = false;
 let loadVersion = 0;
 // Temporary interface preview. Yoono: switch to "checkpoint" when wiring the
 // agreed checkpoint-completion event; keep real completion separate from playback.
-const CHECK_DISPLAY_SOURCE = "playback-preview";
+const CHECK_DISPLAY_SOURCE = "checkpoint";
 const completed = new Set();
 const played = new Set();
 const previewChecks = () =>
@@ -40,6 +43,7 @@ const render = () =>
 sync
   .on("step", render)
   .on("segment-end", ({ step }) => markFinishedPlayback(step, player.time()))
+  .on("motion", ui.setWorkStatus)
   .on("check", (data) => {
     ui.addLog(data);
     if (data.hits >= sync.opts.need && !data.result.mock) {
@@ -138,7 +142,7 @@ $("replay").onclick = () => {
   player.play();
 };
 $("next").onclick = () => sync.next();
-$("auto").onchange = (e) => (sync.opts.auto = e.target.checked);
+$("auto").onchange = (e) => sync.setAuto(e.target.checked);
 function setBehavior(behavior) {
   sync.opts.endBehavior = behavior;
   for (const [id, value] of [
@@ -199,6 +203,8 @@ async function listCameras() {
 }
 async function startCamera() {
   $("camOn").disabled = true;
+  matCalibration.cancel();
+  sync.resetChecks();
   try {
     if (!navigator.mediaDevices?.getUserMedia)
       throw new Error("Use HTTPS or localhost to connect your camera.");
@@ -216,6 +222,7 @@ async function startCamera() {
     ui.setCamera(false);
     ui.setStatus("error", "Camera: " + error.message);
   } finally {
+    matCalibration.restore();
     $("camOn").disabled = false;
   }
 }

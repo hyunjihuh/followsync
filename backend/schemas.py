@@ -21,7 +21,11 @@ class Source(BaseModel):
 class Step(BaseModel):
     index: int = Field(..., description="1-based step number")
     title: str = Field(..., description="Short label shown in the UI, e.g. 'Fold in half'")
-    goal: str = Field(..., description="What the paper looks like when this step is done. Used by Check.")
+    goal: str = Field(..., description="What the paper looks like when this step is done.")
+    completion_criteria: List[str] = Field(
+        default_factory=list,
+        description="Observable conditions that must all be visible for completion.",
+    )
     start: float = Field(..., description="Segment start in seconds")
     end: float = Field(..., description="Segment end in seconds")
     ref_frames: List[str] = Field(default_factory=list,
@@ -41,7 +45,7 @@ class AnalyzeRequest(BaseModel):
     force: bool = False  # ignore cache and re-analyze
 
 
-# ---------- Check (webcam frame -> is the current step done?) ----------
+# ---------- Check (webcam frame -> matched step and folding state) ----------
 
 class CheckRequest(BaseModel):
     tutorial_id: str
@@ -49,9 +53,21 @@ class CheckRequest(BaseModel):
     image: str = Field(..., description="Webcam frame as a data URL (image/jpeg;base64,...)")
 
 
+class CheckExplanationRequest(CheckRequest):
+    phase: Literal["folding", "uncertain"]
+
+
+class CheckExplanation(BaseModel):
+    failure_reason: Optional[str] = None
+
+
 class CheckResult(BaseModel):
     completed: bool
+    matched_step_index: Optional[int] = None
+    phase: Literal["folding", "completed", "uncertain"] = "uncertain"
     confidence: float = Field(..., ge=0, le=1)
     reason: str = ""
+    failure_reason: Optional[str] = None
+    explanation_pending: bool = False
     latency_ms: int = 0
     mock: bool = False

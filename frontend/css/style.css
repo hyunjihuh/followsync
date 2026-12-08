@@ -1408,3 +1408,14 @@ img.icon {
     font-size: 9px;
   }
 }
+
+/* Work motion + mat calibration (from feature/motion) */
+.work-status:not([hidden]) { width: fit-content; margin-top: 8px; padding: 4px 10px; border-radius: 99px; background: var(--surface); color: var(--muted); font-size: 13px; }
+.work-status[data-state="working"] { color: #9a6a00; }
+.work-status[data-state="paused"] { color: #1f7a4a; background: #e7f6ee; }
+#matCalibrationFrame { display: block; width: 100%; max-width: 100%; height: auto; margin-top: 8px; border-radius: 8px; cursor: crosshair; }
+#matCalibrationFrame[hidden] { display: none; }
+.mat-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.mat-size { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 13px; color: var(--muted); }
+.mat-size input { width: 5rem; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; }
+#matCalibrationStatus:empty { display: none; }

@@ -1,6 +1,6 @@
 fastapi>=0.110
 uvicorn[standard]>=0.29
-openai>=1.40
+openai>=3.65.0
 python-dotenv>=1.0
 yt-dlp[default]>=2025.11.12
 deno>=2.4

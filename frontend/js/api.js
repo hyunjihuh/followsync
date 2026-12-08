@@ -29,7 +29,7 @@ export const api = {
     fetch(`/api/analyze/status/${videoId}`).then((r) => r.json()),
   /** @returns {Promise<CheckResult>} */
   check: (tutorialId, stepIndex, image) =>
-    post("/api/check", {
+    post("/api/check?include_explanation=false", {
       tutorial_id: tutorialId,
       step_index: stepIndex,
       image,

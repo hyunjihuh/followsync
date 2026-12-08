@@ -9,7 +9,17 @@ const tutorial = {
     { index: 2, start: 10, end: 20 },
   ],
 };
-function fixture() {
+// Work motion needs a real <canvas>; tests use a stand-in that always reports a pause.
+const stillHands = { reset() {}, sample: () => "paused" };
+const done = (step = 1) => ({ completed: true, phase: "completed", matched_step_index: step, confidence: 0.9 });
+const notDone = (step = 1) => ({ completed: false, phase: "folding", matched_step_index: step, confidence: 0.9 });
+// One check per pause: simulate the user pausing again before each call.
+function pauseAndCheck(sync) {
+  sync._workState = "paused";
+  sync._checkedPause = false;
+  return sync._check();
+}
+function fixture(opts = {}) {
   const player = {
     current: 0,
     playing: false,
@@ -27,7 +37,7 @@ function fixture() {
     },
   };
   const camera = { on: true, capture: () => "data:image/jpeg;base64,fixture" };
-  const sync = new Sync(player, camera);
+  const sync = new Sync(player, camera, { workMotion: stillHands, ...opts });
   sync.setTutorial(tutorial);
   return { player, sync };
 }
@@ -51,23 +61,55 @@ test("segment end loops by default, holds in pause mode and resumes on navigatio
     sync.stop();
   }
 });
-test("two consecutive completed checks advance; incomplete resets the streak", async () => {
-  const { sync } = fixture();
+test("need=2: two consecutive completed checks advance; incomplete resets the streak", async () => {
+  const { sync } = fixture({ need: 2 });
   const original = api.check;
   let complete = true;
-  api.check = async () => ({ completed: complete, confidence: 0.9 });
+  api.check = async () => (complete ? done(1) : notDone(1));
   sync.start();
   try {
-    await sync._check();
+    await pauseAndCheck(sync);
     assert.equal(sync.cur, 0);
     assert.equal(sync.hits, 1);
     complete = false;
-    await sync._check();
+    await pauseAndCheck(sync);
     assert.equal(sync.hits, 0);
     complete = true;
-    await sync._check();
-    await sync._check();
+    await pauseAndCheck(sync);
+    await pauseAndCheck(sync);
     assert.equal(sync.cur, 1);
+  } finally {
+    sync.stop();
+    api.check = original;
+  }
+});
+test("default need=1: one confirmed check advances; a match for another step does not", async () => {
+  const { sync } = fixture();
+  const original = api.check;
+  let result = done(2); // judge says it looks like step 2 while we are on step 1
+  api.check = async () => result;
+  sync.start();
+  try {
+    await pauseAndCheck(sync);
+    assert.equal(sync.cur, 0);
+    result = done(1);
+    await pauseAndCheck(sync);
+    assert.equal(sync.cur, 1);
+  } finally {
+    sync.stop();
+    api.check = original;
+  }
+});
+test("only one check is sent per pause", async () => {
+  const { sync } = fixture({ need: 2 });
+  const original = api.check;
+  let calls = 0;
+  api.check = async () => (calls++, notDone(1));
+  sync.start();
+  try {
+    await pauseAndCheck(sync);
+    await sync._check(); // same pause: ignored
+    assert.equal(calls, 1);
   } finally {
     sync.stop();
     api.check = original;
@@ -85,10 +127,10 @@ test("a delayed check cannot advance a stopped, replayed or auto-disabled sessio
         });
       sync.start();
       sync.hits = 1;
-      const pending = sync._check();
+      const pending = pauseAndCheck(sync);
       if (action === "auto-off") sync.opts.auto = false;
       else sync[action]();
-      resolve({ completed: true, confidence: 1 });
+      resolve(done(1));
       await pending;
       assert.equal(sync.cur, 0, action);
       sync.stop();

@@ -15,11 +15,9 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 
 # Models
 ANALYZE_MODEL = os.getenv("ANALYZE_MODEL", "gpt-5.4-mini")
-CHECK_MODEL = os.getenv("CHECK_MODEL", "gpt-5.4-mini")
+CHECK_MODEL = "gpt-6-luna"
 
-# Speed knobs for Check (see docs/notes.md, "latency")
-CHECK_IMAGE_DETAIL = os.getenv("CHECK_IMAGE_DETAIL", "low")        # low | high | auto
-CHECK_REASONING_EFFORT = os.getenv("CHECK_REASONING_EFFORT", "")    # e.g. minimal, low; empty = model default
+CHECK_IMAGE_DETAIL = os.getenv("CHECK_IMAGE_DETAIL", "low")
 
 # Mock mode: run the whole app without an API key or a working pipeline
 MOCK = os.getenv("MOCK", "").lower() in ("1", "true", "yes") or not OPENAI_API_KEY

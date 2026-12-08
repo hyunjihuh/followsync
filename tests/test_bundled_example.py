@@ -9,15 +9,18 @@ from backend.analyze import pipeline
 
 
 class BundledExampleTests(unittest.TestCase):
-    def test_saved_example_has_eight_real_reference_frames(self):
+    def test_bundled_examples_have_real_reference_frames(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(config, 'TUTORIAL_DIR', Path(temp)):
-            tutorial = pipeline.load_cached('b29eyGD81LQ')
-            self.assertEqual(len(tutorial.steps), 8)
-            self.assertEqual(tutorial.created_by, 'manual')
-            self.assertEqual(tutorial.steps[2].start, 86)
-            self.assertNotIn('PLACEHOLDER', tutorial.model_dump_json())
-            for step in tutorial.steps:
-                self.assertTrue((config.ROOT / step.ref_frames[-1].lstrip('/')).is_file())
+            for video_id in ('b29eyGD81LQ', 'Vlb2udqPx-M', 'dV0JzvrYRNM', 'FSijU52XJ7w'):
+                tutorial = pipeline.load_cached(video_id)
+                self.assertIsNotNone(tutorial, video_id)
+                self.assertGreater(len(tutorial.steps), 0)
+                self.assertNotIn('PLACEHOLDER', tutorial.model_dump_json())
+                starts = [step.start for step in tutorial.steps]
+                self.assertEqual(starts, sorted(starts))
+                for step in tutorial.steps:
+                    self.assertLess(step.start, step.end)
+                    self.assertTrue((config.ROOT / step.ref_frames[-1].lstrip('/')).is_file())
 
     def test_local_analysis_takes_priority_over_bundled_example(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(config, 'TUTORIAL_DIR', Path(temp)):

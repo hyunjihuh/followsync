@@ -11,7 +11,7 @@ from backend.analyze import pipeline
 class BundledExampleTests(unittest.TestCase):
     def test_bundled_examples_have_real_reference_frames(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(config, 'TUTORIAL_DIR', Path(temp)):
-            for video_id in ('b29eyGD81LQ', 'Vlb2udqPx-M', 'dV0JzvrYRNM', 'FSijU52XJ7w'):
+            for video_id in ('Vlb2udqPx-M', 'dV0JzvrYRNM', 'FSijU52XJ7w'):
                 tutorial = pipeline.load_cached(video_id)
                 self.assertIsNotNone(tutorial, video_id)
                 self.assertGreater(len(tutorial.steps), 0)
@@ -24,7 +24,7 @@ class BundledExampleTests(unittest.TestCase):
 
     def test_local_analysis_takes_priority_over_bundled_example(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(config, 'TUTORIAL_DIR', Path(temp)):
-            original = pipeline.load_cached('b29eyGD81LQ').model_dump()
+            original = pipeline.load_cached('Vlb2udqPx-M').model_dump()
             original['source']['title'] = 'New local analysis'
             folder = Path(temp) / original['id']
             folder.mkdir()

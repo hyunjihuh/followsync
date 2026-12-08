@@ -331,15 +331,16 @@ api
       "Cannot reach the server. Check the backend connection.",
     );
   });
-$("url").value = "https://www.youtube.com/watch?v=b29eyGD81LQ";
+$("url").value = "https://www.youtube.com/watch?v=Vlb2udqPx-M";
 
 // Reopen an existing tutorial without running Analyze or incurring model costs.
 (async function restoreSavedTutorial() {
   const version = loadVersion;
-  let videoId = "b29eyGD81LQ";
+  let videoId = "Vlb2udqPx-M";
   try {
     const saved = localStorage.getItem("followsync:last-video");
-    if (/^[A-Za-z0-9_-]{11}$/.test(saved || "")) videoId = saved;
+    // b29eyGD81LQ (pre-creased PoC frog) is no longer used as a test video.
+    if (/^[A-Za-z0-9_-]{11}$/.test(saved || "") && saved !== "b29eyGD81LQ") videoId = saved;
   } catch {
     /* Use the bundled example when storage is disabled. */
   }

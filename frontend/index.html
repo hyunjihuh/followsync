@@ -1,55 +1,409 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FollowSync</title>
-<link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-<!-- 임시 레이아웃. 인터랙션 담당이 이 파일, css/, js/ui.js 를 자유롭게 바꿔도 됩니다. -->
-<header>
-  <b class="logo">FollowSync</b>
-  <input id="url" placeholder="Paste a YouTube tutorial link">
-  <button id="analyze">Analyze</button>
-  <span id="mode" class="tag"></span>
-</header>
-
-<main>
-  <section class="col-main">
-    <div class="card">
-      <div id="player"></div>
-      <div id="status" class="status"><span class="dot"></span><span id="statusText">Paste a link to start</span></div>
-      <div class="row">
-        <button id="start" disabled>Start</button>
-        <button class="ghost" id="back" disabled>Back</button>
-        <button class="ghost" id="replay" disabled>Replay</button>
-        <button class="ghost" id="next" disabled>Next</button>
-        <label class="mute"><input type="checkbox" id="auto" checked> Auto check</label>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>FollowSync · Follow your pace</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand">
+        <img
+          class="icon"
+          src="assets/icons/fold.png"
+          alt=""
+          aria-hidden="true"
+        /><strong>FollowSync</strong><span class="header-divider"></span
+        ><span id="tutorialTitle">Your workspace</span>
+      </div>
+      <div class="playback-mode">
+        <span id="behaviorLabel">When a step is incomplete</span>
+        <div class="segmented" role="group" aria-labelledby="behaviorLabel">
+          <button id="loopMode" aria-pressed="true" class="selected">
+            <img
+              class="icon"
+              src="assets/icons/loop.png"
+              alt=""
+              aria-hidden="true"
+            />Loop step</button
+          ><button id="holdMode" aria-pressed="false">
+            <img
+              class="icon"
+              src="assets/icons/pause.png"
+              alt=""
+              aria-hidden="true"
+            />Pause
+          </button>
+        </div>
+      </div>
+      <div class="header-actions">
+        <label class="switch-label" for="auto"
+          >Auto check<input
+            id="auto"
+            type="checkbox"
+            role="switch"
+            checked /><span class="switch-track"></span></label
+        ><span class="header-divider"></span
+        ><button id="start" class="outline" disabled>
+          <img
+            class="icon"
+            src="assets/icons/play.png"
+            alt=""
+            aria-hidden="true"
+          /><span>Start session</span></button
+        ><button
+          id="settings"
+          class="icon-button"
+          aria-label="Settings"
+          title="Settings"
+        >
+          <img
+            class="icon"
+            src="assets/icons/settings.png"
+            alt=""
+            aria-hidden="true"
+          />
+        </button>
+      </div>
+    </header>
+    <div class="app-shell">
+      <nav class="rail" aria-label="Workspace">
+        <button
+          class="rail-item active"
+          id="guideNav"
+          aria-label="Tutorial guide"
+        >
+          <img
+            class="icon"
+            src="assets/icons/guide.png"
+            alt=""
+            aria-hidden="true"
+          /><span>Guide</span></button
+        ><button class="rail-item" id="cameraNav" aria-label="Camera panel">
+          <img
+            class="icon"
+            src="assets/icons/camera.png"
+            alt=""
+            aria-hidden="true"
+          /><span>Camera</span></button
+        ><button class="rail-item" id="logNav" aria-label="Check log">
+          <img
+            class="icon"
+            src="assets/icons/log.png"
+            alt=""
+            aria-hidden="true"
+          /><span>Log</span></button
+        ><span class="rail-spacer"></span
+        ><button
+          id="railSettings"
+          class="icon-button"
+          aria-label="Settings"
+          title="Settings"
+        >
+          <img
+            class="icon"
+            src="assets/icons/settings.png"
+            alt=""
+            aria-hidden="true"
+          />
+        </button>
+      </nav>
+      <div class="workspace">
+        <form id="analyzeForm" class="source-bar">
+          <label for="url">Tutorial</label>
+          <div class="url-field">
+            <img
+              class="icon"
+              src="assets/icons/link.png"
+              alt=""
+              aria-hidden="true"
+            /><input
+              id="url"
+              type="url"
+              placeholder="Paste a YouTube tutorial link"
+              required
+              autocomplete="off"
+            />
+          </div>
+          <button id="analyze" class="primary" type="submit">Analyze</button
+          ><span id="mode" class="tag" aria-live="polite">Connecting…</span>
+        </form>
+        <main class="editor">
+          <section class="media-column" aria-label="Tutorial player and steps">
+            <div class="video-stage" id="videoStage">
+              <div class="player-host"><div id="player"></div></div>
+              <div class="player-empty" id="playerEmpty">
+                <img
+                  class="icon"
+                  src="assets/icons/play.png"
+                  alt=""
+                  aria-hidden="true"
+                />
+                <h1>Make progress at your pace.</h1>
+                <p>Add a tutorial to start following along.</p>
+              </div>
+              <div class="step-overlay" id="stepOverlay" hidden>
+                <span id="overlayNumber"></span
+                ><strong id="overlayTitle"></strong>
+              </div>
+              <div id="status" class="status" data-state="idle" role="status">
+                <span class="dot"></span
+                ><span id="statusText">Paste a link to start</span>
+              </div>
+              <div class="transport">
+                <input
+                  id="seek"
+                  class="seek"
+                  type="range"
+                  min="0"
+                  max="100"
+                  value="0"
+                  step="0.1"
+                  aria-label="Video position"
+                  disabled
+                />
+                <div class="transport-row">
+                  <div class="transport-actions">
+                    <button
+                      id="back"
+                      class="icon-button"
+                      aria-label="Previous step"
+                      title="Previous step"
+                      disabled
+                    >
+                      <img
+                        class="icon"
+                        src="assets/icons/back.png"
+                        alt=""
+                        aria-hidden="true"
+                      /></button
+                    ><button
+                      id="playPause"
+                      class="icon-button"
+                      aria-label="Play video"
+                      title="Play video"
+                      disabled
+                    >
+                      <img
+                        class="icon"
+                        src="assets/icons/play.png"
+                        alt=""
+                        aria-hidden="true"
+                      /></button
+                    ><button
+                      id="replay"
+                      class="icon-button"
+                      aria-label="Replay current step"
+                      title="Replay current step"
+                      disabled
+                    >
+                      <img
+                        class="icon"
+                        src="assets/icons/replay.png"
+                        alt=""
+                        aria-hidden="true"
+                      /></button
+                    ><button
+                      id="next"
+                      class="icon-button"
+                      aria-label="Next step"
+                      title="Next step"
+                      disabled
+                    >
+                      <img
+                        class="icon"
+                        src="assets/icons/next.png"
+                        alt=""
+                        aria-hidden="true"
+                      /></button
+                    ><span id="videoTime" class="video-time"
+                      >00:00 / 00:00</span
+                    >
+                  </div>
+                  <div class="transport-actions">
+                    <label class="sr-only" for="rate">Playback speed</label
+                    ><select id="rate" aria-label="Playback speed" disabled>
+                      <option value="0.5">0.5×</option>
+                      <option value="0.75">0.75×</option>
+                      <option value="1" selected>1×</option>
+                      <option value="1.25">1.25×</option>
+                      <option value="1.5">1.5×</option>
+                      <option value="2">2×</option></select
+                    ><button
+                      id="mute"
+                      class="icon-button"
+                      aria-label="Mute video"
+                      title="Mute video"
+                      disabled
+                    >
+                      <img
+                        class="icon"
+                        src="assets/icons/volume.png"
+                        alt=""
+                        aria-hidden="true"
+                      /></button
+                    ><button
+                      id="fullscreen"
+                      class="icon-button"
+                      aria-label="Full screen"
+                      title="Full screen"
+                    >
+                      <img
+                        class="icon"
+                        src="assets/icons/fullscreen.png"
+                        alt=""
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <section class="timeline-panel">
+              <div class="section-heading">
+                <div class="timeline-title">
+                  <h2>Tutorial steps</h2>
+                  <span id="checkDisplayLabel" class="check-display-label"
+                    >Playback preview</span
+                  >
+                </div>
+                <button
+                  id="timelineToggle"
+                  class="text-button"
+                  aria-expanded="true"
+                  aria-controls="timelineBody"
+                >
+                  <span id="stepCount">No steps yet</span
+                  ><img
+                    class="icon"
+                    src="assets/icons/chevron.png"
+                    alt=""
+                    aria-hidden="true"
+                  />
+                </button>
+              </div>
+              <div id="timelineBody">
+                <div id="timelineScroll" class="timeline-scroll">
+                  <div id="timelineCanvas" class="timeline-canvas">
+                    <div id="ruler" class="ruler"></div>
+                    <div id="playhead" class="playhead" hidden>
+                      <span id="playheadTime">00:00</span>
+                    </div>
+                    <ol id="steps" class="steps"></ol>
+                  </div>
+                </div>
+                <div id="timelineEmpty" class="empty-timeline">
+                  Your tutorial’s steps will appear here after analysis.
+                </div>
+                <details id="stepDetail" class="step-detail" open hidden>
+                  <summary>
+                    <span id="detailImage" class="detail-image"></span
+                    ><span class="detail-copy"
+                      ><strong id="detailTitle"></strong
+                      ><span id="detailGoal"></span></span
+                    ><span id="detailTime" class="time-tag"></span
+                    ><img
+                      class="icon"
+                      src="assets/icons/chevron.png"
+                      alt=""
+                      aria-hidden="true"
+                    />
+                  </summary>
+                </details>
+              </div>
+            </section>
+          </section>
+          <aside class="inspector">
+            <section id="cameraPanel" class="camera-panel">
+              <div class="section-heading">
+                <h2>Camera</h2>
+                <span id="cameraState" class="live-state"><i></i>Off</span>
+              </div>
+              <div class="camera-preview">
+                <video id="cam" autoplay playsinline muted></video>
+                <div id="cameraEmpty" class="camera-empty">
+                  <img
+                    class="icon"
+                    src="assets/icons/camera.png"
+                    alt=""
+                    aria-hidden="true"
+                  /><span>Keep your work in view</span
+                  ><small>Connect a camera to check your progress.</small>
+                </div>
+              </div>
+              <div class="camera-controls">
+                <div class="camera-select">
+                  <img
+                    class="icon"
+                    src="assets/icons/phone.png"
+                    alt=""
+                    aria-hidden="true"
+                  /><select id="camSel" aria-label="Camera device">
+                    <option value="">Default camera</option>
+                  </select>
+                </div>
+                <button id="camOn" class="outline" aria-label="Turn camera on">
+                  <img
+                    class="icon"
+                    src="assets/icons/camera.png"
+                    alt=""
+                    aria-hidden="true"
+                  /><span>Connect</span>
+                </button>
+              </div>
+              <p id="cameraHint" class="camera-hint">
+                Your camera is off. You can still explore the tutorial.
+              </p>
+            </section>
+            <section class="current-step">
+              <p class="eyebrow">Current step</p>
+              <h2 id="currentTitle">Ready when you are</h2>
+              <p id="currentGoal">
+                Analyze a tutorial to see the next instruction.
+              </p>
+              <div id="currentReference" class="current-reference" hidden></div>
+            </section>
+            <details id="logPanel" class="log-panel" open>
+              <summary>
+                <h2>Check log</h2>
+                <img
+                  class="icon"
+                  src="assets/icons/chevron.png"
+                  alt=""
+                  aria-hidden="true"
+                />
+              </summary>
+              <p id="stat" class="log-stat"></p>
+              <div id="log" class="log">
+                <p class="empty-log">
+                  Progress checks will appear here during your session.
+                </p>
+              </div>
+            </details>
+          </aside>
+        </main>
       </div>
     </div>
-    <div class="card">
-      <h3>Steps</h3>
-      <ol id="steps" class="steps"></ol>
-    </div>
-  </section>
-
-  <aside class="col-side">
-    <div class="card">
-      <h3>Camera</h3>
-      <video id="cam" autoplay playsinline muted></video>
-      <div class="row">
-        <select id="camSel"></select>
-        <button class="ghost" id="camOn">Camera on</button>
+    <dialog id="settingsDialog">
+      <div class="dialog-heading">
+        <h2>Session settings</h2>
+        <button id="closeSettings" class="text-button">Close</button>
       </div>
-    </div>
-    <div class="card">
-      <h3>Check log <span class="mute" id="stat"></span></h3>
-      <div id="log" class="log"></div>
-    </div>
-  </aside>
-</main>
-
-<script type="module" src="js/main.js"></script>
-</body>
+      <p>
+        Choose what happens at the end of an unfinished step using the controls
+        at the top.
+      </p>
+      <label class="switch-label settings-mirror"
+        >Mirror camera preview<input type="checkbox" id="mirrorCamera" checked
+      /></label>
+      <p class="settings-note">
+        Auto check uses the connected camera. Two consecutive completed checks
+        advance to the next step. You can always use the previous, replay, and
+        next controls.
+      </p>
+    </dialog>
+    <script type="module" src="js/main.js"></script>
+  </body>
 </html>

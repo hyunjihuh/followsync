@@ -3,14 +3,21 @@ import { api } from "./api.js";
 import { Player } from "./player.js";
 import { Camera } from "./camera.js";
 import { bindMatCalibration } from "./calibration.js";
+import { bindPhonePairing } from "./phone-pairing.js";
 import { Sync } from "./sync.js";
 import * as ui from "./ui.js";
 const $ = (id) => document.getElementById(id);
 const player = new Player("player");
-const camera = new Camera($("cam"));
+const camera = new Camera($("cam"), $("phonePreview"));
 // need: how many confirmed checks before moving on. Checks fire once per pause in work motion.
 const sync = new Sync(player, camera, { need: 1 });
 const matCalibration = bindMatCalibration(camera, () => sync.resetChecks());
+const endPhonePairing = bindPhonePairing(camera, (on) => {
+  matCalibration.cancel();
+  sync.resetChecks();
+  ui.setCamera(on);
+  if (on) matCalibration.restore();
+});
 let tutorial = null;
 let analyzed = false;
 let loadVersion = 0;
@@ -203,6 +210,7 @@ async function listCameras() {
 }
 async function startCamera() {
   $("camOn").disabled = true;
+  endPhonePairing();
   matCalibration.cancel();
   sync.resetChecks();
   try {
@@ -227,7 +235,10 @@ async function startCamera() {
   }
 }
 $("camOn").onclick = () => {
-  if (camera.on) {
+  if (camera.usingPhone) {
+    endPhonePairing();
+    ui.setCamera(false);
+  } else if (camera.on) {
     camera.stop();
     $("cam").srcObject = null;
     ui.setCamera(false);

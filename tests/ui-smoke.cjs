@@ -92,25 +92,28 @@ const path = require("node:path");
     0,
     "starting playback does not check a segment",
   );
-  // Design-only preview explicitly permits seeking directly to the segment end.
+  // Checkpoint mode: reaching the segment end alone never marks a step as done.
   await page.evaluate(() => {
     window.__testPlayer.t = 87;
   });
-  await page
-    .locator('.step-progress[data-step-index="3"][data-check-state="played"]')
-    .waitFor();
+  await page.waitForTimeout(400);
+  assert.equal(
+    await page.locator('.step-progress[data-check-state="played"]').count(),
+    0,
+    "playback alone does not mark a step",
+  );
   assert.equal(
     await page.locator('.step-progress[data-check-state="confirmed"]').count(),
     0,
   );
   assert.equal(
     await page.locator(".step-check").count(),
-    1,
-    "reaching or seeking to the segment end checks the selected segment",
+    0,
+    "reaching or seeking to the segment end does not check the segment",
   );
   assert.equal(
     await page.locator("#checkDisplayLabel").textContent(),
-    "Playback preview",
+    "Checkpoint checks",
   );
   await page.locator("#holdMode").click();
   await page.evaluate(() => {

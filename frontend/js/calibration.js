@@ -62,7 +62,7 @@ export function bindMatCalibration(camera, onChange) {
     if (!camera.calibrating) return;
     camera.calibrating = false;
     preview.hidden = panel.hidden = true;
-    camera.video.hidden = false;
+    camera.setLiveVisible(true);
     refresh();
     onChange();
   }
@@ -100,7 +100,7 @@ export function bindMatCalibration(camera, onChange) {
     frameAspect = camera.frameAspect;
     corners = [];
     camera.calibrating = true;
-    camera.video.hidden = true;
+    camera.setLiveVisible(false);
     preview.width = frozen.width;
     preview.height = frozen.height;
     preview.hidden = panel.hidden = false;

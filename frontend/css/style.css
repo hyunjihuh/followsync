@@ -1419,3 +1419,15 @@ img.icon {
 .mat-size { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 13px; color: var(--muted); }
 .mat-size input { width: 5rem; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; }
 #matCalibrationStatus:empty { display: none; }
+
+/* Phone camera (remote camera pairing) */
+#phonePreview { width: 100%; height: 100%; object-fit: contain; display: block; background: #111; }
+#phonePair { margin-left: 8px; }
+.phone-qr { margin-top: 12px; }
+.phone-qr img { display: block; max-width: 100%; height: auto; margin-bottom: 8px; }
+#phoneStatus:empty { display: none; }
+.camera-message { margin: 10px 0 0; }
+.camera-message:empty { display: none; }
+.phone-page { max-width: 480px; margin: 0 auto; padding: 20px; }
+.phone-page h1 { font-size: 20px; margin: 0 0 12px; }
+#phoneCamera { width: 100%; max-height: 55vh; background: #111; border-radius: 10px; object-fit: contain; }

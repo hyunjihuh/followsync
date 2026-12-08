@@ -15,6 +15,11 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 
 # Models
 ANALYZE_MODEL = os.getenv("ANALYZE_MODEL", "gpt-5.4-mini")
+TRANSCRIBE_MODEL = os.getenv("TRANSCRIBE_MODEL", "whisper-1")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "")
+# Pass 1 engine: "openai" (sampled frames) or "gemini" (whole video)
+ANALYZE_ENGINE = os.getenv("ANALYZE_ENGINE", "openai")
 CHECK_MODEL = "gpt-6-luna"
 
 CHECK_IMAGE_DETAIL = os.getenv("CHECK_IMAGE_DETAIL", "low")

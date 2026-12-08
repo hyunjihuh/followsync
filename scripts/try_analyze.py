@@ -6,13 +6,19 @@ Writes data/tutorials/analyze_report.md and, for each video, a contact sheet of 
 "done" reference frames (data/tutorials/<id>/done_frames_run1.jpg) so you can check
 by eye that each frame really shows the finished step. Needs OPENAI_API_KEY.
 """
+import json
+import os
 import sys
 import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from backend import config  # noqa: E402
 from backend.analyze import pipeline as P  # noqa: E402
+from gt_score import action_score, fmt_line, load_gt, score  # noqa: E402
+
+ENGINE = os.getenv("ANALYZE_ENGINE", config.ANALYZE_ENGINE)
 
 DEFAULT_URLS = [
     "https://www.youtube.com/watch?v=b29eyGD81LQ",  # W14 PoC frog, no captions
@@ -55,8 +61,8 @@ def main():
     if config.MOCK:
         print("No API key (mock mode). Put OPENAI_API_KEY in .env first.")
         return
-    lines = ["# Analyze report", "", f"model: {config.ANALYZE_MODEL}, runs per video: {runs}",
-             "two passes: rough split from sparse frames, then 1 s frames around each start/finish", ""]
+    lines = ["# Analyze report", "", f"engine: {ENGINE}, model: {config.ANALYZE_MODEL}, runs per video: {runs}",
+             "hints: captions, on-screen text, speech; pass 1 + long-step split + gap check, then 1 s refine", ""]
     for url in urls:
         vid = P.video_id_from_url(url)
         print(f"\n== {url}")
@@ -69,18 +75,18 @@ def main():
             print(f"  download failed: {e}")
             lines += [f"## {url}", "", f"download failed: {e}", ""]
             continue
-        caps, hints = P.read_captions(d), P.read_hints(d)
+        hints = P.read_hints(d)
         duration = meta.get("duration") or frames[-1][0]
+        gt = load_gt(vid)
         lines += [f"## {meta.get('title')}", url, "",
-                  f"duration {fmt(duration)}, frames {len(frames)}, captions {len(caps)} lines, "
-                  f"chapters {len(hints.get('chapters') or [])}, download+frames {time.time() - t0:.0f}s", ""]
+                  f"duration {fmt(duration)}, frames {len(frames)}, chapters {len(hints.get('chapters') or [])}, "
+                  f"download+frames {time.time() - t0:.0f}s", ""]
         counts = []
         for r in range(runs):
             t1 = time.time()
             try:
-                rough = P.segment_steps(frames, meta, caps, hints)
-                n_rough = len(rough)
-                rough = P.split_long_steps(rough, frames, duration, caps)
+                rough, info = P.segment_all(vid, d, frames, meta, duration, lambda x: print("   ", x),
+                                            engine=ENGINE, url=url)
                 t2 = time.time()
                 steps = P.refine_steps(rough, frames, duration)
                 for s in steps:
@@ -91,16 +97,31 @@ def main():
                 continue
             counts.append(len(steps))
             unclear = sum(1 for s in steps if not s.get("done_clear", True))
-            moved = [abs(a["done_at"] - b["done_at"]) for a, b in zip(rough, steps)] if len(rough) == len(steps) else []
-            print(f"  run {r + 1}: {n_rough} -> {len(steps)} steps, pass1 {t2 - t1:.0f}s + pass2 {time.time() - t2:.0f}s, "
-                  f"unclear done frames {unclear}")
-            lines += [f"### run {r + 1}: {len(steps)} steps (pass 1 found {n_rough}), pass1 {t2 - t1:.0f}s + pass2 {time.time() - t2:.0f}s, "
-                      f"unclear done frames {unclear}"
-                      + (f", done frame moved avg {sum(moved) / len(moved):.1f}s" if moved else ""), ""]
+            (d / f"analysis_{ENGINE}_run{r + 1}.json").write_text(json.dumps(steps, ensure_ascii=False, indent=1), encoding="utf-8")
+            res = score(steps, gt) if gt else None
+            act = action_score(steps, gt) if gt else None
+            print(f"  run {r + 1}: {len(steps)} steps, hints {info}, pass1 {t2 - t1:.0f}s + pass2 {time.time() - t2:.0f}s")
+            if act:
+                print(f"    ACTIONS: {act['actions']} actions in {act['checkpoints']} checkpoints, "
+                      f"answer-key coverage {act['action_recall']}, missing {act['action_missing']}")
+            if res:
+                print("   ", fmt_line(res))
+                print(f"    lumped {res['lumped_detail']} missing {res['missing_detail']} extra {res['extra_detail']}")
+            lines += [f"### run {r + 1}: {len(steps)} steps, pass1 {t2 - t1:.0f}s + pass2 {time.time() - t2:.0f}s, "
+                      f"unclear done frames {unclear}", "", f"hints: {info}", ""]
+            if act:
+                lines += [f"**actions vs answer key**: {act['actions']} actions in {act['checkpoints']} checkpoints, "
+                          f"coverage {act['action_recall']}, missing {act['action_missing']}", ""]
+            if res:
+                lines += [f"**checkpoints vs answer key**: {fmt_line(res)}  ",
+                          f"lumped (step: answer-key steps) {res['lumped_detail']}, missing {res['missing_detail']}, "
+                          f"extra {res['extra_detail']}", ""]
             for i, s in enumerate(steps, 1):
                 flag = "" if s.get("done_clear", True) else " ⚠ unclear"
                 lines.append(f"{i}. **{s['title']}** ({fmt(s['start'])}-{fmt(s['end'])}, done {fmt(s['done_at'])}){flag}  ")
-                lines.append(f"   {s['goal']}")
+                lines.append(f"   {s['goal']}" + ("  (orientation matters)" if s.get("orientation_matters") else ""))
+                for a in s.get("actions") or []:
+                    lines.append(f"   - {fmt(a['t'])} {a['text']}")
             lines.append("")
             if r == 0:
                 sheet = d / "done_frames_run1.jpg"
@@ -112,7 +133,7 @@ def main():
         if counts:
             lines += [f"step count per run: {counts}"
                       + (f", spread {max(counts) - min(counts)}" if len(counts) > 1 else ""), ""]
-    out = config.TUTORIAL_DIR / "analyze_report.md"
+    out = config.TUTORIAL_DIR / f"analyze_report_{ENGINE}.md"
     out.write_text("\n".join(lines), encoding="utf-8")
     print(f"\nReport: {out}")
 

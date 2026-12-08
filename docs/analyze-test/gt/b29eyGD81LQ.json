@@ -1,0 +1,16 @@
+{"video_id":"b29eyGD81LQ","title":"How to make an Origami Jumping Frog | Extreme Beginners Tutorial","source":"Claude, 1fps frames + on-screen text (no audio track in download)",
+"skip":[[0,5,"intro logo, 'Color a square sheet of paper as shown'"],[235,266,"finished frog, jumping, outro"]],
+"steps":[
+{"n":1,"start":5,"done":9.5,"title":"정사각형을 반으로 접기","screen":"Fold in half vertically","note":"10-13s: 'Make sure the LIGHT GREEN edge is on the LEFT' (방향 안내)"},
+{"n":2,"start":15,"done":30.5,"title":"세로로 반 접었다 펴기 (가운데 세로 선)","screen":"Fold in half vertically / Unfold"},
+{"n":3,"start":31,"done":54.5,"title":"노란 변을 연두 변에 맞춰 대각선 접었다 펴기","screen":"Fold yellow edge to meet light green edge, as shown / Unfold"},
+{"n":4,"start":55,"done":63,"title":"반대쪽 진초록 변으로 대각선 접었다 펴기","screen":"Repeat with dark green edge"},
+{"n":5,"start":64,"done":93.5,"title":"뒤집고, 윗변을 대각선 끝나는 점까지 접었다 펴고 다시 뒤집기","screen":"Flip over / Fold edge down to the point where the previous diagonal creases end / Unfold and flip over"},
+{"n":6,"start":94,"done":115.5,"title":"접힌 선 따라 모아 눌러 집 모양 만들기","screen":"Collapse paper as shown, use index fingers to push creases inward and flatten"},
+{"n":7,"start":116,"done":138,"title":"노란 양 끝을 위 꼭짓점으로 접어 올리기","screen":"Fold yellow tips towards top white point"},
+{"n":8,"start":138,"done":154,"title":"연두 변을 가운데 선으로 접기","screen":"Fold light green edge in towards center crease"},
+{"n":9,"start":155,"done":161.5,"title":"진초록 변도 가운데 선으로 접기","screen":"Repeat with dark green edge"},
+{"n":10,"start":162,"done":199.5,"title":"위쪽 두 끝을 색 변이 아래 변과 맞게 접어 내리기","screen":"Fold points down so their colored edge is lined up with their bottom edge"},
+{"n":11,"start":200,"done":216.5,"title":"아래 변을 위 꼭짓점까지 접어 올리기","screen":"Bring bottom edge up to top point"},
+{"n":12,"start":219,"done":234.5,"title":"위 변을 아래 변까지 접어 내리기 (완성)","screen":"Bring top edge down to meet bottom edge"}
+]}

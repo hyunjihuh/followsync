@@ -18,6 +18,11 @@ class Source(BaseModel):
     duration: Optional[float] = None  # seconds
 
 
+class Action(BaseModel):
+    t: float = Field(..., description="Second in the video where this action starts")
+    text: str = Field(..., description="One short instruction, e.g. 'Fold the right edge to the left edge and unfold'")
+
+
 class Step(BaseModel):
     index: int = Field(..., description="1-based step number")
     title: str = Field(..., description="Short label shown in the UI, e.g. 'Fold in half'")
@@ -30,6 +35,10 @@ class Step(BaseModel):
     end: float = Field(..., description="Segment end in seconds")
     ref_frames: List[str] = Field(default_factory=list,
                                   description="URLs of reference frames: start, mid-fold, completed")
+    actions: List["Action"] = Field(default_factory=list,
+                                    description="Every hand action inside this step, in order (guide text)")
+    orientation_matters: bool = Field(False, description="True if the paper must face a certain way here; "
+                                      "otherwise rotated, mirrored or turned-over results also count")
 
 
 class Tutorial(BaseModel):

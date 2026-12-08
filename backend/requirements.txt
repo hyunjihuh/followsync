@@ -7,3 +7,4 @@ deno>=2.4
 imageio-ffmpeg>=0.5
 pillow
 qrcode[pil]>=8.0,<9
+google-genai>=1.0

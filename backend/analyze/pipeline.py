@@ -3,10 +3,13 @@
 Owner: 영상 분석 (현지)
 
 Pipeline
-  1. fetch_video      yt-dlp downloads a low-res copy (+ captions, chapters, description)
+  1. fetch_video      yt-dlp downloads a low-res copy (+ audio, captions, chapters, description)
+     transcribe        speech in the audio is transcribed with timestamps and used like captions
   2. extract_frames   FFmpeg samples 1 frame per second with timestamps
   3. segment_steps    pass 1: GPT sees up to 120 frames (+ hints) and proposes steps
-     split_long_steps  steps over 40 s get a dense second look and are split at each new shape
+     read_screen_text  on-screen instruction text is read from frames and used like captions
+     split_long_steps  steps over 20 s get a dense second look and are split at each new shape
+     fill_gaps         stretches between steps get a dense look for folds the first pass skipped
   4. refine_steps     pass 2: GPT re-checks every 1 s frame around each step's start and
                       finish, picks the clearest "done" frame and rewrites the goal to match it
   5. pick_ref_frames  start / mid-fold / completed frame for each step
@@ -34,8 +37,12 @@ YOUTUBE_ID = re.compile(r"(?:v=|youtu\.be/|shorts/|embed/)([A-Za-z0-9_-]{11})")
 
 Frame = Tuple[float, Path]  # (timestamp in seconds, image path)
 
-# Pass 1 frame budget. Low detail images are ~85 tokens each, so 120 is cheap (~2 s apart for a 4 min video).
-MAX_FRAMES = 120
+# Pass 1 frame budget. Low detail images are ~85 tokens each. 360 keeps 1 frame per second for videos up to
+# 6 minutes, so short moves like fold-and-unfold are not skipped between sampled frames.
+MAX_FRAMES = 360
+# Speech segments the transcriber is unsure about (music, noise) are dropped.
+MAX_NO_SPEECH = 0.6
+MIN_AVG_LOGPROB = -1.0
 MIN_STEP_SEC = 3.0
 # Pass 2: frames (1 per second) looked at around each step's start and finish, steps per model call.
 START_WINDOW = (-5, 3)
@@ -45,8 +52,13 @@ MAX_DONE_CANDIDATES = 10
 DONE_DETAIL = "high"    # done candidates at full 512 px so the model can see how much hands cover
 REFINE_CHUNK = 4
 # Pass 1.5: steps longer than this get a dense second look and are split if they hide several shapes.
-SPLIT_OVER_SEC = 40.0
+SPLIT_OVER_SEC = 60.0   # steps are checkpoints now (actions carry the detail), so only very long ones
 SPLIT_MAX_FRAMES = 40
+# Gaps between steps longer than this get a dense look for skipped folds (often fold-and-unfold creases).
+GAP_OVER_SEC = 6.0
+# On-screen text: frames every SCREEN_TEXT_EVERY s, SCREEN_TEXT_BATCH frames per model call.
+SCREEN_TEXT_EVERY = 2.0
+SCREEN_TEXT_BATCH = 60
 
 # ---------------------------------------------------------------------------
 _progress: Dict[str, dict] = {}
@@ -102,20 +114,23 @@ def fetch_video(url: str, out_dir: Path) -> Tuple[Path, dict]:
     """
     hints_p = out_dir / "hints.json"
     existing = [p for p in out_dir.glob("video.*") if p.suffix in (".mp4", ".webm", ".mkv")]
-    if existing and hints_p.exists():
-        h = json.loads(hints_p.read_text(encoding="utf-8"))
-        if h.get("duration"):
-            return existing[0], {"title": h.get("title"), "duration": h.get("duration")}
-
     import yt_dlp
 
     base = {"quiet": True, "noprogress": True, "noplaylist": True, "ffmpeg_location": ffmpeg_exe(),
             "outtmpl": str(out_dir / "video.%(ext)s")}
     if js_runtimes():
         base["js_runtimes"] = js_runtimes()
+
+    if existing and hints_p.exists():
+        h = json.loads(hints_p.read_text(encoding="utf-8"))
+        if h.get("duration"):
+            fetch_audio(url, out_dir, base)
+            return existing[0], {"title": h.get("title"), "duration": h.get("duration")}
+
     with yt_dlp.YoutubeDL({**base, "format": "bv*[height<=480][ext=mp4]/b[height<=480]/b"}) as ydl:
         info = ydl.extract_info(url, download=True)
         path = Path(ydl.prepare_filename(info))
+    fetch_audio(url, out_dir, base)
 
     # Captions are optional hints. YouTube often rate-limits these (HTTP 429), so failures are ignored.
     if not list(out_dir.glob("video*.vtt")):
@@ -140,12 +155,85 @@ def fetch_video(url: str, out_dir: Path) -> Tuple[Path, dict]:
     return path, meta
 
 
+def audio_file(out_dir: Path) -> Optional[Path]:
+    files = [p for p in out_dir.glob("audio.*") if p.suffix in (".m4a", ".webm", ".mp3", ".opus", ".ogg")]
+    return files[0] if files else None
+
+
+def fetch_audio(url: str, out_dir: Path, base: dict) -> Optional[Path]:
+    """The video download is video-only, so the sound track is fetched separately (small, low bitrate).
+    Optional: a failure just means no transcript."""
+    if audio_file(out_dir):
+        return audio_file(out_dir)
+    import yt_dlp
+    try:
+        opts = {**base, "outtmpl": str(out_dir / "audio.%(ext)s"), "ignoreerrors": True,
+                "format": "ba[ext=m4a][abr<=96]/ba[ext=m4a]/ba[abr<=96]/ba"}
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            ydl.extract_info(url, download=True)
+    except Exception as e:
+        print(f"[analyze] audio download failed: {e}")
+    return audio_file(out_dir)
+
+
+def transcribe(out_dir: Path) -> List[Tuple[float, str]]:
+    """Speech in the tutorial with timestamps, cached in transcript.json. Music and noise are filtered out
+    by the transcriber's own confidence, so music-only videos give an empty list."""
+    cache = out_dir / "transcript.json"
+    if cache.exists():
+        return [tuple(x) for x in json.loads(cache.read_text(encoding="utf-8"))]
+    audio = audio_file(out_dir)
+    if not audio or audio.stat().st_size > 24 * 1024 * 1024:
+        return []
+    from openai import OpenAI
+
+    client = OpenAI(api_key=config.OPENAI_API_KEY)
+    with audio.open("rb") as f:
+        res = client.audio.transcriptions.create(model=config.TRANSCRIBE_MODEL, file=f,
+                                                 response_format="verbose_json",
+                                                 timestamp_granularities=["segment"])
+    segs = getattr(res, "segments", None) or []
+    out: List[Tuple[float, str]] = []
+    for sg in segs:
+        g = sg if isinstance(sg, dict) else sg.model_dump()
+        text = (g.get("text") or "").strip()
+        if not text or g.get("no_speech_prob", 0) > MAX_NO_SPEECH or g.get("avg_logprob", 0) < MIN_AVG_LOGPROB:
+            continue
+        out.append((round(float(g.get("start", 0)), 1), text))
+    cache.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+    return out
+
+
+def useful_speech(speech: List[Tuple[float, str]]) -> List[Tuple[float, str]]:
+    """The transcriber invents short lines over music ("So", "You", "Thanks for watching",
+    "チャンネル登録をお願いいたします"). Keep only lines with a few words, and only if the video really talks."""
+    keep = [(t, x) for t, x in speech if len(re.findall(r"\w+", x)) >= 3]
+    words = sum(len(re.findall(r"\w+", x)) for _, x in keep)
+    return keep if words >= 30 else []
+
+
+def useful_captions(caps: List[Tuple[float, str]]) -> List[Tuple[float, str]]:
+    """Auto captions of music-only videos are junk ("[music] Heat. Heat."). Drop tags, and drop the whole
+    track if it hardly has any real words."""
+    caps = [(t, re.sub(r"\[[^\]]*\]|&gt;&gt;", "", x).strip()) for t, x in caps]
+    caps = [(t, x) for t, x in caps if len(x) > 2]
+    words = {w for _, x in caps for w in re.findall(r"[a-zA-Z가-힣]{3,}", x.lower())}
+    return caps if len(words) >= 8 else []
+
+
 def read_captions(out_dir: Path) -> List[Tuple[float, str]]:
     """Parse the first .vtt file yt-dlp saved into [(start_sec, text), ...]."""
     files = sorted(out_dir.glob("video*.vtt"))
     if not files:
         return []
-    lines, out, t = files[0].read_text(encoding="utf-8", errors="ignore").splitlines(), [], None
+    # Several tracks can exist (e.g. auto "en-orig" music tags and the author's real "en" captions): keep the
+    # one with the most usable lines.
+    tracks = [_parse_vtt(f) for f in files]
+    return max(tracks, key=lambda c: (len(useful_captions(c)), len(c)))
+
+
+def _parse_vtt(path: Path) -> List[Tuple[float, str]]:
+    lines, out, t = path.read_text(encoding="utf-8", errors="ignore").splitlines(), [], None
     ts = re.compile(r"(\d+):(\d+):(\d+)[.,](\d+)\s+-->")
     for line in lines:
         m = ts.match(line)
@@ -183,6 +271,16 @@ def extract_frames(video: Path, out_dir: Path, fps: float = 1.0, width: int = 51
 
 
 # 3 ---------------------------------------------------------------------------
+ACTIONS_SCHEMA = {
+    "type": "array",
+    "items": {
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["t", "text"],
+        "properties": {"t": {"type": "number"}, "text": {"type": "string"}},
+    },
+}
+
 SEGMENT_SCHEMA = {
     "type": "object",
     "additionalProperties": False,
@@ -193,7 +291,8 @@ SEGMENT_SCHEMA = {
             "items": {
                 "type": "object",
                 "additionalProperties": False,
-                "required": ["title", "goal", "start", "end", "done_at", "flip_only"],
+                "required": ["title", "goal", "start", "end", "done_at", "flip_only", "orientation_matters",
+                             "actions"],
                 "properties": {
                     "title": {"type": "string"},
                     "goal": {"type": "string"},
@@ -201,40 +300,48 @@ SEGMENT_SCHEMA = {
                     "end": {"type": "number"},
                     "done_at": {"type": "number"},
                     "flip_only": {"type": "boolean"},
+                    "orientation_matters": {"type": "boolean"},
+                    "actions": ACTIONS_SCHEMA,
                 },
             },
         }
     },
 }
 
-SEGMENT_PROMPT = """You split a hands-on video tutorial (e.g. origami) into steps a beginner can follow one at a time.
-After each step the app photographs the user's paper and compares it with the tutorial, so every step must end
-in a shape that looks different from the step before.
+SEGMENT_PROMPT = """You turn a hands-on video tutorial (e.g. origami) into a guide a beginner can follow.
+The guide has two layers:
+- steps (checkpoints): the paper reaches a shape the app can photograph and compare with the tutorial.
+- actions inside each step: every single thing the hands do, in order, with its time, so nothing is skipped.
 
 Video title: {title}
 Duration: {duration} seconds
 You get frames sampled every {interval:.1f} s, each labeled with its timestamp{hint_note}.
-Use chapters, captions and the description as hints for where steps are and what they are called,
-but trust the frames for the exact start, end and finished shape.
-
+Use chapters, captions, on-screen text, instruction diagrams (dashed fold lines, arrows), speech and the
+description as hints for where actions are and what they are called, but trust the frames for exact times.
+{motion_note}
 For each step, in order:
-- title: short action label, max 6 words, starting with a verb (e.g. "Fold the top corners down")
-- goal: what the paper looks like when the step is finished, written so someone could check it from a photo.
-  Describe outline shape, which edges or points meet, visible creases and flaps. Do not describe the action or hands.
-- start, end: seconds where the step's instruction begins and ends in the video
+- title: short label for the checkpoint, max 8 words, starting with a verb
+- goal: what the paper looks like when the step is finished, checkable from a photo of the user's paper.
+  Write it so it stays true if the paper is rotated, mirrored left-right, or turned over: describe the outline,
+  how many creases there are and how they meet, which edges or points touch, and the flaps, not "left", "right",
+  "top" or "bottom". Do not describe the action or the hands.
+- start, end: seconds where the step begins and ends in the video
 - done_at: a moment inside [start, end] where the finished shape is clearly visible and hands cover it least
-- flip_only: true ONLY if nothing is folded, creased or unfolded in this step: the paper is just turned over,
-  rotated, or held up to show. Making or unfolding a crease is NOT flip_only.
+- flip_only: true ONLY if nothing is folded, creased or unfolded in this step (only turned over, rotated, shown)
+- orientation_matters: true only if the video says or shows that the paper must face a certain way or that a
+  particular side or colored edge must be in a particular place for the next steps. Otherwise false.
+- actions: every action in this step, in order: t = second it starts, text = one short instruction a beginner
+  can follow (e.g. "Fold the right edge to the left edge, crease, and unfold"). Include every fold, every
+  fold-and-unfold, every turn-over and rotation, every squash or collapse. One action per crease or move.
+  Here direction words are fine (they help the user follow the video).
 
 How big a step is:
-- A step ends when the paper reaches a new, stable shape that could be photographed and compared.
-- The same fold done on the left and right side (mirror folds) is ONE step, even if shown one after the other.
-- Fold-and-unfold to make a guide crease is one step; its goal describes the crease lines left on the paper.
-- Checking, flattening, sharpening creases and adjusting are not steps: merge them into the step they belong to.
+- A step ends at a stable shape worth checking. Actions that build one shape together can share a step:
+  e.g. several guide creases made one after another, or the same fold on both sides.
+- Never leave out an action because it was grouped: grouping only affects steps, every action is listed.
+- Checking, flattening, sharpening creases and adjusting are not actions or steps; leave them out.
 - Skip intros, outros, talking heads, materials lists and showing off the finished model.
-- Steps must not overlap and must be in time order. Each step at least {min_step:.0f} s.
-- Scale with the video: usually one step per 15-40 s of actual folding. A step that spans more than
-  about 60 s almost always hides several shape changes; split it at each new stable shape."""
+- Steps must not overlap and must be in time order. Each step at least {min_step:.0f} s, usually 15-60 s."""
 
 SPLIT_PROMPT = """One step of a paper-folding tutorial was marked as a single step, but it is long ({length:.0f} s),
 so it may contain several shape changes. Frames from this part of the video are below, about {interval:.1f} s apart.
@@ -242,11 +349,52 @@ so it may contain several shape changes. Frames from this part of the video are 
 Step as marked: "{title}" ({start:.0f}s-{end:.0f}s). Finished state: {goal}
 Paper at the start of this part: {prev_goal}
 
-Split it into sub-steps, one per new, stable shape a beginner would copy and could check from a photo.
-Mirror folds (same fold on left and right) stay ONE sub-step. Fold-and-unfold for a crease is one sub-step.
-Checking, flattening, sharpening creases, adjusting or talking are NOT sub-steps: include them in the sub-step
-before. If it really is one shape change, return exactly one sub-step covering the whole range.
-Use the same fields as before (title, goal, start, end, done_at, flip_only). Times must stay within {start:.0f}-{end:.0f} s."""
+Split it into sub-steps where the paper reaches a new stable shape worth checking from a photo. If it really is
+one shape, return exactly one sub-step covering the whole range.
+Whatever you decide about sub-steps, list every action the hands do (every fold, fold-and-unfold, turn-over,
+squash) in the sub-step it belongs to, with its start time, as described before. Checking, flattening and
+adjusting are not actions. Write goals that stay true if the paper is rotated, mirrored or turned over.
+Use the same fields as before (title, goal, start, end, done_at, flip_only, orientation_matters, actions).
+Times must stay within {start:.0f}-{end:.0f} s."""
+
+GAP_PROMPT = """Between two steps of a paper-folding tutorial there is a stretch ({start:.0f}s-{end:.0f}s) that was not
+assigned to any step. Frames from it are below, about {interval:.1f} s apart.
+
+Paper before this stretch: {prev_goal}
+Next step after this stretch: "{next_title}"
+
+Does the paper get folded, creased or unfolded in this stretch? Fold-and-unfold to make a crease counts even if
+the paper looks flat again afterwards: look at the hands and for new crease lines. Turning over, talking,
+showing or adjusting alone does not count.
+Return the folding here as steps with the same fields as before (title, goal, start, end, done_at, flip_only,
+orientation_matters, actions), listing every action, times within {start:.0f}-{end:.0f} s.
+Return an empty list if nothing is folded here."""
+
+SCREEN_TEXT_SCHEMA = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["texts"],
+    "properties": {
+        "texts": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["t", "text"],
+                "properties": {"t": {"type": "number"}, "text": {"type": "string"}},
+            },
+        }
+    },
+}
+
+SCREEN_TEXT_PROMPT = """These are frames from a paper-folding tutorial, each labeled with its timestamp.
+Transcribe on-screen text that tells the viewer what to do or names a step (e.g. "Fold in half", "Step 3",
+"Valley fold"), keeping its language. Also describe instruction graphics drawn over the video, such as dashed
+fold lines, arrows or small diagrams, as "(diagram) " followed by where the line or arrow is on the paper
+(e.g. "(diagram) dashed line down the middle", "(diagram) X of dashed lines on the top square").
+Ignore channel names, logos, watermarks, subscribe prompts and page numbers.
+Return one entry per frame where such text or graphic first appears or changes: t is the frame timestamp.
+Do not repeat the same entry for later frames. Return an empty list if there is none."""
 
 REFINE_SCHEMA = {
     "type": "object",
@@ -258,9 +406,10 @@ REFINE_SCHEMA = {
             "items": {
                 "type": "object",
                 "additionalProperties": False,
-                "required": ["index", "start", "done_at", "done_clear", "goal"],
+                "required": ["index", "start", "done_at", "done_clear", "adds_change", "goal"],
                 "properties": {
                     "index": {"type": "integer"},
+                    "adds_change": {"type": "boolean"},
                     "start": {"type": "number"},
                     "done_at": {"type": "number"},
                     "done_clear": {"type": "boolean"},
@@ -285,8 +434,13 @@ For each step return:
   Never pick a frame where the next fold has already started, or where on-screen text hides the paper.
 - done_clear: true if the finished shape of this step can be recognized in that frame (hands holding or touching
   the paper are fine). false if hands, motion blur or on-screen text hide the part that defines this step.
+- adds_change: true if, at done_at, the paper has a new crease, fold, flap or outline compared with the previous
+  step's finished state. false if the step only flattens, sharpens, adjusts, checks, shapes, turns over or moves
+  the paper, or unfolds a fold made in the previous step. Such steps get merged into their neighbour.
 - goal: rewrite the finished-state description so it matches exactly what the chosen done_at frame shows
   (outline shape, which edges or points meet, creases, flaps). 1-2 sentences, no hands, no actions.
+  It must stay true if the paper is rotated, mirrored or turned over, so avoid left/right/top/bottom and colors
+  unless the step's orientation matters.
 
 Only use timestamps that appear in the frame labels."""
 
@@ -321,7 +475,7 @@ def read_hints(out_dir: Path) -> dict:
 
 
 def segment_steps(frames: List[Frame], meta: dict, captions: Optional[List[Tuple[float, str]]] = None,
-                  hints: Optional[dict] = None) -> List[dict]:
+                  hints: Optional[dict] = None, motion: Optional[List[Tuple[float, float]]] = None) -> List[dict]:
     """Pass 1: step boundaries and a checkable 'goal' per step from a sparse set of frames."""
     if not frames:
         raise ValueError("No frames to analyze")
@@ -330,13 +484,13 @@ def segment_steps(frames: List[Frame], meta: dict, captions: Optional[List[Tuple
     interval = duration / max(len(picked), 1)
 
     hints = hints or {}
-    extra = [name for name, ok in (("chapters", hints.get("chapters")), ("captions", captions),
+    extra = [name for name, ok in (("chapters", hints.get("chapters")), ("captions, on-screen text and speech", captions),
                                    ("the video description", hints.get("description"))) if ok]
     hint_note = (", plus " + ", ".join(extra)) if extra else ""
 
     content = [{"type": "input_text", "text": SEGMENT_PROMPT.format(
         title=meta.get("title") or "unknown", duration=round(duration), interval=interval,
-        hint_note=hint_note, min_step=MIN_STEP_SEC)}]
+        hint_note=hint_note, min_step=MIN_STEP_SEC, motion_note=motion_note(motion))}]
     if hints.get("chapters"):
         content.append({"type": "input_text", "text": "Chapters:\n" + "\n".join(
             f"[{a or 0:.0f}s-{(str(round(b)) + 's') if b else 'end'}] {t}" for a, b, t in hints["chapters"])})
@@ -364,6 +518,7 @@ def merge_no_change(steps: List[dict]) -> List[dict]:
         if carry:
             s["start"] = carry["start"]
             s["title"] = f"{carry['title'].rstrip('.')}, then {s['title'][:1].lower()}{s['title'][1:]}"
+            s["actions"] = (carry.get("actions") or []) + (s.get("actions") or [])
             carry = None
         if s.get("flip_only") is True:
             carry = s
@@ -385,8 +540,11 @@ def clean_steps(steps: List[dict], duration: float) -> List[dict]:
         done_at = float(s.get("done_at", end))
         if not (start <= done_at <= end):
             done_at = max(start, end - 1.0)
+        acts = sorted(({"t": round(float(a["t"]), 1), "text": a["text"].strip()} for a in s.get("actions") or []
+                       if a.get("text", "").strip()), key=lambda a: a["t"])
         out.append({"title": s["title"].strip(), "goal": s["goal"].strip(),
-                    "start": round(start, 1), "end": round(end, 1), "done_at": round(done_at, 1)})
+                    "start": round(start, 1), "end": round(end, 1), "done_at": round(done_at, 1),
+                    "orientation_matters": bool(s.get("orientation_matters", False)), "actions": acts})
     if not out:
         raise ValueError("Model returned no usable steps")
     return out
@@ -437,6 +595,231 @@ def split_long_steps(steps: List[dict], frames: List[Frame], duration: float, ca
     for i, s in enumerate(steps):
         out.extend(parts.get(i, [s]))
     return clean_steps(out, duration)
+
+
+def read_screen_text(frames: List[Frame], out_dir: Path) -> List[Tuple[float, str]]:
+    """On-screen instruction text (many tutorials have no captions but print each step on screen).
+    Cached in screen_text.json. Returned in the same shape as captions."""
+    cache = out_dir / "screen_text_v2.json"  # v2: also instruction diagrams
+    if cache.exists():
+        return [tuple(x) for x in json.loads(cache.read_text(encoding="utf-8"))]
+    step = max(1, round(SCREEN_TEXT_EVERY))
+    picked = frames[::step]
+    batches = [picked[i:i + SCREEN_TEXT_BATCH] for i in range(0, len(picked), SCREEN_TEXT_BATCH)]
+
+    def run(batch):
+        content = [{"type": "input_text", "text": SCREEN_TEXT_PROMPT}]
+        for t, p in batch:
+            content.append({"type": "input_text", "text": f"t={t:.1f}s"})
+            content.append({"type": "input_image", "image_url": _data_url(p), "detail": "low"})
+        return _call_model(content, SCREEN_TEXT_SCHEMA, "screen_text").get("texts", [])
+
+    found: List[Tuple[float, str]] = []
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        for res in ex.map(run, batches):
+            found.extend((float(x["t"]), x["text"].strip()) for x in res if x.get("text", "").strip())
+    found.sort()
+    out: List[Tuple[float, str]] = []
+    for t, txt in found:
+        if not out or out[-1][1] != txt:
+            out.append((round(t, 1), txt))
+    cache.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+    return out
+
+
+def merge_hints(captions: List[Tuple[float, str]], screen: List[Tuple[float, str]],
+                speech: Optional[List[Tuple[float, str]]] = None) -> List[Tuple[float, str]]:
+    """Captions, on-screen text and transcribed speech in one time-ordered list, tagged by source.
+    When speech was transcribed, YouTube captions mostly repeat it, so only one of the two is kept."""
+    speech = useful_speech(speech or [])
+    caps = [] if speech else useful_captions(captions)
+    return sorted([(t, f"(caption) {x}") for t, x in caps]
+                  + [(t, f"(on screen) {x}") for t, x in screen]
+                  + [(t, f"(speech) {x}") for t, x in speech])
+
+
+def _fill_one(lo: float, hi: float, prev_goal: str, next_title: str, frames: List[Frame], captions) -> List[dict]:
+    seg = [f for f in frames if lo <= f[0] <= hi]
+    picked = _sample(seg, SPLIT_MAX_FRAMES)
+    if len(picked) < 3:
+        return []
+    content = [{"type": "input_text", "text": GAP_PROMPT.format(
+        start=lo, end=hi, interval=(hi - lo) / len(picked), prev_goal=prev_goal, next_title=next_title)}]
+    if captions:
+        cap = [f"[{t:.0f}s] {txt}" for t, txt in captions if lo - 2 <= t <= hi]
+        if cap:
+            content.append({"type": "input_text", "text": "Captions in this part:\n" + "\n".join(cap)[:4000]})
+    for t, p in picked:
+        content.append({"type": "input_text", "text": f"t={t:.1f}s"})
+        content.append({"type": "input_image", "image_url": _data_url(p), "detail": "low"})
+    subs = _call_model(content, SEGMENT_SCHEMA, "gap").get("steps", [])
+    subs = [x for x in subs if lo - 1 <= x["start"] < hi and not x.get("flip_only")]
+    for x in subs:
+        x["start"], x["end"] = max(lo, float(x["start"])), min(hi, float(x["end"]))
+    return subs
+
+
+def fill_gaps(steps: List[dict], frames: List[Frame], duration: float, captions=None) -> List[dict]:
+    """Pass 1.6: look at every unassigned stretch between steps for folds the first pass skipped.
+    The stretch before the first step is included too (it may hold early creases, not just an intro)."""
+    gaps = []
+    for i, s in enumerate(steps):
+        lo = steps[i - 1]["end"] if i else 0.0
+        if s["start"] - lo > GAP_OVER_SEC:
+            gaps.append((lo, s["start"], steps[i - 1]["goal"] if i else "flat unfolded paper", s["title"]))
+    if not gaps:
+        return steps
+    added: List[dict] = []
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        futs = [ex.submit(_fill_one, lo, hi, pg, nt, frames, captions) for lo, hi, pg, nt in gaps]
+        for f in futs:
+            try:
+                added.extend(f.result())
+            except Exception as e:  # keep the gap as it was
+                print(f"[analyze] gap check failed: {e}")
+    if not added:
+        return steps
+    return clean_steps(steps + added, duration)
+
+
+# Hand motion -----------------------------------------------------------------
+MOTION_SIZE = (96, 54)
+MOTION_MIN_LEN = 2.0      # seconds; shorter wiggles are ignored
+MOTION_PAUSE_Q = 0.35     # calmest 35% of seconds count as pauses
+
+
+def motion_curve(frames: List[Frame]) -> List[Tuple[float, float]]:
+    """Mean absolute difference between consecutive 1 s frames (small grayscale), per frame time."""
+    from PIL import Image, ImageChops, ImageStat
+
+    out, prev = [], None
+    for t, p in frames:
+        im = Image.open(p).convert("L").resize(MOTION_SIZE)
+        if prev is not None:
+            out.append((t, ImageStat.Stat(ImageChops.difference(im, prev)).mean[0]))
+        prev = im
+    return out
+
+
+def motion_bursts(frames: List[Frame], out_dir: Optional[Path] = None) -> List[Tuple[float, float]]:
+    """Stretches of hand activity between pauses. In tutorials the hands move almost all the time, so instead
+    of looking for movement we look for pauses: seconds whose (3 s median-smoothed) change is in the calmest
+    MOTION_PAUSE_Q of the video. Each stretch between two pauses is one candidate action.
+    On the test videos this gives ~20 stretches per 4 min and every answer-key step overlaps one.
+    Cached in motion.json next to the frames."""
+    cache = out_dir / "motion.json" if out_dir else None
+    if cache and cache.exists():
+        return [tuple(x) for x in json.loads(cache.read_text(encoding="utf-8"))]
+    curve = motion_curve(frames)
+    if len(curve) < 3:
+        return []
+    vals = sorted(v for _, v in curve)
+    thr = vals[int(len(vals) * MOTION_PAUSE_Q)]
+    smooth = [(curve[i][0], sorted(v for _, v in curve[max(0, i - 1):i + 2])[len(curve[max(0, i - 1):i + 2]) // 2])
+              for i in range(len(curve))]
+    res: List[Tuple[float, float]] = []
+    cur = None
+    for t, v in smooth + [(smooth[-1][0] + 1, -1.0)]:
+        if v > thr:
+            cur = [t - 1.0, t] if cur is None else [cur[0], t]
+        else:
+            if cur and cur[1] - cur[0] >= MOTION_MIN_LEN:
+                res.append((round(cur[0], 1), round(cur[1], 1)))
+            cur = None
+    if cache:
+        cache.write_text(json.dumps(res), encoding="utf-8")
+    return res
+
+
+def motion_note(motion: Optional[List[Tuple[float, float]]]) -> str:
+    if not motion:
+        return ""
+    spans = ", ".join(f"{a:.0f}-{b:.0f}s" for a, b in motion)[:3000]
+    return ("Hand activity between pauses, measured from frame differences: " + spans +
+            ". Every span inside a step usually holds at least one action; account for each one or skip it only "
+            "if it is clearly just adjusting, talking with the hands, or showing the paper.\n")
+
+
+COVER_SCHEMA = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["items"],
+    "properties": {
+        "items": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["id", "is_action", "t", "text"],
+                "properties": {"id": {"type": "integer"}, "is_action": {"type": "boolean"},
+                               "t": {"type": "number"}, "text": {"type": "string"}},
+            },
+        }
+    },
+}
+
+COVER_PROMPT = """Below are short stretches of a paper-folding tutorial where the hands were moving but the written
+guide lists no action. Each stretch has an id, the step it belongs to, and frames 1 second apart.
+For each id: is_action = true if the paper gets folded, creased, unfolded, turned over, rotated, squashed or
+collapsed in this stretch (a fold-and-unfold counts even if the paper looks flat again). Then t = the second the
+action starts and text = one short instruction a beginner can follow. is_action = false if the hands only adjust,
+flatten, sharpen, hold, point or show the paper; then t = 0 and text = ""."""
+
+COVER_MAX_PER_CALL = 6
+
+
+def cover_motion(steps: List[dict], motion: List[Tuple[float, float]], frames: List[Frame],
+                 captions=None) -> Tuple[List[dict], int]:
+    """Safety net: every hand-motion burst inside a step should have an action near it. Bursts without one
+    are shown to the model with 1 s frames; real actions it finds are added to that step."""
+    todo = []
+    for a, b in motion:
+        mid = (a + b) / 2
+        k = next((i for i, s in enumerate(steps) if s["start"] <= mid < s["end"]), None)
+        if k is None:
+            continue
+        acts = steps[k].get("actions") or []
+        if any(a - 2 <= x["t"] <= b + 1 for x in acts):
+            continue
+        todo.append((len(todo), k, a, b))
+    if not todo:
+        return steps, 0
+
+    def run(batch):
+        content = [{"type": "input_text", "text": COVER_PROMPT}]
+        for i, k, a, b in batch:
+            s = steps[k]
+            content.append({"type": "input_text", "text": f"\n=== id {i}: {a:.0f}-{b:.0f}s, in step '{s['title']}'"
+                            f" (listed actions: {'; '.join(x['text'] for x in s.get('actions') or []) or 'none'})"})
+            if captions:
+                cap = [f"[{t:.0f}s] {x}" for t, x in captions if a - 3 <= t <= b + 1]
+                if cap:
+                    content.append({"type": "input_text", "text": "hints: " + " | ".join(cap)[:600]})
+            for t, p in _window(frames, a - 1, b + 1, 8):
+                content.append({"type": "input_text", "text": f"id {i} t={t:.1f}s"})
+                content.append({"type": "input_image", "image_url": _data_url(p), "detail": "low"})
+        return _call_model(content, COVER_SCHEMA, "cover").get("items", [])
+
+    found = {}
+    batches = [todo[i:i + COVER_MAX_PER_CALL] for i in range(0, len(todo), COVER_MAX_PER_CALL)]
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        for fut in [ex.submit(run, b) for b in batches]:
+            try:
+                for r in fut.result():
+                    found[int(r["id"])] = r
+            except Exception as e:  # keep the guide as it was
+                print(f"[analyze] motion check failed: {e}")
+    added = 0
+    steps = [dict(s, actions=list(s.get("actions") or [])) for s in steps]
+    for i, k, a, b in todo:
+        r = found.get(i)
+        if not r or not r.get("is_action") or not r.get("text", "").strip():
+            continue
+        t = float(r["t"]) if a - 2 <= float(r["t"]) <= b + 1 else a
+        steps[k]["actions"].append({"t": round(t, 1), "text": r["text"].strip()})
+        steps[k]["actions"].sort(key=lambda x: x["t"])
+        added += 1
+    return steps, added
 
 
 # 4 ---------------------------------------------------------------------------
@@ -509,10 +892,45 @@ def refine_steps(steps: List[dict], frames: List[Frame], duration: float,
             s["start"] = _snap(float(r["start"]), cands[j]["S"], s["start"])
             s["done_at"] = _snap(float(r["done_at"]), cands[j]["D"], s["done_at"])
             s["done_clear"] = bool(r["done_clear"])
+            s["adds_change"] = bool(r.get("adds_change", True))
             if r.get("goal", "").strip():
                 s["goal"] = r["goal"].strip()
         out.append(s)
-    return normalize(out, duration)
+    return normalize(merge_filler(out), duration)
+
+
+# Titles of steps that change nothing a camera could check. A fallback for when refinement did not run.
+FILLER = re.compile(r"^\s*(sharpen|flatten|adjust|finish|shape|check|smooth|press|tidy|refine|neaten|secure|"
+                    r"set|align|reinforce|crease (it|well|firmly)|"
+                    r"move|orient|turn( the model)? over$|flip( the paper)? over$)", re.I)
+
+
+def merge_filler(steps: List[dict]) -> List[dict]:
+    """Fold steps that add no new crease or shape into their neighbour: into the previous step (its video
+    segment then runs through the tidying and its done frame is the tidier one), or, for a filler first step,
+    into the next one. Keeps at least one step."""
+    out: List[dict] = []
+    carry = None
+    for s in steps:
+        s = dict(s)
+        # The model's own adds_change flag was tried and merged real folds too often; only titles decide.
+        filler = bool(FILLER.match(s["title"]))
+        if carry is not None:
+            s["start"] = carry["start"]
+            s["actions"] = (carry.get("actions") or []) + (s.get("actions") or [])
+            carry = None
+        if filler and out:
+            prev = out[-1]
+            prev["end"] = s["end"]
+            prev["actions"] = (prev.get("actions") or []) + (s.get("actions") or [])
+            if s.get("done_clear", True) or not prev.get("done_clear", True):
+                prev["done_at"] = s["done_at"]
+            continue
+        if filler and not out:
+            carry = s
+            continue
+        out.append(s)
+    return out or steps
 
 
 def normalize(steps: List[dict], duration: float) -> List[dict]:
@@ -551,6 +969,59 @@ def pick_ref_frames(step: dict, frames: List[Frame], video_id: str) -> List[str]
     return out
 
 
+def segment_all(vid: str, d: Path, frames: List[Frame], meta: dict, duration: float,
+                on_stage: Callable[[str], None] = lambda x: None, engine: Optional[str] = None,
+                url: Optional[str] = None) -> Tuple[List[dict], dict]:
+    """Every hint source, then pass 1 / 1.5 / 1.6. Returns rough steps and what each hint source gave."""
+    on_stage("Reading on-screen text")
+    try:
+        screen = read_screen_text(frames, d)
+    except Exception as e:  # text is only a hint
+        print(f"[analyze] screen text failed: {e}")
+        screen = []
+    on_stage("Transcribing speech")
+    try:
+        speech = transcribe(d)
+    except Exception as e:  # speech is only a hint
+        print(f"[analyze] transcription failed: {e}")
+        speech = []
+    raw_caps = read_captions(d)
+    captions = merge_hints(raw_caps, screen, speech)
+    info = {"captions": len(useful_captions(raw_caps)), "screen_text": len(screen), "speech": len(useful_speech(speech)),
+            "audio": bool(audio_file(d))}
+    on_stage("Finding hand motion")
+    try:
+        motion = motion_bursts(frames, d)
+    except Exception as e:  # motion is only a safety net
+        print(f"[analyze] motion detection failed: {e}")
+        motion = []
+    info["motion_bursts"] = len(motion)
+    engine = engine or config.ANALYZE_ENGINE
+    info["engine"] = engine
+    if engine == "gemini":
+        from .gemini import segment_video
+        on_stage("Watching the whole video (Gemini)")
+        raw = segment_video(url or f"https://www.youtube.com/watch?v={vid}", meta, duration, captions,
+                            motion_note(motion))
+        rough = clean_steps(merge_no_change(raw), duration)
+        info["pass1"] = len(rough)
+    else:
+        on_stage("Finding steps")
+        rough = segment_steps(frames, meta, captions, read_hints(d), motion)
+        info["pass1"] = len(rough)
+        on_stage(f"Checking long steps ({len(rough)} found)")
+        rough = split_long_steps(rough, frames, duration, captions)
+        info["after_split"] = len(rough)
+        on_stage(f"Checking skipped parts ({len(rough)} found)")
+        rough = fill_gaps(rough, frames, duration, captions)
+        info["after_gaps"] = len(rough)
+    on_stage("Checking hand motion without an action")
+    rough, added = cover_motion(rough, motion, frames, captions)
+    info["actions_added_from_motion"] = added
+    info["actions"] = sum(len(s.get("actions") or []) for s in rough)
+    return rough, info
+
+
 def build_steps(url: str, vid: str, force_download: bool = False) -> Tuple[List[dict], List[Frame], dict]:
     """Everything except saving. Returns refined step dicts (with ref_frames), frames, meta."""
     d = work_dir(vid)
@@ -559,11 +1030,7 @@ def build_steps(url: str, vid: str, force_download: bool = False) -> Tuple[List[
     set_progress(vid, "frames", "Extracting frames")
     frames = extract_frames(video, d)
     duration = meta.get("duration") or frames[-1][0]
-    set_progress(vid, "segment", "Finding steps")
-    captions = read_captions(d)
-    rough = segment_steps(frames, meta, captions, read_hints(d))
-    set_progress(vid, "segment", f"Checking long steps ({len(rough)} found)")
-    rough = split_long_steps(rough, frames, duration, captions)
+    rough, _ = segment_all(vid, d, frames, meta, duration, lambda x: set_progress(vid, "segment", x))
     set_progress(vid, "refine", f"Refining {len(rough)} steps")
     steps = refine_steps(rough, frames, duration,
                          on_progress=lambda x: set_progress(vid, "refine", f"Refining {len(rough)} steps ({x})"))
@@ -622,7 +1089,8 @@ def analyze(url: str, force: bool = False) -> Tutorial:
     t = Tutorial(
         id=vid, source=Source(url=url, video_id=vid, **meta), created_by="pipeline",
         steps=[Step(index=i + 1, title=s["title"], goal=s["goal"], start=s["start"], end=s["end"],
-                    ref_frames=s["ref_frames"]) for i, s in enumerate(steps)],
+                    ref_frames=s["ref_frames"], actions=s.get("actions") or [],
+                    orientation_matters=bool(s.get("orientation_matters"))) for i, s in enumerate(steps)],
     )
     save(t)
     set_progress(vid, "done", f"{len(steps)} steps")

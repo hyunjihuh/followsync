@@ -1,0 +1,109 @@
+{
+ "video_id": "Vlb2udqPx-M",
+ "title": "ORIGAMI JUMPING FROG (Traditional model) - Jo Nakashima",
+ "source": "Claude, 1fps frames + CC captions",
+ "skip": [
+  [
+   0,
+   32,
+   "finished frog demo, 'turn captions on'"
+  ],
+  [
+   225,
+   250,
+   "finished, outro"
+  ]
+ ],
+ "steps": [
+  {
+   "n": 1,
+   "start": 32,
+   "done": 46,
+   "title": "정사각형을 반으로 접어 직사각형 만들기"
+  },
+  {
+   "n": 2,
+   "start": 48,
+   "done": 60.5,
+   "title": "위쪽 대각선 두 개 접었다 펴기 (X)",
+   "note": "자막 'Fold and unfold'. 대각선 하나씩 나누면 0:50-0:56, 0:56-1:00"
+  },
+  {
+   "n": 3,
+   "start": 61,
+   "done": 71.5,
+   "title": "위쪽 가로선 접었다 펴기",
+   "note": "자막 'Fold and unfold'"
+  },
+  {
+   "n": 4,
+   "start": 71.5,
+   "done": 94.5,
+   "title": "아래쪽도 똑같이 X와 가로선 만들기",
+   "note": "자막 'Repeat on the bottom'"
+  },
+  {
+   "n": 5,
+   "start": 96,
+   "done": 107.5,
+   "title": "위쪽을 물폭탄 기본형으로 모으기",
+   "note": "자막 'Fold like a waterbomb base'"
+  },
+  {
+   "n": 6,
+   "start": 107.5,
+   "done": 117.5,
+   "title": "아래쪽도 물폭탄 기본형으로 모으기",
+   "note": "자막 'Repeat on the bottom'"
+  },
+  {
+   "n": 7,
+   "start": 118,
+   "done": 129.5,
+   "title": "위 삼각형의 양 날개를 꼭짓점으로 접어 올리기",
+   "note": "자막 'Valley-fold the flaps'"
+  },
+  {
+   "n": 8,
+   "start": 129.5,
+   "done": 143,
+   "title": "올린 날개 끝을 바깥으로 접기 (앞다리)",
+   "note": "자막 'Valley-fold'"
+  },
+  {
+   "n": 9,
+   "start": 143,
+   "done": 167.5,
+   "title": "아래쪽도 똑같이 접기",
+   "note": "자막 'Repeat on the bottom'"
+  },
+  {
+   "n": 10,
+   "start": 168,
+   "done": 184,
+   "title": "뒤집고 아래 꼭짓점을 위로 접기",
+   "note": "자막 'Turn over' + 'Valley-fold the bottom corner'"
+  },
+  {
+   "n": 11,
+   "start": 184,
+   "done": 211,
+   "title": "양옆을 가운데로 접기",
+   "note": "자막 'Fold the left and right sides'"
+  },
+  {
+   "n": 12,
+   "start": 212,
+   "done": 216.5,
+   "title": "아래 절반을 뒤로 산접기",
+   "note": "자막 'Mountain-fold'"
+  },
+  {
+   "n": 13,
+   "start": 217,
+   "done": 224.5,
+   "title": "다시 앞으로 계곡접기해서 뛰는 다리 만들기 (완성)",
+   "note": "자막 'Valley-fold' / 3:43 'Frog finished!'"
+  }
+ ]
+}

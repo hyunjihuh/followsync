@@ -537,6 +537,8 @@ def clean_steps(steps: List[dict], duration: float) -> List[dict]:
             start = out[-1]["end"]
         if end - start < MIN_STEP_SEC:
             continue
+        if re.match(r"^\s*no (fold|action|change)", s["title"], re.I):  # a model's "nothing happens here" note
+            continue
         done_at = float(s.get("done_at", end))
         if not (start <= done_at <= end):
             done_at = max(start, end - 1.0)

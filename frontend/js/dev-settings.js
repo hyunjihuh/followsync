@@ -5,7 +5,7 @@ const KEY = "fs-dev-settings";
 
 export const DEFAULTS = {
   need: 1, // completed checks in a row before moving on
-  slowAfter: 3, // loops of an unfinished step before slowing down (0 = never)
+  slowAfter: 2, // loops of an unfinished step before slowing down (0 = never)
   slowRate: 0.75, // playback rate after slowing down
   noticeSec: 2, // "step done -> next" notice before moving (0 = move at once)
   handMove: 0.024, // how far fingertips may move and still count as "hands paused" (share of frame)

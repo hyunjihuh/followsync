@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Sync } from "../frontend/js/sync.js";
 import { api } from "../frontend/js/api.js";
+import { DEFAULTS } from "../frontend/js/dev-settings.js";
 const tutorial = {
   id: "fixture",
   steps: [
@@ -153,8 +154,10 @@ test("manual navigation alone does not emit a successful completion check", () =
   assert.equal(checks, 0);
 });
 
-test("unfinished step slows down after slowAfter loops and returns to 1x on the next step", () => {
-  const { player, sync } = fixture({ slowAfter: 2, slowRate: 0.75 });
+test("default slowdown starts after two completed plays and returns to 1x on the next step", () => {
+  const { player, sync } = fixture();
+  assert.equal(sync.opts.slowAfter, 2);
+  assert.equal(DEFAULTS.slowAfter, sync.opts.slowAfter);
   sync.start();
   try {
     player.current = 11;

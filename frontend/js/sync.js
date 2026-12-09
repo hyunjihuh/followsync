@@ -25,7 +25,7 @@ export class Sync {
     // noticeSec: show "step N done" this long before moving on. mirrorOk: sent to the judge.
     this.opts = {
       need: 1, auto: true, endBehavior: "loop",
-      slowAfter: 3, slowRate: 0.75, noticeSec: 2, mirrorOk: true,
+      slowAfter: 2, slowRate: 0.75, noticeSec: 2, mirrorOk: true,
       ...opts,
     };
     this.loops = 0; // loops of the current step since it started

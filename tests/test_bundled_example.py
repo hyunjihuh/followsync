@@ -11,7 +11,7 @@ from backend.analyze import pipeline
 class BundledExampleTests(unittest.TestCase):
     def test_bundled_examples_have_real_reference_frames(self):
         with tempfile.TemporaryDirectory() as temp, patch.object(config, 'TUTORIAL_DIR', Path(temp)):
-            for video_id in ('Vlb2udqPx-M', 'dV0JzvrYRNM', 'FSijU52XJ7w'):
+            for video_id in ('Vlb2udqPx-M', 'Ff52KRmW3SU', 'dV0JzvrYRNM', 'FSijU52XJ7w'):
                 tutorial = pipeline.load_cached(video_id)
                 self.assertIsNotNone(tutorial, video_id)
                 self.assertGreater(len(tutorial.steps), 0)

@@ -1,0 +1,1 @@
+Built from the answer key docs/analyze-test/gt/Ff52KRmW3SU.json (9 steps, rules in docs/analyze-test/step-rules.md), not from a pipeline run. Intro (0-38 s) and outro (266-290 s) are skipped. Reference frames are taken at each step's start, middle and finished moment, with the on-screen diagram painted over (mask). Second user-test video, paired with Vlb2udqPx-M.

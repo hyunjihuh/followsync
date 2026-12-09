@@ -1127,6 +1127,29 @@ def most_typical(tries: List[List[dict]]) -> int:
     return max(range(len(tries)), key=lambda i: (scores[i], -i))
 
 
+def merge_unsupported(steps: List[dict], others: List[List[dict]]) -> List[dict]:
+    """Keep a boundary between two steps only if at least one other try also has a boundary there
+    (within BOUNDARY_TOL). A split that only one try made is chance; the two steps are merged back.
+    Actions are kept, the later step's goal and done frame win (that is the shape at the end)."""
+    if not others or len(steps) < 2:
+        return steps
+    other_b = [_boundaries(o) for o in others]
+    out = [dict(steps[0])]
+    for s in steps[1:]:
+        b = s["start"]
+        supported = any(any(abs(x - b) <= BOUNDARY_TOL for x in ob) for ob in other_b)
+        if supported:
+            out.append(dict(s))
+            continue
+        prev = out[-1]
+        merged = dict(s)
+        merged["start"] = prev["start"]
+        merged["actions"] = (prev.get("actions") or []) + (s.get("actions") or [])
+        merged["orientation_matters"] = bool(prev.get("orientation_matters") or s.get("orientation_matters"))
+        out[-1] = merged
+    return out
+
+
 def enforce_max_len(steps: List[dict]) -> List[dict]:
     """Step rule 4 in code: a step longer than MAX_STEP_SEC with two or more actions is cut at action times,
     into as few parts as possible. A single-action step has nowhere to cut and stays. The earlier parts get a
@@ -1230,6 +1253,9 @@ def segment_all(vid: str, d: Path, frames: List[Frame], meta: dict, duration: fl
         raise RuntimeError("Every segmentation try failed")
     pick = most_typical([r[0] for r in results])
     rough, r_info = results[pick]
+    before = len(rough)
+    rough = merge_unsupported(rough, [r[0] for i, r in enumerate(results) if i != pick])
+    info["merged_unsupported"] = before - len(rough)
     info.update(r_info)
     info["tries"] = [len(r[0]) for r in results]
     info["picked_try"] = pick

@@ -45,7 +45,7 @@ Response
 - `start`, `end` are seconds in the YouTube video
 - `goal` describes the finished state of the step for tutorial display.
 - `completion_criteria` optionally lists observable conditions for completion. Check compares the step title, reference photos and any listed criteria with the camera frame.
-- `ref_frames` = [start, mid-fold, completed]. Check sends the last frame and, if available and distinct, the preceding frame for comparison.
+- `ref_frames` = [start, mid-fold, completed]. Check uses the last frame as the completion reference.
 - `created_by`: `pipeline` (analyzed), `sample` (mock fallback), `manual` (hand-edited)
 - `mask` (optional): `[x, y, w, h]` as fractions of the video frame. The player covers this area, e.g. an on-screen folding diagram that test participants could fold from instead of following the video.
 - Steps where the paper doesn't visibly change (flipping it over) are merged into the next step, so every step can be checked by camera
@@ -78,9 +78,9 @@ Response
 }
 ```
 
-- The model compares the webcam photo and the completed reference. `phase` is `completed` when they match and `folding` otherwise. The app returns `uncertain` if there is no completion reference or no valid model answer.
+- GPT Instant compares the webcam photo and the completed reference. `phase` is `completed` when both the paper's overall outline and its visible crease pattern match and `folding` otherwise. The app returns `uncertain` if there is no completion reference or no valid model answer.
 - `matched_step_index` is the requested step for `folding` and `completed`, and `null` for `uncertain`.
-- `confidence` is diagnostic. `reason` is an app status message.
+- `confidence` is the model's estimate for the selected phase, displayed for diagnostics. `reason` is an app status message.
 - `failure_reason` is a short visual explanation requested from the Responses API after a `folding` decision.
 - The browser sends `include_explanation=false` and displays the step, phase, confidence, and latency in the check log.
 - `latency_ms` includes image preparation and the phase decision. It also includes the explanation when requested in the same call.
@@ -89,5 +89,5 @@ Response
 
 - Loop the current step: when playback passes `end`, seek to `start`
 - Monitor hands and changes in the work area in the browser. After observed movement, send one photo per pause when the hands leave the work area or motion stops.
-- Discard a decision if work resumes or the camera or step changes while the request is in flight. Advance after one confirmed completion for the current step (`need` defaults to 1).
+- Accept the in-flight decision if movement resumes. Discard it if the camera or step changes. Advance after one confirmed completion for the current step (`need` defaults to 1).
 - Manual: Back, Replay, Next, click a step

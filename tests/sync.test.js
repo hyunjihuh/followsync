@@ -121,6 +121,25 @@ test("only one check is sent per pause", async () => {
     api.check = original;
   }
 });
+test("a pending completion can advance the step after work resumes", async () => {
+  let motion = "paused";
+  const { sync } = fixture({ workMotion: { reset() {}, sample: () => motion } });
+  const original = api.check;
+  let resolve;
+  api.check = () => new Promise((r) => { resolve = r; });
+  sync.start();
+  try {
+    const pending = pauseAndCheck(sync);
+    motion = "working";
+    sync._trackWork();
+    resolve(done(1));
+    await pending;
+    assert.equal(sync.cur, 1);
+  } finally {
+    sync.stop();
+    api.check = original;
+  }
+});
 test("a delayed check cannot advance a stopped, replayed or auto-disabled session", async () => {
   const original = api.check;
   try {

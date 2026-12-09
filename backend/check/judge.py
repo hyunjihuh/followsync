@@ -6,8 +6,10 @@ import time
 from collections import Counter
 from functools import lru_cache
 from mimetypes import guess_type
+from typing import Literal
 
 from openai import APIError, OpenAI
+from pydantic import BaseModel, Field
 
 from .. import config
 from ..schemas import CheckResult, Step, Tutorial
@@ -34,28 +36,17 @@ PAPER_COMPARISON = (
 )
 
 
-STEP_PHASE_QUESTION = {
-    "type": "choice",
-    "name": "fold_phase",
-    "instructions": (
-        "Use the step title and completed reference to identify what changes in this step.\n"
-        "If the visible parts match the completed reference, assume hidden or hard-to-see "
-        "areas also match.\n"
-        "Choose completed if the visible evidence supports the expected change, allowing for "
-        "differences in paper orientation, lift, and curl.\n"
-        "Choose folding if the visible evidence does not support completion."
-    ),
-    "choices": [
-        {
-            "value": "completed",
-            "description": "The visible evidence supports the expected change for this origami step.",
-        },
-        {
-            "value": "folding",
-            "description": "The visible evidence does not support the expected change for this origami step.",
-        },
-    ],
-}
+class FoldAssessment(BaseModel):
+    phase: Literal["completed", "folding"]
+    confidence: float = Field(ge=0, le=1, description="Estimated confidence in the selected phase.")
+
+
+STEP_PHASE_INSTRUCTIONS = (
+    "Compare the paper in the webcam photo with the completed reference photo. "
+    "Choose completed only when both the overall outline and the visible crease pattern match. "
+    "Allow for rotation, lift, and curl when the outline and crease pattern can still be compared. "
+    "Choose folding if either feature differs or cannot be verified."
+)
 
 # A mirror image of the reference (the same fold made on the opposite side, or the sheet turned
 # over) gives the same result, so it counts unless the analysis marked this step as one where
@@ -71,10 +62,10 @@ MIRROR_STRICT = (
 )
 
 
-def _phase_question(step: Step, mirror_ok: bool = True) -> dict:
+def _phase_instructions(step: Step, mirror_ok: bool) -> str:
     strict = not mirror_ok or getattr(step, "orientation_matters", False)
     extra = MIRROR_STRICT if strict else MIRROR_OK
-    return {**STEP_PHASE_QUESTION, "instructions": STEP_PHASE_QUESTION["instructions"] + "\n" + extra}
+    return f"{STEP_PHASE_INSTRUCTIONS}\n{extra}"
 
 
 PHASE_MESSAGES = {
@@ -150,7 +141,6 @@ def _explain_failure(content, phase):
             model=config.CHECK_MODEL,
             instructions=f"{FAILURE_EXPLANATION}\nThe phase decision was {phase}.",
             input=[{"role": "user", "content": content}],
-            reasoning={"effort": "none"},
             max_output_tokens=96,
             store=False,
             timeout=5.0,
@@ -196,18 +186,20 @@ def judge(tutorial: Tutorial, step: Step, image_data_url: str, *, include_explan
     if content is None:
         return CheckResult(completed=False, confidence=0, reason="No completion reference for this step")
 
-    response = _client().decisions.create(
+    response = _client().responses.parse(
         model=config.CHECK_MODEL,
+        instructions=_phase_instructions(step, mirror_ok),
         input=[{"role": "user", "content": content}],
-        questions=[_phase_question(step, mirror_ok)],
+        text_format=FoldAssessment,
+        max_output_tokens=80,
+        store=False,
     )
-    answer = response.answers[0] if len(response.answers) == 1 else None
-    if (answer is None or answer.name != STEP_PHASE_QUESTION["name"]
-            or answer.type != "choice" or answer.choice not in PHASE_MESSAGES):
+    answer = response.output_parsed if response.status == "completed" else None
+    if answer is None:
         elapsed = round((time.perf_counter() - start) * 1000)
         return CheckResult(completed=False, confidence=0, reason="No clear visual evidence", latency_ms=elapsed)
 
-    phase = answer.choice
+    phase = answer.phase
     completed = phase == "completed"
     failure_reason = _explain_failure(content, phase) if not completed and include_explanation else None
     return CheckResult(

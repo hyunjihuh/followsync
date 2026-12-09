@@ -40,7 +40,7 @@ export class Sync {
     this.handlers = {};
     this._loopTimer = null;
     this._motionTimer = null;
-    this._checkGeneration = 0; // bumped on stop/navigation/motion so stale results are dropped
+    this._checkGeneration = 0; // bumped when checks are reset after navigation, stop, or camera changes
     this._workState = "idle";
     this._checkedPause = false;
   }
@@ -199,9 +199,8 @@ export class Sync {
 
     const state = this.workMotion.sample();
     if (this._workState === "paused" && state !== "paused") {
-      this._checkGeneration++;
       this._checkedPause = false;
-      this._showPlaybackStatus();
+      if (!this.busy && !this._noticeTimer) this._showPlaybackStatus();
     }
     this._setWorkState(state);
     if (state === "paused") void this._check();
@@ -219,10 +218,8 @@ export class Sync {
     this.emit("status", { state: "checking", text: "Checking your paper…" });
     try {
       const result = await api.check(tutorialId, step.index, image, { mirrorOk: this.opts.mirrorOk });
-      if (!this.running || generation !== this._checkGeneration || step !== this.step) return;
-      // A fresh frame may show motion before the next scheduled tracking sample.
-      this._trackWork();
-      if (generation !== this._checkGeneration || this._workState !== "paused") return;
+      if (!this.running || !this.opts.auto || generation !== this._checkGeneration || step !== this.step
+          || !this.camera.on || this.camera.calibrating) return;
       const confirmed =
         result.completed && result.phase === "completed" && result.matched_step_index === step.index;
       this.hits = confirmed ? this.hits + 1 : 0;

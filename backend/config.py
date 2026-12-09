@@ -20,7 +20,7 @@ GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "")
 # Pass 1 engine: "openai" (sampled frames) or "gemini" (whole video)
 ANALYZE_ENGINE = os.getenv("ANALYZE_ENGINE", "openai")
-CHECK_MODEL = "gpt-6-luna"
+CHECK_MODEL = "chat-latest"
 
 CHECK_IMAGE_DETAIL = os.getenv("CHECK_IMAGE_DETAIL", "low")
 

@@ -21,7 +21,6 @@ MOCK mode (no API key) skips all of this and returns the sample tutorial.
 """
 import base64
 import json
-import os
 import math
 import re
 import shutil
@@ -1063,69 +1062,7 @@ def drop_intro(steps: List[dict], frames: List[Frame]) -> List[dict]:
     return steps[n:] if n < len(steps) else steps
 
 
-OUTRO_PROMPT = """These are the last steps found in a paper-folding tutorial, each with frames from its part of the video.
-For each step decide if it is outro rather than folding: only showing, turning or admiring the finished model,
-greetings or subscribe screens. A step is NOT outro if the hands still fold, tuck, open or shape the model.
-Use the field "intro" for the answer (true = outro). Return index and intro for every step given."""
-
-
-def drop_outro(steps: List[dict], frames: List[Frame]) -> List[dict]:
-    """Step rule 1, other end: the last steps can be just showing the finished model; drop a trailing run of them."""
-    tail = steps[-INTRO_CHECK_STEPS:]
-    if len(steps) < 2 or not tail:
-        return steps
-    content = [{"type": "input_text", "text": OUTRO_PROMPT}]
-    for i, s in enumerate(tail):
-        seg = _sample([f for f in frames if s["start"] <= f[0] <= s["end"]], 8)
-        content.append({"type": "input_text", "text": f"Step {i}: \"{s.get('title', '')}\" "
-                        f"({s['start']:.0f}s-{s['end']:.0f}s). {s.get('goal', '')}"})
-        for t, p in seg:
-            content.append({"type": "input_text", "text": f"t={t:.1f}s"})
-            content.append({"type": "input_image", "image_url": _data_url(p), "detail": "low"})
-    try:
-        ans = _call_model(content, INTRO_SCHEMA, "outro").get("steps", [])
-    except Exception as e:
-        print(f"[analyze] outro check failed: {e}")
-        return steps
-    outro = {a["index"] for a in ans if a.get("intro")}
-    n = 0
-    while n < len(tail) and (len(tail) - 1 - n) in outro:
-        n += 1
-    return steps[:len(steps) - n] if n < len(steps) else steps
-
-
-CONSENSUS_RUNS = int(os.getenv("ANALYZE_RUNS", "3"))   # independent segmentation tries; the most typical one is kept
-BOUNDARY_TOL = 5.0      # seconds: two tries agree on a step boundary if they are this close
 MAX_STEP_SEC = 40.0     # step rule 4
-
-
-def _boundaries(steps: List[dict]) -> List[float]:
-    return [s["start"] for s in steps] + ([steps[-1]["end"]] if steps else [])
-
-
-def _agreement(a: List[float], b: List[float]) -> float:
-    """Share of boundaries the two tries have in common (greedy match within BOUNDARY_TOL)."""
-    if not a or not b:
-        return 0.0
-    used, hit = set(), 0
-    for x in a:
-        j = min((j for j in range(len(b)) if j not in used and abs(b[j] - x) <= BOUNDARY_TOL),
-                key=lambda j: abs(b[j] - x), default=None)
-        if j is not None:
-            used.add(j)
-            hit += 1
-    return 2 * hit / (len(a) + len(b))
-
-
-def most_typical(tries: List[List[dict]]) -> int:
-    """Self-consistency: the try whose step boundaries agree most with the other tries. One model answer can
-    merge or split steps by chance; the typical one is what most answers agree on, so reruns give the same steps."""
-    if len(tries) == 1:
-        return 0
-    bs = [_boundaries(t) for t in tries]
-    scores = [sum(_agreement(bs[i], bs[j]) for j in range(len(bs)) if j != i) for i in range(len(bs))]
-    return max(range(len(tries)), key=lambda i: (scores[i], -i))
-
 
 def enforce_max_len(steps: List[dict]) -> List[dict]:
     """Step rule 4 in code: a step longer than MAX_STEP_SEC with two or more actions is cut at action times,
@@ -1211,28 +1148,11 @@ def segment_all(vid: str, d: Path, frames: List[Frame], meta: dict, duration: fl
         before = len(steps)
         steps = drop_intro(steps, frames)
         r["intro_dropped"] = before - len(steps)
-        before = len(steps)
-        steps = drop_outro(steps, frames)
-        r["outro_dropped"] = before - len(steps)
         return steps, r
 
-    runs = max(1, CONSENSUS_RUNS)
-    on_stage(f"Finding steps ({runs} independent tries)" if runs > 1 else "Finding steps")
-    with ThreadPoolExecutor(max_workers=runs) as ex:
-        futs = [ex.submit(one_run) for _ in range(runs)]
-        results = []
-        for f in futs:
-            try:
-                results.append(f.result())
-            except Exception as e:  # one failed try is fine while another succeeded
-                print(f"[analyze] one segmentation try failed: {e}")
-    if not results:
-        raise RuntimeError("Every segmentation try failed")
-    pick = most_typical([r[0] for r in results])
-    rough, r_info = results[pick]
+    on_stage("Finding steps")
+    rough, r_info = one_run()
     info.update(r_info)
-    info["tries"] = [len(r[0]) for r in results]
-    info["picked_try"] = pick
     rough = enforce_max_len(rough)
     info["after_max_len"] = len(rough)
     on_stage("Checking hand motion without an action")

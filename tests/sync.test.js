@@ -14,10 +14,11 @@ const tutorial = {
 const stillHands = { reset() {}, sample: () => "paused" };
 const done = (step = 1) => ({ completed: true, phase: "completed", matched_step_index: step, confidence: 0.9 });
 const wrong = (step = 1) => ({ completed: false, phase: "wrong", matched_step_index: step, confidence: 0.9 });
+const uncertain = (step = 1) => ({ ...wrong(step), phase: "uncertain" });
 // Simulate the user pausing again before each call.
 function pauseAndCheck(sync) {
   sync._workState = "paused";
-  sync._checkedPause = false;
+  sync._checkedFrameTime = null;
   return sync._check();
 }
 function fixture(opts = {}) {
@@ -41,7 +42,7 @@ function fixture(opts = {}) {
       this.rate = r;
     },
   };
-  const camera = { on: true, capture: () => "data:image/jpeg;base64,fixture" };
+  const camera = { on: true, frameTime: 1, capture: () => "data:image/jpeg;base64,fixture" };
   // noticeSec: 0 keeps the older tests about moving on immediately; the notice has its own test.
   const sync = new Sync(player, camera, { workMotion: stillHands, noticeSec: 0, ...opts });
   sync.setTutorial(tutorial);
@@ -131,8 +132,7 @@ test("each uncertain decision retries with a new photo while still paused", asyn
   let captures = 0;
   sync.camera.capture = () => `frame-${++captures}`;
   const images = [];
-  const uncertain = { ...wrong(1), phase: "uncertain" };
-  const results = [uncertain, uncertain, done(1)];
+  const results = [uncertain(), uncertain(), done()];
   t.mock.method(api, "check", async (_tutorialId, _step, image) => {
     images.push(image);
     return results[images.length - 1];
@@ -144,14 +144,81 @@ test("each uncertain decision retries with a new photo while still paused", asyn
     await sync._check();
     assert.deepEqual(images, ["frame-1"]);
     now += 1;
+    await sync._check();
+    assert.deepEqual(images, ["frame-1"], "wait for a new camera frame");
+    sync.camera.frameTime++;
     sync._trackWork();
     await Promise.resolve();
     assert.deepEqual(images, ["frame-1", "frame-2"]);
     assert.equal(sync.cur, 0);
     now += 750;
+    sync.camera.frameTime++;
     sync._trackWork();
     await Promise.resolve();
     assert.deepEqual(images, ["frame-1", "frame-2", "frame-3"]);
+    assert.equal(sync.cur, 1);
+  } finally {
+    sync.stop();
+  }
+});
+test("resuming work cancels the uncertain retry and the next pause starts a new check", async (t) => {
+  let now = 1000;
+  t.mock.method(performance, "now", () => now);
+  let motion = "paused";
+  const { sync } = fixture({ workMotion: { reset() {}, sample: () => motion } });
+  let calls = 0;
+  t.mock.method(api, "check", async () => (++calls === 1 ? uncertain() : done()));
+  sync.start();
+  try {
+    await pauseAndCheck(sync);
+    motion = "working";
+    now += 750;
+    sync.camera.frameTime++;
+    sync._trackWork();
+    await sync._check();
+    assert.equal(calls, 1);
+    assert.equal(sync.cur, 0);
+    motion = "paused";
+    sync.camera.frameTime++;
+    sync._trackWork();
+    await Promise.resolve();
+    assert.equal(calls, 2);
+    assert.equal(sync.cur, 1);
+  } finally {
+    sync.stop();
+  }
+});
+test("a new pause waits for an in-flight retry before checking again", async (t) => {
+  let now = 1000;
+  t.mock.method(performance, "now", () => now);
+  let motion = "paused";
+  const { sync } = fixture({ workMotion: { reset() {}, sample: () => motion } });
+  let resolveRetry;
+  const retry = new Promise((resolve) => { resolveRetry = resolve; });
+  const check = t.mock.method(api, "check", () => Promise.resolve(uncertain()));
+  check.mock.mockImplementationOnce(() => retry, 1);
+  check.mock.mockImplementationOnce(() => Promise.resolve(done()), 2);
+  sync.start();
+  try {
+    await pauseAndCheck(sync);
+    now += 750;
+    sync.camera.frameTime++;
+    sync._trackWork();
+    assert.equal(check.mock.callCount(), 2);
+
+    motion = "working";
+    sync.camera.frameTime++;
+    sync._trackWork();
+    motion = "paused";
+    sync.camera.frameTime++;
+    sync._trackWork();
+    assert.equal(check.mock.callCount(), 2);
+
+    resolveRetry(uncertain());
+    await Promise.resolve();
+    sync._trackWork();
+    await Promise.resolve();
+    assert.equal(check.mock.callCount(), 3);
     assert.equal(sync.cur, 1);
   } finally {
     sync.stop();

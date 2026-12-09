@@ -89,6 +89,6 @@ Response
 
 - Loop the current step: when playback passes `end`, seek to `start`
 - Monitor hands and movement across the full camera frame. After observed movement, send the full frame when the hands leave the frame or motion stops.
-- After an `uncertain` model decision, capture a fresh frame and retry after 750 ms while the same step is still paused. A `wrong` decision keeps the current step and waits for the next pause.
+- After an `uncertain` model decision, retry on a fresh frame once 750 ms have passed and the work area is still paused. Resumed motion cancels the scheduled retry, and the next pause triggers a new check. A `wrong` decision keeps the current step and waits for the next pause.
 - Accept the in-flight decision if movement resumes. Discard it if the camera or step changes. Advance after one confirmed completion for the current step (`need` defaults to 1).
 - Manual: Back, Replay, Next, click a step

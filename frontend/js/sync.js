@@ -43,7 +43,7 @@ export class Sync {
     this._motionTimer = null;
     this._checkGeneration = 0; // bumped when checks are reset after navigation, stop, or camera changes
     this._workState = "idle";
-    this._checkedPause = false;
+    this._checkedFrameTime = null; // last frame sent during this pause
     this._retryAt = 0;
   }
 
@@ -124,7 +124,7 @@ export class Sync {
   resetChecks() {
     this.hits = 0;
     this._checkGeneration++;
-    this._checkedPause = false;
+    this._checkedFrameTime = null;
     this._retryAt = 0;
     this.workMotion.reset();
     this._setWorkState("idle");
@@ -202,7 +202,7 @@ export class Sync {
 
     const state = this.workMotion.sample();
     if (this._workState === "paused" && state !== "paused") {
-      this._checkedPause = false;
+      this._checkedFrameTime = null;
       this._retryAt = 0;
       if (!this.busy && !this._noticeTimer) this._showPlaybackStatus();
     }
@@ -211,12 +211,15 @@ export class Sync {
   }
 
   async _check() {
-    if (this.busy || this._noticeTimer) return;
-    if (this._checkedPause && (!this._retryAt || performance.now() < this._retryAt)) return;
+    if (this._workState !== "paused" || this.busy || this._noticeTimer) return;
+    const frameTime = this.camera.frameTime;
+    if (this._checkedFrameTime !== null && (
+      !this._retryAt || performance.now() < this._retryAt || frameTime === this._checkedFrameTime
+    )) return;
     const image = this.camera.capture();
     if (!image) return;
     this.busy = true;
-    this._checkedPause = true;
+    this._checkedFrameTime = frameTime;
     this._retryAt = 0;
     const tutorialId = this.tutorial.id;
     const step = this.step;
@@ -237,7 +240,9 @@ export class Sync {
       let text = result.reason || "Waiting for a clear match";
       if (result.phase === "uncertain" && result.matched_step_index === step.index) {
         text = `Step ${step.index} · Uncertain`;
-        if (this._workState === "paused") this._retryAt = performance.now() + UNCERTAIN_RETRY_MS;
+        if (this._workState === "paused" && this._checkedFrameTime !== null) {
+          this._retryAt = performance.now() + UNCERTAIN_RETRY_MS;
+        }
       }
       if (result.phase === "wrong") text = `Step ${step.index} · Wrong`;
       if (confirmed) text = `Step ${step.index} · Complete`;

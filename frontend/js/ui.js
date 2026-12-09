@@ -204,6 +204,12 @@ export function setCamera(on) {
     : "Your camera is off. You can still explore the tutorial.";
 }
 const rows = [];
+const logTimeFormat = new Intl.DateTimeFormat(undefined, {
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hourCycle: "h23",
+});
 export function resetLog() {
   rows.length = 0;
   $("stat").textContent = "";
@@ -229,7 +235,7 @@ export function setWorkStatus(state) {
 
 export function addLog({ result, step }) {
   rows.unshift({
-    t: new Date().toLocaleTimeString(),
+    timestamp: new Date(),
     step: step.index,
     title: step.title,
     ...result,
@@ -239,10 +245,20 @@ export function addLog({ result, step }) {
   $("stat").textContent = `${n} checks · avg ${avg} ms`;
   $("log").innerHTML = rows
     .slice(0, 80)
-    .map(
-      (r) =>
-        `<details class="log-row ${r.completed ? "ok" : "no"}"><summary><span class="check-mark">${r.completed ? icon("check") : "·"}</span><b>${String(r.step).padStart(2, "0")}</b><span>${esc(r.title)} · ${phaseLabel[r.phase] || (r.completed ? "Complete" : "Not yet")}${r.mock ? " (mock)" : ""}</span></summary><p>${esc(r.reason)}<br>Confidence ${Number(r.confidence || 0).toFixed(2)} · ${r.latency_ms || 0} ms<br><time>${esc(r.t)}</time></p></details>`,
-    )
+    .map((r) => `
+      <details class="log-row ${r.completed ? "ok" : "no"}">
+        <summary>
+          <span class="check-mark">${r.completed ? icon("check") : "·"}</span>
+          <b>${String(r.step).padStart(2, "0")}</b>
+          <span class="log-result">${esc(r.title)} · ${phaseLabel[r.phase] || (r.completed ? "Complete" : "Not yet")}${r.mock ? " (mock)" : ""}</span>
+          <span class="log-timing">
+            <time datetime="${r.timestamp.toISOString()}">${esc(logTimeFormat.format(r.timestamp))}</time>
+            <span>${Number(r.latency_ms || 0)} ms</span>
+          </span>
+        </summary>
+        <p>${esc(r.reason)}<br>Confidence ${Number(r.confidence || 0).toFixed(2)}</p>
+      </details>
+    `)
     .join("");
 }
 export function setMode(health) {

@@ -1,5 +1,5 @@
 // Playback sync: loop the current step until it is confirmed done, then move on.
-// Owner: 단계 연동. UI only listens to the events below.
+// Owner: step sync. UI only listens to the events below.
 //
 // Checks are triggered by work motion (from feature/motion): when the work area
 // goes still ("paused"), one photo is sent. An uncertain decision can trigger
@@ -164,7 +164,7 @@ export class Sync {
       this.slowed = true;
       this.player.setRate(slowRate);
       this.emit("rate", slowRate);
-      this.emit("status", { state: "running", text: `천천히 재생 중 · ${slowRate}×` });
+      this.emit("status", { state: "running", text: `Playing slower · ${slowRate}×` });
     }
   }
 
@@ -178,7 +178,7 @@ export class Sync {
     const done = this.step.index;
     const last = this.cur >= this.tutorial.steps.length - 1;
     if (!this.opts.noticeSec || last) return this.next();
-    this.emit("status", { state: "running", text: `${done}단계 완료 → ${done + 1}단계로 이동해요` });
+    this.emit("status", { state: "running", text: `Step ${done} done → moving to step ${done + 1}` });
     this._noticeTimer = setTimeout(() => {
       this._noticeTimer = null;
       if (this.running) this.next();

@@ -1,5 +1,5 @@
 // Developer panel: knobs we tune while testing with people (saved in this browser only).
-// Open it from Settings > "개발자 설정", or add ?dev to the URL.
+// Open it from Settings > "Developer settings", or add ?dev to the URL.
 
 const KEY = "fs-dev-settings";
 
@@ -14,13 +14,13 @@ export const DEFAULTS = {
 };
 
 const FIELDS = [
-  ["need", "완료 몇 번이면 다음 단계로", "number", { min: 1, max: 3, step: 1 }],
-  ["slowAfter", "미완료로 몇 번 반복하면 느리게 (0 = 안 느려짐)", "number", { min: 0, max: 8, step: 1 }],
-  ["slowRate", "느려질 때 배속", "select", { options: [0.5, 0.75, 1] }],
-  ["noticeSec", "완료 후 이동 예고 (초, 0 = 바로 이동)", "number", { min: 0, max: 5, step: 0.5 }],
-  ["handMove", "손 멈춤 민감도 (작을수록 확실히 멈춰야 찍음)", "number", { min: 0.008, max: 0.06, step: 0.004 }],
-  ["mirrorOk", "거울상도 완료로 인정", "checkbox"],
-  ["mask", "영상 속 도안 가리기", "checkbox"],
+  ["need", "Completed checks needed to move on", "number", { min: 1, max: 3, step: 1 }],
+  ["slowAfter", "Loops of an unfinished step before slowing down (0 = never)", "number", { min: 0, max: 8, step: 1 }],
+  ["slowRate", "Speed when slowed down", "select", { options: [0.5, 0.75, 1] }],
+  ["noticeSec", "Notice before moving on (s, 0 = move at once)", "number", { min: 0, max: 5, step: 0.5 }],
+  ["handMove", "Hand-pause threshold (smaller = hands must be stiller)", "number", { min: 0.008, max: 0.06, step: 0.004 }],
+  ["mirrorOk", "Accept mirror images as completed", "checkbox"],
+  ["mask", "Cover the on-screen diagram", "checkbox"],
 ];
 
 export function loadDev() {
@@ -46,10 +46,10 @@ export function bindDevPanel(onChange) {
   dialog.id = "devDialog";
   dialog.className = "dev-dialog";
   dialog.innerHTML = `
-    <div class="dialog-heading"><h2>개발자 설정</h2><button class="text-button" data-close>닫기</button></div>
-    <p class="settings-note">테스트하면서 조정하는 값이야. 이 브라우저에만 저장돼.</p>
+    <div class="dialog-heading"><h2>Developer settings</h2><button class="text-button" data-close>Close</button></div>
+    <p class="settings-note">Values for tuning during tests. Saved in this browser only.</p>
     <form class="dev-form"></form>
-    <div class="dev-actions"><button type="button" class="text-button" data-reset>기본값으로</button></div>`;
+    <div class="dev-actions"><button type="button" class="text-button" data-reset>Reset to defaults</button></div>`;
   const form = dialog.querySelector("form");
 
   function render() {

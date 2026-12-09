@@ -59,6 +59,8 @@ class AnalyzeRequest(BaseModel):
 
 # ---------- Check (webcam frame -> matched step and folding state) ----------
 
+CheckPhase = Literal["completed", "uncertain", "wrong"]
+
 class CheckRequest(BaseModel):
     tutorial_id: str
     step_index: int
@@ -66,7 +68,7 @@ class CheckRequest(BaseModel):
 
 
 class CheckExplanationRequest(CheckRequest):
-    phase: Literal["folding", "uncertain"]
+    phase: Literal["uncertain", "wrong", "folding"]  # folding is accepted for older callers
 
 
 class CheckExplanation(BaseModel):
@@ -76,7 +78,7 @@ class CheckExplanation(BaseModel):
 class CheckResult(BaseModel):
     completed: bool
     matched_step_index: Optional[int] = None
-    phase: Literal["folding", "completed", "uncertain"] = "uncertain"
+    phase: CheckPhase = "uncertain"
     confidence: float = Field(..., ge=0, le=1)
     reason: str = ""
     failure_reason: Optional[str] = None

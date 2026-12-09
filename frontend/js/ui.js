@@ -210,13 +210,13 @@ export function resetLog() {
   $("log").innerHTML =
     '<p class="empty-log">Progress checks will appear here during your session.</p>';
 }
-const phaseLabel = { folding: "Folding", completed: "Complete", uncertain: "Uncertain" };
+const phaseLabel = { completed: "Complete", uncertain: "Uncertain", wrong: "Wrong" };
 
 const workLabels = {
   loading: "Loading hand tracking…",
   waiting: "Waiting for movement",
   working: "Working",
-  paused: "Paused · checking",
+  paused: "Paused",
   unavailable: "Hand tracking unavailable · use Next to continue",
 };
 

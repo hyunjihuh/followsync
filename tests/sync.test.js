@@ -13,8 +13,8 @@ const tutorial = {
 // Work motion needs a real <canvas>; tests use a stand-in that always reports a pause.
 const stillHands = { reset() {}, sample: () => "paused" };
 const done = (step = 1) => ({ completed: true, phase: "completed", matched_step_index: step, confidence: 0.9 });
-const notDone = (step = 1) => ({ completed: false, phase: "folding", matched_step_index: step, confidence: 0.9 });
-// One check per pause: simulate the user pausing again before each call.
+const wrong = (step = 1) => ({ completed: false, phase: "wrong", matched_step_index: step, confidence: 0.9 });
+// Simulate the user pausing again before each call.
 function pauseAndCheck(sync) {
   sync._workState = "paused";
   sync._checkedPause = false;
@@ -71,7 +71,7 @@ test("need=2: two consecutive completed checks advance; incomplete resets the st
   const { sync } = fixture({ need: 2 });
   const original = api.check;
   let complete = true;
-  api.check = async () => (complete ? done(1) : notDone(1));
+  api.check = async () => (complete ? done(1) : wrong(1));
   sync.start();
   try {
     await pauseAndCheck(sync);
@@ -106,19 +106,55 @@ test("default need=1: one confirmed check advances; a match for another step doe
     api.check = original;
   }
 });
-test("only one check is sent per pause", async () => {
+test("a wrong decision does not retry until a new pause", async () => {
   const { sync } = fixture({ need: 2 });
   const original = api.check;
   let calls = 0;
-  api.check = async () => (calls++, notDone(1));
+  api.check = async () => (calls++, wrong(1));
   sync.start();
   try {
     await pauseAndCheck(sync);
     await sync._check(); // same pause: ignored
     assert.equal(calls, 1);
+    assert.equal(sync.cur, 0);
+    await pauseAndCheck(sync);
+    assert.equal(calls, 2);
   } finally {
     sync.stop();
     api.check = original;
+  }
+});
+test("each uncertain decision retries with a new photo while still paused", async (t) => {
+  let now = 1000;
+  t.mock.method(performance, "now", () => now);
+  const { sync } = fixture();
+  let captures = 0;
+  sync.camera.capture = () => `frame-${++captures}`;
+  const images = [];
+  const uncertain = { ...wrong(1), phase: "uncertain" };
+  const results = [uncertain, uncertain, done(1)];
+  t.mock.method(api, "check", async (_tutorialId, _step, image) => {
+    images.push(image);
+    return results[images.length - 1];
+  });
+  sync.start();
+  try {
+    await pauseAndCheck(sync);
+    now += 749;
+    await sync._check();
+    assert.deepEqual(images, ["frame-1"]);
+    now += 1;
+    sync._trackWork();
+    await Promise.resolve();
+    assert.deepEqual(images, ["frame-1", "frame-2"]);
+    assert.equal(sync.cur, 0);
+    now += 750;
+    sync._trackWork();
+    await Promise.resolve();
+    assert.deepEqual(images, ["frame-1", "frame-2", "frame-3"]);
+    assert.equal(sync.cur, 1);
+  } finally {
+    sync.stop();
   }
 });
 test("a pending completion can advance the step after work resumes", async () => {

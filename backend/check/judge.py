@@ -6,13 +6,12 @@ import time
 from collections import Counter
 from functools import lru_cache
 from mimetypes import guess_type
-from typing import Literal
 
 from openai import APIError, OpenAI
 from pydantic import BaseModel, Field
 
 from .. import config
-from ..schemas import CheckResult, Step, Tutorial
+from ..schemas import CheckPhase, CheckResult, Step, Tutorial
 
 
 class InvalidFrame(ValueError):
@@ -37,7 +36,7 @@ PAPER_COMPARISON = (
 
 
 class FoldAssessment(BaseModel):
-    phase: Literal["completed", "folding"]
+    phase: CheckPhase
     confidence: float = Field(ge=0, le=1, description="Estimated confidence in the selected phase.")
 
 
@@ -45,7 +44,9 @@ STEP_PHASE_INSTRUCTIONS = (
     "Compare the paper in the webcam photo with the completed reference photo. "
     "Choose completed only when both the overall outline and the visible crease pattern match. "
     "Allow for rotation, lift, and curl when the outline and crease pattern can still be compared. "
-    "Choose folding if either feature differs or cannot be verified."
+    "Choose wrong only when you can clearly see a misplaced or extra fold that shows a mistake in this step. "
+    "Choose uncertain when the fold may still be in progress or the visible evidence is insufficient "
+    "to establish completion or a definite mistake."
 )
 
 # A mirror image of the reference (the same fold made on the opposite side, or the sheet turned
@@ -70,7 +71,8 @@ def _phase_instructions(step: Step, mirror_ok: bool) -> str:
 
 PHASE_MESSAGES = {
     "completed": "The current step appears complete",
-    "folding": "The current fold appears unfinished",
+    "uncertain": "The current fold cannot be confirmed",
+    "wrong": "The current fold appears incorrect",
 }
 
 FAILURE_EXPLANATION = (
@@ -168,7 +170,7 @@ def _mock(tutorial, step):
     return CheckResult(
         completed=done,
         matched_step_index=step.index,
-        phase="completed" if done else "folding",
+        phase="completed" if done else "uncertain",
         confidence=0.9 if done else 0.4,
         reason="Simulated match",
         mock=True,

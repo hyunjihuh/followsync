@@ -2,8 +2,8 @@
 // Owner: 단계 연동. UI only listens to the events below.
 //
 // Checks are triggered by work motion (from feature/motion): when the work area
-// goes still ("paused"), one photo is sent. Playback end behaviour (loop / pause)
-// and stale-result handling come from followsync-interface-editor.
+// goes still ("paused"), one photo is sent. An uncertain decision can trigger
+// another check while the work area remains still.
 //
 // Events (sync.on(name, fn)):
 //   step         {index, step}            current step changed
@@ -16,6 +16,7 @@ import { api } from "./api.js";
 import { WorkMotion } from "./work-motion.js";
 
 const MOTION_INTERVAL_MS = 125;
+const UNCERTAIN_RETRY_MS = 750;
 
 export class Sync {
   constructor(player, camera, opts = {}) {
@@ -43,6 +44,7 @@ export class Sync {
     this._checkGeneration = 0; // bumped when checks are reset after navigation, stop, or camera changes
     this._workState = "idle";
     this._checkedPause = false;
+    this._retryAt = 0;
   }
 
   on(name, fn) {
@@ -123,6 +125,7 @@ export class Sync {
     this.hits = 0;
     this._checkGeneration++;
     this._checkedPause = false;
+    this._retryAt = 0;
     this.workMotion.reset();
     this._setWorkState("idle");
   }
@@ -200,6 +203,7 @@ export class Sync {
     const state = this.workMotion.sample();
     if (this._workState === "paused" && state !== "paused") {
       this._checkedPause = false;
+      this._retryAt = 0;
       if (!this.busy && !this._noticeTimer) this._showPlaybackStatus();
     }
     this._setWorkState(state);
@@ -207,11 +211,13 @@ export class Sync {
   }
 
   async _check() {
-    if (this.busy || this._checkedPause || this._noticeTimer) return;
+    if (this.busy || this._noticeTimer) return;
+    if (this._checkedPause && (!this._retryAt || performance.now() < this._retryAt)) return;
     const image = this.camera.capture();
     if (!image) return;
     this.busy = true;
     this._checkedPause = true;
+    this._retryAt = 0;
     const tutorialId = this.tutorial.id;
     const step = this.step;
     const generation = this._checkGeneration;
@@ -229,8 +235,12 @@ export class Sync {
         return;
       }
       let text = result.reason || "Waiting for a clear match";
-      if (result.phase === "folding") text = `Step ${result.matched_step_index} · Folding`;
-      if (result.phase === "completed") text = `Step ${result.matched_step_index} · Complete`;
+      if (result.phase === "uncertain" && result.matched_step_index === step.index) {
+        text = `Step ${step.index} · Uncertain`;
+        if (this._workState === "paused") this._retryAt = performance.now() + UNCERTAIN_RETRY_MS;
+      }
+      if (result.phase === "wrong") text = `Step ${step.index} · Wrong`;
+      if (confirmed) text = `Step ${step.index} · Complete`;
       if (confirmed) text += ` (${this.hits}/${this.opts.need})`;
       this.emit("status", { state: "running", text });
     } catch (e) {

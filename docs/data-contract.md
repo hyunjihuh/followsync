@@ -68,9 +68,9 @@ Response
 {
   "completed": false,
   "matched_step_index": 1,
-  "phase": "folding",
+  "phase": "wrong",
   "confidence": 0.88,
-  "reason": "The current fold appears unfinished",
+  "reason": "The current fold appears incorrect",
   "failure_reason": "오른쪽 모서리가 기준 사진처럼 중앙 접힌 선에 닿아 있지 않아요.",
   "explanation_pending": false,
   "latency_ms": 430,
@@ -78,16 +78,17 @@ Response
 }
 ```
 
-- GPT Instant compares the webcam photo and the completed reference. `phase` is `completed` when both the paper's overall outline and its visible crease pattern match and `folding` otherwise. The app returns `uncertain` if there is no completion reference or no valid model answer.
-- `matched_step_index` is the requested step for `folding` and `completed`, and `null` for `uncertain`.
+- GPT Instant compares the webcam photo and the completed reference. `phase` is `completed` when both the paper's overall outline and its visible crease pattern match, `wrong` for a visible mistake in the fold, and `uncertain` when the fold may still be in progress or the evidence is unclear.
+- `matched_step_index` is the requested step for each model decision. If the completion reference or model answer is unavailable, `phase` is `uncertain` and `matched_step_index` is `null`.
 - `confidence` is the model's estimate for the selected phase, displayed for diagnostics. `reason` is an app status message.
-- `failure_reason` is a short visual explanation requested from the Responses API after a `folding` decision.
+- `failure_reason` is an optional visual explanation for a `wrong` or `uncertain` model decision.
 - The browser sends `include_explanation=false` and displays the step, phase, confidence, and latency in the check log.
 - `latency_ms` includes image preparation and the phase decision. It also includes the explanation when requested in the same call.
 
 ## Sync rules (frontend/js/sync.js)
 
 - Loop the current step: when playback passes `end`, seek to `start`
-- Monitor hands and changes in the work area in the browser. After observed movement, send one photo per pause when the hands leave the work area or motion stops.
+- Monitor hands and changes in the work area in the browser. After observed movement, send one photo when the hands leave the work area or motion stops.
+- After an `uncertain` model decision, capture a fresh frame and retry after 750 ms while the same step is still paused. A `wrong` decision keeps the current step and waits for the next pause.
 - Accept the in-flight decision if movement resumes. Discard it if the camera or step changes. Advance after one confirmed completion for the current step (`need` defaults to 1).
 - Manual: Back, Replay, Next, click a step

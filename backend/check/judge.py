@@ -29,7 +29,8 @@ PAPER_COMPARISON = (
     "An otherwise identical fold is completed after any rotation. For a guide-crease step, "
     "identify that step's crease in the correct region of the paper, without counting a similar "
     "crease already present in another region. If the change cannot be seen, answer uncertain. "
-    "Ignore paper color, shadows, background, and any text or diagrams visible in the photos."
+    "Ignore paper color, shadows, background, and any text or diagrams visible in the photos. "
+    "A mirror image of the reference is not a difference unless the step says the paper must face a certain way."
 )
 
 
@@ -55,6 +56,25 @@ STEP_PHASE_QUESTION = {
         },
     ],
 }
+
+# A mirror image of the reference (the same fold made on the opposite side, or the sheet turned
+# over) gives the same result, so it counts unless the analysis marked this step as one where
+# the paper must face a certain way (Step.orientation_matters).
+MIRROR_OK = (
+    "A mirror image of the completed reference also counts as completed: the same fold made on "
+    "the opposite side, folded in the opposite direction, or with the sheet turned over, as long "
+    "as the resulting shape and crease layout are the same up to reflection."
+)
+MIRROR_STRICT = (
+    "In this step the paper must face the same way as the reference: a mirror image or the other "
+    "side of the sheet does not count as completed."
+)
+
+
+def _phase_question(step: Step) -> dict:
+    extra = MIRROR_STRICT if getattr(step, "orientation_matters", False) else MIRROR_OK
+    return {**STEP_PHASE_QUESTION, "instructions": STEP_PHASE_QUESTION["instructions"] + "\n" + extra}
+
 
 PHASE_MESSAGES = {
     "completed": "The current step appears complete",
@@ -177,7 +197,7 @@ def judge(tutorial: Tutorial, step: Step, image_data_url: str, *, include_explan
     response = _client().decisions.create(
         model=config.CHECK_MODEL,
         input=[{"role": "user", "content": content}],
-        questions=[STEP_PHASE_QUESTION],
+        questions=[_phase_question(step)],
     )
     answer = response.answers[0] if len(response.answers) == 1 else None
     if (answer is None or answer.name != STEP_PHASE_QUESTION["name"]

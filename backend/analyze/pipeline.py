@@ -1063,6 +1063,37 @@ def drop_intro(steps: List[dict], frames: List[Frame]) -> List[dict]:
     return steps[n:] if n < len(steps) else steps
 
 
+OUTRO_PROMPT = """These are the last steps found in a paper-folding tutorial, each with frames from its part of the video.
+For each step decide if it is outro rather than folding: only showing, turning or admiring the finished model,
+greetings or subscribe screens. A step is NOT outro if the hands still fold, tuck, open or shape the model.
+Use the field "intro" for the answer (true = outro). Return index and intro for every step given."""
+
+
+def drop_outro(steps: List[dict], frames: List[Frame]) -> List[dict]:
+    """Step rule 1, other end: the last steps can be just showing the finished model; drop a trailing run of them."""
+    tail = steps[-INTRO_CHECK_STEPS:]
+    if len(steps) < 2 or not tail:
+        return steps
+    content = [{"type": "input_text", "text": OUTRO_PROMPT}]
+    for i, s in enumerate(tail):
+        seg = _sample([f for f in frames if s["start"] <= f[0] <= s["end"]], 8)
+        content.append({"type": "input_text", "text": f"Step {i}: \"{s.get('title', '')}\" "
+                        f"({s['start']:.0f}s-{s['end']:.0f}s). {s.get('goal', '')}"})
+        for t, p in seg:
+            content.append({"type": "input_text", "text": f"t={t:.1f}s"})
+            content.append({"type": "input_image", "image_url": _data_url(p), "detail": "low"})
+    try:
+        ans = _call_model(content, INTRO_SCHEMA, "outro").get("steps", [])
+    except Exception as e:
+        print(f"[analyze] outro check failed: {e}")
+        return steps
+    outro = {a["index"] for a in ans if a.get("intro")}
+    n = 0
+    while n < len(tail) and (len(tail) - 1 - n) in outro:
+        n += 1
+    return steps[:len(steps) - n] if n < len(steps) else steps
+
+
 CONSENSUS_RUNS = int(os.getenv("ANALYZE_RUNS", "3"))   # independent segmentation tries; the most typical one is kept
 BOUNDARY_TOL = 5.0      # seconds: two tries agree on a step boundary if they are this close
 MAX_STEP_SEC = 40.0     # step rule 4
@@ -1180,6 +1211,9 @@ def segment_all(vid: str, d: Path, frames: List[Frame], meta: dict, duration: fl
         before = len(steps)
         steps = drop_intro(steps, frames)
         r["intro_dropped"] = before - len(steps)
+        before = len(steps)
+        steps = drop_outro(steps, frames)
+        r["outro_dropped"] = before - len(steps)
         return steps, r
 
     runs = max(1, CONSENSUS_RUNS)

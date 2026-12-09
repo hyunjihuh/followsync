@@ -1,7 +1,7 @@
 {
  "video_id": "dV0JzvrYRNM",
  "title": "Origami Jumping Frog Tutorial (Classic Model) - Origami World",
- "source": "Claude, 1fps frames + 점선 안내 그래픽 (자막은 음악 자동자막이라 쓸모없음)",
+ "source": "Claude v2 (2026-12-09): checkpoint steps from the fine key in gt/fine/, merging OpenAI and Gemini strengths. A step is a shape a camera can tell apart; fold-and-unfold creases are actions inside a manual-check step; long repeats on the other end or the back are their own step.",
  "skip": [
   [
    0,
@@ -19,88 +19,180 @@
    "n": 1,
    "start": 8,
    "done": 23,
-   "title": "정사각형을 반으로 접어 직사각형 만들기",
-   "note": "0:08-0:10 가운데 세로 점선 그래픽"
+   "title": "반으로 접기",
+   "check": "camera",
+   "orientation_matters": false,
+   "actions": [
+    {
+     "t": 11,
+     "text": "세로 가운데 선을 따라 반 접기"
+    }
+   ],
+   "note": "가운데 세로 점선 그래픽"
   },
   {
    "n": 2,
    "start": 24,
-   "done": 52,
-   "title": "위쪽 대각선 X 접었다 펴기",
-   "note": "0:24-0:25 X 점선 그래픽. 대각선 하나씩이면 0:27-0:35, 0:35-0:39. 0:40-0:52 구간은 1fps로 확실치 않음"
+   "done": 82,
+   "title": "위아래 대각선 기준선 만들기",
+   "check": "manual",
+   "orientation_matters": false,
+   "actions": [
+    {
+     "t": 27,
+     "text": "위 모서리를 반대 변까지 대각선으로 접었다 펴기"
+    },
+    {
+     "t": 35,
+     "text": "반대쪽 위 모서리도 접었다 펴기 (X)"
+    },
+    {
+     "t": 53,
+     "text": "아래쪽 모서리 하나 대각선으로 접었다 펴기"
+    },
+    {
+     "t": 65,
+     "text": "아래쪽 반대 모서리도 접었다 펴기 (X)"
+    }
+   ],
+   "note": "X 점선 그래픽 0:24, 0:53. 주름만 남음"
   },
   {
    "n": 3,
-   "start": 53,
-   "done": 83,
-   "title": "아래쪽 대각선 X 접었다 펴기",
-   "note": "0:53-0:55 아래 X 점선 그래픽"
+   "start": 84,
+   "done": 115,
+   "title": "가로 기준선 만들기",
+   "check": "manual",
+   "orientation_matters": false,
+   "actions": [
+    {
+     "t": 88,
+     "text": "위쪽 가로선 접었다 펴기"
+    },
+    {
+     "t": 100,
+     "text": "아래쪽 가로선 접었다 펴기"
+    }
+   ],
+   "note": "1:28 가로 점선 두 줄 그래픽. 주름만 남음"
   },
   {
    "n": 4,
-   "start": 84,
-   "done": 115,
-   "title": "위아래 가로선 접었다 펴기",
-   "note": "1:28-1:30 가로 점선 두 줄 그래픽"
-  },
-  {
-   "n": 5,
    "start": 116,
-   "done": 131.5,
-   "title": "위쪽을 물폭탄 기본형으로 모으기"
-  },
-  {
-   "n": 6,
-   "start": 131.5,
    "done": 140.5,
-   "title": "아래쪽도 물폭탄 기본형으로 모으기",
+   "title": "양끝을 물폭탄 기본형으로 모으기",
+   "check": "camera",
+   "orientation_matters": false,
+   "actions": [
+    {
+     "t": 116,
+     "text": "위쪽을 기준선대로 모아 삼각형 만들기"
+    },
+    {
+     "t": 131.5,
+     "text": "아래쪽도 똑같이 모으기"
+    }
+   ],
    "note": "2:14 다이아몬드"
   },
   {
-   "n": 7,
+   "n": 5,
    "start": 141,
-   "done": 163.5,
-   "title": "위쪽 날개들을 꼭짓점으로 접어 올리기"
-  },
-  {
-   "n": 8,
-   "start": 164,
    "done": 178.5,
-   "title": "날개 가장자리를 가운데로 접기 (바람개비 모양)"
+   "title": "위쪽 날개 접기 (바람개비)",
+   "check": "camera",
+   "orientation_matters": false,
+   "actions": [
+    {
+     "t": 141,
+     "text": "위 날개 두 개를 꼭짓점까지 올려 접기"
+    },
+    {
+     "t": 164,
+     "text": "날개 가장자리를 가운데로 접기"
+    }
+   ],
+   "note": ""
   },
   {
-   "n": 9,
+   "n": 6,
    "start": 180,
    "done": 215.5,
-   "title": "반대쪽(아래)도 똑같이 접기",
+   "title": "아래쪽 날개 접기",
+   "check": "camera",
+   "orientation_matters": true,
+   "actions": [
+    {
+     "t": 180,
+     "text": "모형을 돌려 아래쪽을 위로"
+    },
+    {
+     "t": 185,
+     "text": "날개 두 개를 꼭짓점까지 올려 접기"
+    },
+    {
+     "t": 200,
+     "text": "날개 가장자리를 가운데로 접기"
+    }
+   ],
    "note": "3:20 팔각 바람개비 모양"
   },
   {
-   "n": 10,
+   "n": 7,
    "start": 216,
    "done": 229.5,
-   "title": "뒤집고 아래를 위로 접기",
-   "note": "3:36 뒤집기, 3:39-3:42 가로 점선 그래픽"
+   "title": "뒤집고 아래 올리기",
+   "check": "camera",
+   "orientation_matters": true,
+   "actions": [
+    {
+     "t": 216,
+     "text": "모형 뒤집기"
+    },
+    {
+     "t": 220,
+     "text": "아래를 가로 점선까지 올려 접기"
+    }
+   ],
+   "note": "3:39 가로 점선 그래픽"
   },
   {
-   "n": 11,
+   "n": 8,
    "start": 230,
    "done": 254.5,
    "title": "양옆을 가운데로 접기",
-   "note": "3:51-3:53 V자 점선 그래픽"
+   "check": "camera",
+   "orientation_matters": false,
+   "actions": [
+    {
+     "t": 232,
+     "text": "오른쪽 변을 가운데로 접기"
+    },
+    {
+     "t": 244,
+     "text": "왼쪽 변도 가운데로 접기"
+    }
+   ],
+   "note": "3:51 V자 점선 그래픽"
   },
   {
-   "n": 12,
+   "n": 9,
    "start": 255,
-   "done": 266.5,
-   "title": "아래를 반으로 접어 올리기",
-   "note": "4:16-4:19 가로 점선 그래픽"
-  },
-  {
-   "n": 13,
-   "start": 267,
    "done": 280,
-   "title": "다시 반대로 접어 뛰는 다리 만들기 (완성)"
+   "title": "아래를 접어 스프링 다리 만들기 (완성)",
+   "check": "camera",
+   "orientation_matters": false,
+   "actions": [
+    {
+     "t": 255,
+     "text": "아래를 반으로 접어 올리기"
+    },
+    {
+     "t": 267,
+     "text": "다시 반대로 접어 내리기"
+    }
+   ],
+   "note": "4:16 가로 점선 그래픽"
   }
  ]
 }

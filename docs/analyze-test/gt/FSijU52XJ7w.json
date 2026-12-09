@@ -1,7 +1,7 @@
 {
  "video_id": "FSijU52XJ7w",
  "title": "How to Make a Paper Crane (Origami) - Rob's World",
- "source": "Claude, 3초 간격 frames + 말 자막(CC)",
+ "source": "Claude v2 (2026-12-09): checkpoint steps from the fine key in gt/fine/, merging OpenAI and Gemini strengths. A step is a shape a camera can tell apart; fold-and-unfold creases are actions inside a manual-check step; long repeats on the other end or the back are their own step.",
  "skip": [
   [
    0,
@@ -18,112 +18,222 @@
   {
    "n": 1,
    "start": 31,
-   "done": 50,
-   "title": "A4 모서리를 반대 변에 맞춰 삼각형으로 접기"
-  },
-  {
-   "n": 2,
-   "start": 50,
    "done": 73,
-   "title": "남는 부분 잘라 정사각형 만들기",
+   "title": "A4를 정사각형으로 만들기",
+   "check": "camera",
+   "orientation_matters": false,
+   "actions": [
+    {
+     "t": 31,
+     "text": "모서리를 반대 변에 맞춰 삼각형으로 접기"
+    },
+    {
+     "t": 50,
+     "text": "남는 띠를 가위로 잘라내기"
+    }
+   ],
    "note": "가위 사용"
   },
   {
-   "n": 3,
+   "n": 2,
    "start": 73,
-   "done": 91,
-   "title": "가로로 반 접었다 펴기"
+   "done": 115,
+   "title": "가로세로 기준선 만들기",
+   "check": "manual",
+   "orientation_matters": false,
+   "actions": [
+    {
+     "t": 76,
+     "text": "가로로 반 접었다 펴기"
+    },
+    {
+     "t": 91,
+     "text": "세로로 반 접었다 펴기"
+    }
+   ],
+   "note": "주름만 남음"
+  },
+  {
+   "n": 3,
+   "start": 116,
+   "done": 172,
+   "title": "사각 기본형 만들기",
+   "check": "camera",
+   "orientation_matters": false,
+   "actions": [
+    {
+     "t": 116,
+     "text": "대각선 따라 삼각형으로 접기"
+    },
+    {
+     "t": 129,
+     "text": "오른쪽 모서리를 안으로 넣어 접기"
+    },
+    {
+     "t": 151,
+     "text": "왼쪽도 넣어 접어 사각형으로"
+    }
+   ],
+   "note": ""
   },
   {
    "n": 4,
-   "start": 91,
-   "done": 115,
-   "title": "세로로 반 접었다 펴기 (십자 + 대각선)"
+   "start": 178,
+   "done": 240,
+   "title": "꽃잎 접기 기준선 (앞뒤)",
+   "check": "manual",
+   "orientation_matters": false,
+   "actions": [
+    {
+     "t": 178,
+     "text": "앞면 양 변을 가운데 선에 맞춰 접기"
+    },
+    {
+     "t": 196,
+     "text": "뒤집어서 뒷면도 똑같이 접기"
+    },
+    {
+     "t": 226,
+     "text": "방금 접은 것 펴서 다이아몬드로"
+    }
+   ],
+   "note": "연 모양으로 접었다 펴는 준비 단계. 끝나면 모양은 다시 다이아몬드"
   },
   {
    "n": 5,
-   "start": 116,
-   "done": 128,
-   "title": "대각선을 따라 삼각형으로 접기"
+   "start": 240,
+   "done": 280,
+   "title": "앞면 꽃잎 접기",
+   "check": "camera",
+   "orientation_matters": false,
+   "actions": [
+    {
+     "t": 240,
+     "text": "아래 모서리 윗겹을 들어 올리기"
+    },
+    {
+     "t": 254,
+     "text": "양옆을 가운데로 눌러 길쭉한 마름모로"
+    }
+   ],
+   "note": ""
   },
   {
    "n": 6,
-   "start": 129,
-   "done": 151,
-   "title": "오른쪽 모서리를 안으로 넣어 접기"
+   "start": 280,
+   "done": 315,
+   "title": "뒷면 꽃잎 접기 (학 기본형)",
+   "check": "camera",
+   "orientation_matters": true,
+   "actions": [
+    {
+     "t": 280,
+     "text": "모형 뒤집기"
+    },
+    {
+     "t": 283,
+     "text": "뒷면도 똑같이 꽃잎 접기"
+    }
+   ],
+   "note": ""
   },
   {
    "n": 7,
-   "start": 151,
-   "done": 172,
-   "title": "왼쪽도 넣어 접어 사각 기본형 만들기"
+   "start": 319,
+   "done": 365,
+   "title": "아래 갈래 앞면 가늘게 접기",
+   "check": "camera",
+   "orientation_matters": false,
+   "actions": [
+    {
+     "t": 320,
+     "text": "앞면 아래 가장자리 오른쪽을 가운데로 접기"
+    },
+    {
+     "t": 330,
+     "text": "왼쪽도 가운데로 접기"
+    }
+   ],
+   "note": ""
   },
   {
    "n": 8,
-   "start": 178,
-   "done": 196,
-   "title": "앞면 양 변을 가운데 선에 맞춰 접기"
+   "start": 365,
+   "done": 388,
+   "title": "아래 갈래 뒷면 가늘게 접기",
+   "check": "camera",
+   "orientation_matters": true,
+   "actions": [
+    {
+     "t": 365,
+     "text": "모형 뒤집기"
+    },
+    {
+     "t": 366,
+     "text": "뒷면 양쪽도 가운데로 접기"
+    }
+   ],
+   "note": ""
   },
   {
    "n": 9,
-   "start": 196,
-   "done": 226,
-   "title": "뒤집어서 뒷면도 똑같이 접기"
+   "start": 388,
+   "done": 434,
+   "title": "목 세우기 (안쪽 뒤집어 접기)",
+   "check": "camera",
+   "orientation_matters": false,
+   "actions": [
+    {
+     "t": 388,
+     "text": "한쪽 갈래를 위로 안쪽 뒤집어 접기"
+    }
+   ],
+   "note": ""
   },
   {
    "n": 10,
-   "start": 226,
-   "done": 240,
-   "title": "방금 접은 것 펴서 다시 다이아몬드로"
-  },
-  {
-   "n": 11,
-   "start": 240,
-   "done": 280,
-   "title": "앞면 꽃잎 접기"
-  },
-  {
-   "n": 12,
-   "start": 280,
-   "done": 315,
-   "title": "뒤집어서 뒷면 꽃잎 접기"
-  },
-  {
-   "n": 13,
-   "start": 319,
-   "done": 365,
-   "title": "아래 두 갈래의 앞면 가장자리를 가운데로 접기"
-  },
-  {
-   "n": 14,
-   "start": 365,
-   "done": 388,
-   "title": "뒤집어서 뒷면도 가운데로 접기"
-  },
-  {
-   "n": 15,
-   "start": 388,
-   "done": 434,
-   "title": "한쪽 끝을 위로 안쪽 뒤집어 접기 (목)"
-  },
-  {
-   "n": 16,
    "start": 434,
    "done": 463,
-   "title": "다른 쪽 끝도 안쪽 뒤집어 접기 (꼬리)",
+   "title": "꼬리 세우기 (안쪽 뒤집어 접기)",
+   "check": "camera",
+   "orientation_matters": false,
+   "actions": [
+    {
+     "t": 434,
+     "text": "다른 쪽 갈래도 안쪽 뒤집어 접기"
+    }
+   ],
    "note": "7:40 'It may not fold perfectly in half, this is fine.'"
   },
   {
-   "n": 17,
+   "n": 11,
    "start": 467,
    "done": 478,
-   "title": "끝을 꺾어 머리 만들기"
+   "title": "머리 꺾기",
+   "check": "camera",
+   "orientation_matters": false,
+   "actions": [
+    {
+     "t": 467,
+     "text": "목 끝을 아래로 꺾어 머리 만들기"
+    }
+   ],
+   "note": ""
   },
   {
-   "n": 18,
+   "n": 12,
    "start": 480,
    "done": 490,
-   "title": "날개 내리기 (완성)"
+   "title": "날개 내리기 (완성)",
+   "check": "camera",
+   "orientation_matters": false,
+   "actions": [
+    {
+     "t": 480,
+     "text": "날개 양쪽을 내리고 벌리기"
+    }
+   ],
+   "note": ""
   }
  ]
 }

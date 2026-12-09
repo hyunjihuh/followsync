@@ -1431,3 +1431,15 @@ img.icon {
 .phone-page { max-width: 480px; margin: 0 auto; padding: 20px; }
 .phone-page h1 { font-size: 20px; margin: 0 0 12px; }
 #phoneCamera { width: 100%; max-height: 55vh; background: #111; border-radius: 10px; object-fit: contain; }
+
+/* Covers the on-screen folding diagram (tutorial.mask). Drawn over the iframe in both
+   test conditions so nobody can pause and fold from the diagram instead of the video. */
+.player-host .video-mask {
+  position: absolute;
+  inset: auto;
+  width: auto;
+  height: auto;
+  background: #f4f4f4;
+  pointer-events: none;
+  z-index: 2;
+}

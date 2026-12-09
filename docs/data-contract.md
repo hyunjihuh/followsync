@@ -47,6 +47,7 @@ Response
 - `completion_criteria` optionally lists observable conditions for completion. Check compares the step title, reference photos and any listed criteria with the camera frame.
 - `ref_frames` = [start, mid-fold, completed]. Check sends the last frame and, if available and distinct, the preceding frame for comparison.
 - `created_by`: `pipeline` (analyzed), `sample` (mock fallback), `manual` (hand-edited)
+- `mask` (optional): `[x, y, w, h]` as fractions of the video frame. The player covers this area, e.g. an on-screen folding diagram that test participants could fold from instead of following the video.
 - Steps where the paper doesn't visibly change (flipping it over) are merged into the next step, so every step can be checked by camera
 - Segments are back to back: a step's `end` is usually the next step's `start`
 

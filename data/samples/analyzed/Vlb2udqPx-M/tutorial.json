@@ -238,5 +238,11 @@
     }
   ],
   "created_by": "pipeline",
-  "version": 2
+  "version": 2,
+  "mask": [
+    0.74,
+    0.0,
+    0.26,
+    0.58
+  ]
 }

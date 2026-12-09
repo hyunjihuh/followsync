@@ -45,7 +45,7 @@ export class Player {
       );
       this.yt = new YT.Player(this.elementId, {
         videoId,
-        playerVars: { rel: 0, modestbranding: 1, playsinline: 1, controls: 0 },
+        playerVars: { rel: 0, modestbranding: 1, playsinline: 1, controls: 0, fs: 0 },
         events: {
           onReady: () => {
             clearTimeout(timeout);

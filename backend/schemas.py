@@ -47,6 +47,9 @@ class Tutorial(BaseModel):
     steps: List[Step]
     created_by: Literal["pipeline", "sample", "manual"] = "pipeline"
     version: int = 1
+    # Part of the video frame to cover, as fractions [x, y, w, h]. Used to hide an on-screen
+    # folding diagram so test participants follow the video instead of the diagram.
+    mask: Optional[List[float]] = None
 
 
 class AnalyzeRequest(BaseModel):

@@ -62,12 +62,37 @@ sync
     ui.setStatus(state, text);
     ui.setSession(sync.running);
   });
+// Hide the tutorial's on-screen diagram. mask is [x, y, w, h] as fractions of the video
+// frame; YouTube letterboxes a 16:9 video inside the host, so map to that frame first.
+function placeMask() {
+  const el = $("videoMask");
+  const m = tutorial?.mask;
+  if (!el || !m || m.length !== 4 || !$("playerEmpty").hidden) {
+    if (el) el.hidden = true;
+    return;
+  }
+  const host = el.parentElement.getBoundingClientRect();
+  const w = Math.min(host.width, (host.height * 16) / 9);
+  const h = (w * 9) / 16;
+  const left = (host.width - w) / 2;
+  const top = (host.height - h) / 2;
+  Object.assign(el.style, {
+    left: `${left + m[0] * w}px`,
+    top: `${top + m[1] * h}px`,
+    width: `${m[2] * w}px`,
+    height: `${m[3] * h}px`,
+  });
+  el.hidden = false;
+}
+new ResizeObserver(placeMask).observe(document.querySelector(".player-host"));
+
 async function openTutorial(nextTutorial, version) {
   if (!nextTutorial.steps?.length)
     throw new Error("No steps were found. Try another tutorial.");
   // Render saved analysis and reference images immediately. Playback initialization
   // must not hide valid step data when YouTube is slow or unavailable.
   tutorial = nextTutorial;
+  $("videoMask").hidden = true;
   analyzed = false;
   completed.clear();
   played.clear();
@@ -83,6 +108,7 @@ async function openTutorial(nextTutorial, version) {
     player.pause();
     player.seek(tutorial.steps[0].start);
     $("playerEmpty").hidden = true;
+    placeMask();
     analyzed = true;
     enable(true);
     const rates = player.rates();

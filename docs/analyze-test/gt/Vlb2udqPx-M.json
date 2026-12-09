@@ -37,8 +37,8 @@
   {
    "n": 2,
    "start": 48,
-   "done": 94.5,
-   "title": "기준선 만들기",
+   "done": 70.5,
+   "title": "위쪽 기준선 만들기",
    "check": "manual",
    "orientation_matters": false,
    "actions": [
@@ -53,7 +53,18 @@
     {
      "t": 61,
      "text": "위쪽 가로선 접었다 펴기"
-    },
+    }
+   ],
+   "note": "자막 'Fold and unfold'"
+  },
+  {
+   "n": 3,
+   "start": 71,
+   "done": 94.5,
+   "title": "아래쪽 기준선 만들기",
+   "check": "manual",
+   "orientation_matters": false,
+   "actions": [
     {
      "t": 71.5,
      "text": "아래쪽도 대각선 두 개 접었다 펴기"
@@ -63,10 +74,10 @@
      "text": "아래쪽 가로선 접었다 펴기"
     }
    ],
-   "note": "자막 'Fold and unfold', 'Repeat on the bottom'. 46초라 한 단계"
+   "note": "자막 'Repeat on the bottom'"
   },
   {
-   "n": 3,
+   "n": 4,
    "start": 96,
    "done": 117.5,
    "title": "양끝을 물폭탄 기본형으로 모으기",
@@ -85,7 +96,7 @@
    "note": "자막 'Fold like a waterbomb base'. 위아래 합쳐 21초라 한 단계"
   },
   {
-   "n": 4,
+   "n": 5,
    "start": 118,
    "done": 138,
    "title": "앞다리 접기",
@@ -112,7 +123,7 @@
    "note": "자막 'Valley-fold the flaps', 'Valley-fold'"
   },
   {
-   "n": 5,
+   "n": 6,
    "start": 139,
    "done": 166,
    "title": "뒷다리 접기",
@@ -135,7 +146,7 @@
    "note": "앞다리+뒷다리 45초라 따로"
   },
   {
-   "n": 6,
+   "n": 7,
    "start": 168,
    "done": 177,
    "title": "뒤집고 아래 꼭짓점 올리기",
@@ -154,7 +165,7 @@
    "note": "자막 'Turn over', 'Valley-fold the bottom corner'"
   },
   {
-   "n": 7,
+   "n": 8,
    "start": 184,
    "done": 200,
    "title": "양옆을 가운데로 접기",
@@ -173,7 +184,7 @@
    "note": "자막 'Fold the left and right sides'"
   },
   {
-   "n": 8,
+   "n": 9,
    "start": 201,
    "done": 224.5,
    "title": "몸통 접어 스프링 다리 만들기 (완성)",

@@ -1,522 +1,454 @@
 {
- "id": "FSijU52XJ7w",
- "source": {
-  "type": "youtube",
-  "url": "https://www.youtube.com/watch?v=FSijU52XJ7w",
-  "video_id": "FSijU52XJ7w",
-  "title": "How to Make a Paper Crane (Origami) - Rob's World",
-  "duration": 526
- },
- "steps": [
-  {
-   "index": 1,
-   "title": "Cut square paper",
-   "goal": "A square sheet with the unwanted corner removed, leaving a clean square edge all around.",
-   "completion_criteria": [],
-   "start": 2.5,
-   "end": 32.5,
-   "ref_frames": [
-    "/data/samples/analyzed/FSijU52XJ7w/step-01-a.jpg",
-    "/data/samples/analyzed/FSijU52XJ7w/step-01-b.jpg",
-    "/data/samples/analyzed/FSijU52XJ7w/step-01-c.jpg"
-   ],
-   "actions": [
-    {
-     "t": 2.5,
-     "text": "Lift the top-left corner of the paper and start bringing it diagonally across to align edges, creating a triangular flap."
-    },
-    {
-     "t": 3.5,
-     "text": "Adjust the corner fold so the diagonal crease is sharp and the paper forms a clear triangle at the top-right side."
-    },
-    {
-     "t": 4.5,
-     "text": "Continue pinching and aligning the fold, reinforcing the diagonal crease along the corner-to-edge line."
-    },
-    {
-     "t": 5.5,
-     "text": "Hold the folded corner firmly, completing the square-cut guide fold for the scissors."
-    },
-    {
-     "t": 10.5,
-     "text": "Paper is shown flat again after the crease; this marks the end of the fold-and-unfold needed before cutting."
-    },
-    {
-     "t": 17.5,
-     "text": "Fold the top-left corner diagonally to make a triangle."
-    }
-   ],
-   "orientation_matters": false
+  "id": "FSijU52XJ7w",
+  "source": {
+    "type": "youtube",
+    "url": "https://www.youtube.com/watch?v=FSijU52XJ7w",
+    "video_id": "FSijU52XJ7w",
+    "title": "How to Make a Paper Crane (Origami) - Rob's World",
+    "duration": 526
   },
-  {
-   "index": 2,
-   "title": "Cut square paper",
-   "goal": "A square sheet with a single diagonal crease running from one corner to the opposite corner, unfolded flat.",
-   "completion_criteria": [],
-   "start": 32.5,
-   "end": 77.5,
-   "ref_frames": [
-    "/data/samples/analyzed/FSijU52XJ7w/step-02-a.jpg",
-    "/data/samples/analyzed/FSijU52XJ7w/step-02-b.jpg",
-    "/data/samples/analyzed/FSijU52XJ7w/step-02-c.jpg"
-   ],
-   "actions": [
+  "steps": [
     {
-     "t": 30.5,
-     "text": "Fold one corner to the opposite edge to form a triangle."
+      "index": 1,
+      "title": "Cut square paper",
+      "goal": "A square sheet with the unwanted corner removed, leaving a clean square edge all around.",
+      "completion_criteria": [],
+      "start": 2.5,
+      "end": 32.5,
+      "ref_frames": [
+        "/data/samples/analyzed/FSijU52XJ7w/step-01-a.jpg",
+        "/data/samples/analyzed/FSijU52XJ7w/step-01-b.jpg",
+        "/data/samples/analyzed/FSijU52XJ7w/step-01-c.jpg"
+      ],
+      "actions": [
+        {
+          "t": 2.5,
+          "text": "Lift the top-left corner of the paper and start bringing it diagonally across to align edges, creating a triangular flap."
+        },
+        {
+          "t": 17.5,
+          "text": "Fold the top-left corner diagonally to make a triangle."
+        }
+      ],
+      "orientation_matters": false
     },
     {
-     "t": 49.5,
-     "text": "Cut off the excess strip along the slanted edge."
+      "index": 2,
+      "title": "Cut square paper",
+      "goal": "A square sheet with a single diagonal crease running from one corner to the opposite corner, unfolded flat.",
+      "completion_criteria": [],
+      "start": 32.5,
+      "end": 77.5,
+      "ref_frames": [
+        "/data/samples/analyzed/FSijU52XJ7w/step-02-a.jpg",
+        "/data/samples/analyzed/FSijU52XJ7w/step-02-b.jpg",
+        "/data/samples/analyzed/FSijU52XJ7w/step-02-c.jpg"
+      ],
+      "actions": [
+        {
+          "t": 30.5,
+          "text": "Fold one corner to the opposite edge to form a triangle."
+        },
+        {
+          "t": 49.5,
+          "text": "Cut off the excess strip along the slanted edge."
+        },
+        {
+          "t": 58.5,
+          "text": "Cut off the extra strip along the slanted edge."
+        }
+      ],
+      "orientation_matters": false
     },
     {
-     "t": 58.5,
-     "text": "Cut off the extra strip along the slanted edge."
+      "index": 3,
+      "title": "Make center creases",
+      "goal": "A fully unfolded square showing the diagonal crease plus a second crease crossing through the center of the sheet.",
+      "completion_criteria": [],
+      "start": 77.5,
+      "end": 117.5,
+      "ref_frames": [
+        "/data/samples/analyzed/FSijU52XJ7w/step-03-a.jpg",
+        "/data/samples/analyzed/FSijU52XJ7w/step-03-b.jpg",
+        "/data/samples/analyzed/FSijU52XJ7w/step-03-c.jpg"
+      ],
+      "actions": [
+        {
+          "t": 76.0,
+          "text": "Fold the square in half edge to edge."
+        },
+        {
+          "t": 90.0,
+          "text": "Unfold it flat."
+        },
+        {
+          "t": 90.5,
+          "text": "Fold it in half the other way."
+        },
+        {
+          "t": 105.5,
+          "text": "Unfold it flat."
+        }
+      ],
+      "orientation_matters": false
+    },
+    {
+      "index": 4,
+      "title": "Collapse into prelim",
+      "goal": "A flat preliminary base in diamond orientation, with two layers opening at the top and bottom and four triangular flaps around the center.",
+      "completion_criteria": [],
+      "start": 117.5,
+      "end": 183.5,
+      "ref_frames": [
+        "/data/samples/analyzed/FSijU52XJ7w/step-04-a.jpg",
+        "/data/samples/analyzed/FSijU52XJ7w/step-04-b.jpg",
+        "/data/samples/analyzed/FSijU52XJ7w/step-04-c.jpg"
+      ],
+      "actions": [
+        {
+          "t": 116.0,
+          "text": "Fold the paper along a diagonal into a large triangle."
+        },
+        {
+          "t": 122.0,
+          "text": "Lift the top layer and fold the corner into the center."
+        },
+        {
+          "t": 132.5,
+          "text": "Lift the top layer and open it up into a square base."
+        },
+        {
+          "t": 154.0,
+          "text": "Turn the model and repeat the same tuck on the other side."
+        },
+        {
+          "t": 158.5,
+          "text": "Fold the side corners into the center."
+        },
+        {
+          "t": 168.0,
+          "text": "Open the model back into a flat square base."
+        },
+        {
+          "t": 172.0,
+          "text": "Rotate the square base into diamond orientation."
+        }
+      ],
+      "orientation_matters": false
+    },
+    {
+      "index": 5,
+      "title": "Form kite sides",
+      "goal": "A narrow diamond-shaped kite with both side flaps folded neatly to the center line. The model remains flat and symmetrical.",
+      "completion_criteria": [],
+      "start": 183.5,
+      "end": 211.5,
+      "ref_frames": [
+        "/data/samples/analyzed/FSijU52XJ7w/step-05-a.jpg",
+        "/data/samples/analyzed/FSijU52XJ7w/step-05-b.jpg",
+        "/data/samples/analyzed/FSijU52XJ7w/step-05-c.jpg"
+      ],
+      "actions": [
+        {
+          "t": 182.0,
+          "text": "Fold the first front edge into the center line."
+        },
+        {
+          "t": 198.0,
+          "text": "Fold the opposite front edge into the center line."
+        },
+        {
+          "t": 200.0,
+          "text": "Fold the remaining flaps the same way."
+        },
+        {
+          "t": 208.0,
+          "text": "Turn the model over and repeat on the back side."
+        }
+      ],
+      "orientation_matters": false
+    },
+    {
+      "index": 6,
+      "title": "Petal fold preparation and execution",
+      "goal": "A small kite shape with a straight center crease and the side edges collapsed inward. The figure is flat and symmetrical.",
+      "completion_criteria": [],
+      "start": 211.5,
+      "end": 230.5,
+      "ref_frames": [
+        "/data/samples/analyzed/FSijU52XJ7w/step-06-a.jpg",
+        "/data/samples/analyzed/FSijU52XJ7w/step-06-b.jpg",
+        "/data/samples/analyzed/FSijU52XJ7w/step-06-c.jpg"
+      ],
+      "actions": [
+        {
+          "t": 214.5,
+          "text": "The model is turned over / reoriented in the hands to show the opposite side."
+        },
+        {
+          "t": 216.5,
+          "text": "Right hand begins opening the top layer along the existing creases."
+        },
+        {
+          "t": 217.5,
+          "text": "Both hands pull the side flaps outward and upward to start the petal collapse."
+        },
+        {
+          "t": 218.5,
+          "text": "Fingers press the center lines inward, shaping the flaps into a narrow central point."
+        },
+        {
+          "t": 220.5,
+          "text": "Left hand lifts and folds the left side into position while the right hand supports the center."
+        }
+      ],
+      "orientation_matters": false
+    },
+    {
+      "index": 7,
+      "title": "Petal fold",
+      "goal": "A tall narrow kite with a long vertical center seam and two top flaps formed by the petal fold. The model stays flat and symmetric.",
+      "completion_criteria": [],
+      "start": 230.5,
+      "end": 288.5,
+      "ref_frames": [
+        "/data/samples/analyzed/FSijU52XJ7w/step-07-a.jpg",
+        "/data/samples/analyzed/FSijU52XJ7w/step-07-b.jpg",
+        "/data/samples/analyzed/FSijU52XJ7w/step-07-c.jpg"
+      ],
+      "actions": [
+        {
+          "t": 230.5,
+          "text": "Unfold the last kite folds back to the diamond base."
+        },
+        {
+          "t": 240.0,
+          "text": "Lift one bottom corner of the top layer."
+        },
+        {
+          "t": 248.0,
+          "text": "Open the corner like a pocket and pull it upward."
+        },
+        {
+          "t": 254.5,
+          "text": "Open the top layer like a pocket and flatten it."
+        },
+        {
+          "t": 266.0,
+          "text": "Press the sides inward along the existing creases to flatten it into a long kite."
+        },
+        {
+          "t": 283.0,
+          "text": "Repeat the petal fold on the other side."
+        }
+      ],
+      "orientation_matters": false
+    },
+    {
+      "index": 8,
+      "title": "Narrow the body",
+      "goal": "A slimmer diamond-shaped body with both lower side edges folded inward toward a straight central vertical seam. The figure remains flat and symmetric.",
+      "completion_criteria": [],
+      "start": 288.5,
+      "end": 367.5,
+      "ref_frames": [
+        "/data/samples/analyzed/FSijU52XJ7w/step-08-a.jpg",
+        "/data/samples/analyzed/FSijU52XJ7w/step-08-b.jpg",
+        "/data/samples/analyzed/FSijU52XJ7w/step-08-c.jpg"
+      ],
+      "actions": [
+        {
+          "t": 286.5,
+          "text": "Lift the next corner and open it like a pocket."
+        },
+        {
+          "t": 291.5,
+          "text": "Open the top flap like a pocket and flatten it inward."
+        },
+        {
+          "t": 300.0,
+          "text": "Flatten it so the corner pieces tuck inward to the center."
+        },
+        {
+          "t": 320.0,
+          "text": "Fold each lower outer edge inward to the center line."
+        },
+        {
+          "t": 330.5,
+          "text": "Fold the lower side edges inward to the center line."
+        },
+        {
+          "t": 365.0,
+          "text": "Turn the model over and repeat the same inward folds on the back."
+        }
+      ],
+      "orientation_matters": false
+    },
+    {
+      "index": 9,
+      "title": "Fold remaining corners inward on first side",
+      "goal": "A slim kite shape with a central vertical seam and folded-in side edges. The upper section is broader, and the lower end tapers to a narrow point.",
+      "completion_criteria": [],
+      "start": 367.5,
+      "end": 382.5,
+      "ref_frames": [
+        "/data/samples/analyzed/FSijU52XJ7w/step-09-a.jpg",
+        "/data/samples/analyzed/FSijU52XJ7w/step-09-b.jpg",
+        "/data/samples/analyzed/FSijU52XJ7w/step-09-c.jpg"
+      ],
+      "actions": [
+        {
+          "t": 365.5,
+          "text": "Hands position the model and begin folding a corner inward toward the center seam."
+        },
+        {
+          "t": 367.5,
+          "text": "The corner is pressed down to create a crease."
+        },
+        {
+          "t": 369.5,
+          "text": "Another corner is folded inward toward the middle."
+        },
+        {
+          "t": 374.5,
+          "text": "The third corner on this side is folded in and flattened."
+        }
+      ],
+      "orientation_matters": false
+    },
+    {
+      "index": 10,
+      "title": "Fold remaining corners inward on second side",
+      "goal": "A slim kite shape with a central vertical seam and folded-in side edges. The paper is symmetrical and tapers to a narrow point at one end.",
+      "completion_criteria": [],
+      "start": 382.5,
+      "end": 392.5,
+      "ref_frames": [
+        "/data/samples/analyzed/FSijU52XJ7w/step-10-a.jpg",
+        "/data/samples/analyzed/FSijU52XJ7w/step-10-b.jpg",
+        "/data/samples/analyzed/FSijU52XJ7w/step-10-c.jpg"
+      ],
+      "actions": [
+        {
+          "t": 379.5,
+          "text": "Hands begin folding a corner inward on the flipped side."
+        },
+        {
+          "t": 380.5,
+          "text": "The corner is tucked toward the center line and creased."
+        },
+        {
+          "t": 383.5,
+          "text": "The next corner is folded inward and pressed flat."
+        }
+      ],
+      "orientation_matters": false
+    },
+    {
+      "index": 11,
+      "title": "Prepare body for crane shaping",
+      "goal": "A narrow crane body with a long central seam and a balanced upper section. Two small side flaps are ready to be shaped into the wings and neck.",
+      "completion_criteria": [],
+      "start": 392.5,
+      "end": 396.5,
+      "ref_frames": [
+        "/data/samples/analyzed/FSijU52XJ7w/step-11-a.jpg",
+        "/data/samples/analyzed/FSijU52XJ7w/step-11-b.jpg",
+        "/data/samples/analyzed/FSijU52XJ7w/step-11-c.jpg"
+      ],
+      "actions": [
+        {
+          "t": 390.5,
+          "text": "The paper is lifted and rotated into position."
+        }
+      ],
+      "orientation_matters": false
+    },
+    {
+      "index": 12,
+      "title": "Form the body into a symmetric crane body",
+      "goal": "A symmetric crane body with a central seam and two narrow side flaps extending upward from the upper section. The body is narrow and stable, ready for the head to be formed.",
+      "completion_criteria": [],
+      "start": 396.5,
+      "end": 466.5,
+      "ref_frames": [
+        "/data/samples/analyzed/FSijU52XJ7w/step-12-a.jpg",
+        "/data/samples/analyzed/FSijU52XJ7w/step-12-b.jpg",
+        "/data/samples/analyzed/FSijU52XJ7w/step-12-c.jpg"
+      ],
+      "actions": [
+        {
+          "t": 417.5,
+          "text": "Open the lower section slightly and crease the bottom area so the two flaps can close onto the new crease."
+        },
+        {
+          "t": 422.0,
+          "text": "Fold the paper the other way through the lower section, bringing the flaps out and then back in to strengthen the crease."
+        },
+        {
+          "t": 438.5,
+          "text": "Repeat the same crease-and-close action on the other side of the lower section."
+        },
+        {
+          "t": 449.0,
+          "text": "Refold the head/tail side so that the upper section lies the correct way and the paper stays flat."
+        }
+      ],
+      "orientation_matters": false
+    },
+    {
+      "index": 13,
+      "title": "Fold one point down to make the head",
+      "goal": "From the narrow crane body, one pointed end is folded downward to form a bent neck and head. The other pointed end remains extended as a long tail.",
+      "completion_criteria": [],
+      "start": 466.5,
+      "end": 480.5,
+      "ref_frames": [
+        "/data/samples/analyzed/FSijU52XJ7w/step-13-a.jpg",
+        "/data/samples/analyzed/FSijU52XJ7w/step-13-b.jpg",
+        "/data/samples/analyzed/FSijU52XJ7w/step-13-c.jpg"
+      ],
+      "actions": [
+        {
+          "t": 464.0,
+          "text": "Choose one pointed end and fold it downward to create the head bend."
+        }
+      ],
+      "orientation_matters": false
+    },
+    {
+      "index": 14,
+      "title": "Expand and pose crane",
+      "goal": "A finished crane form with a bent neck and head, a long tail, and the body opened into a more three-dimensional pose. The wings are spread away from the body.",
+      "completion_criteria": [],
+      "start": 484.5,
+      "end": 526.0,
+      "ref_frames": [
+        "/data/samples/analyzed/FSijU52XJ7w/step-14-a.jpg",
+        "/data/samples/analyzed/FSijU52XJ7w/step-14-b.jpg",
+        "/data/samples/analyzed/FSijU52XJ7w/step-14-c.jpg"
+      ],
+      "actions": [
+        {
+          "t": 482.5,
+          "text": "Gently pull the wings apart to open the body."
+        },
+        {
+          "t": 494.0,
+          "text": "Round the wings slightly if desired."
+        },
+        {
+          "t": 499.0,
+          "text": "Bend the body apart a little to help it stand."
+        },
+        {
+          "t": 516.5,
+          "text": "Pull the wings apart to open up the crane."
+        }
+      ],
+      "orientation_matters": false
     }
-   ],
-   "orientation_matters": false
-  },
-  {
-   "index": 3,
-   "title": "Make center creases",
-   "goal": "A fully unfolded square showing the diagonal crease plus a second crease crossing through the center of the sheet.",
-   "completion_criteria": [],
-   "start": 77.5,
-   "end": 117.5,
-   "ref_frames": [
-    "/data/samples/analyzed/FSijU52XJ7w/step-03-a.jpg",
-    "/data/samples/analyzed/FSijU52XJ7w/step-03-b.jpg",
-    "/data/samples/analyzed/FSijU52XJ7w/step-03-c.jpg"
-   ],
-   "actions": [
-    {
-     "t": 76.0,
-     "text": "Fold the square in half edge to edge."
-    },
-    {
-     "t": 90.0,
-     "text": "Unfold it flat."
-    },
-    {
-     "t": 90.5,
-     "text": "Fold it in half the other way."
-    },
-    {
-     "t": 105.5,
-     "text": "Unfold it flat."
-    }
-   ],
-   "orientation_matters": false
-  },
-  {
-   "index": 4,
-   "title": "Collapse into prelim",
-   "goal": "A flat preliminary base in diamond orientation, with two layers opening at the top and bottom and four triangular flaps around the center.",
-   "completion_criteria": [],
-   "start": 117.5,
-   "end": 183.5,
-   "ref_frames": [
-    "/data/samples/analyzed/FSijU52XJ7w/step-04-a.jpg",
-    "/data/samples/analyzed/FSijU52XJ7w/step-04-b.jpg",
-    "/data/samples/analyzed/FSijU52XJ7w/step-04-c.jpg"
-   ],
-   "actions": [
-    {
-     "t": 116.0,
-     "text": "Fold the paper along a diagonal into a large triangle."
-    },
-    {
-     "t": 122.0,
-     "text": "Lift the top layer and fold the corner into the center."
-    },
-    {
-     "t": 132.5,
-     "text": "Lift the top layer and open it up into a square base."
-    },
-    {
-     "t": 154.0,
-     "text": "Turn the model and repeat the same tuck on the other side."
-    },
-    {
-     "t": 158.5,
-     "text": "Fold the side corners into the center."
-    },
-    {
-     "t": 168.0,
-     "text": "Open the model back into a flat square base."
-    },
-    {
-     "t": 172.0,
-     "text": "Rotate the square base into diamond orientation."
-    }
-   ],
-   "orientation_matters": false
-  },
-  {
-   "index": 5,
-   "title": "Form kite sides",
-   "goal": "A narrow diamond-shaped kite with both side flaps folded neatly to the center line. The model remains flat and symmetrical.",
-   "completion_criteria": [],
-   "start": 183.5,
-   "end": 211.5,
-   "ref_frames": [
-    "/data/samples/analyzed/FSijU52XJ7w/step-05-a.jpg",
-    "/data/samples/analyzed/FSijU52XJ7w/step-05-b.jpg",
-    "/data/samples/analyzed/FSijU52XJ7w/step-05-c.jpg"
-   ],
-   "actions": [
-    {
-     "t": 182.0,
-     "text": "Fold the first front edge into the center line."
-    },
-    {
-     "t": 198.0,
-     "text": "Fold the opposite front edge into the center line."
-    },
-    {
-     "t": 200.0,
-     "text": "Fold the remaining flaps the same way."
-    },
-    {
-     "t": 208.0,
-     "text": "Turn the model over and repeat on the back side."
-    }
-   ],
-   "orientation_matters": false
-  },
-  {
-   "index": 6,
-   "title": "Petal fold preparation and execution",
-   "goal": "A small kite shape with a straight center crease and the side edges collapsed inward. The figure is flat and symmetrical.",
-   "completion_criteria": [],
-   "start": 211.5,
-   "end": 230.5,
-   "ref_frames": [
-    "/data/samples/analyzed/FSijU52XJ7w/step-06-a.jpg",
-    "/data/samples/analyzed/FSijU52XJ7w/step-06-b.jpg",
-    "/data/samples/analyzed/FSijU52XJ7w/step-06-c.jpg"
-   ],
-   "actions": [
-    {
-     "t": 209.5,
-     "text": "Hands press the model flat while positioning the front layer for the next collapse."
-    },
-    {
-     "t": 214.5,
-     "text": "The model is turned over / reoriented in the hands to show the opposite side."
-    },
-    {
-     "t": 216.5,
-     "text": "Right hand begins opening the top layer along the existing creases."
-    },
-    {
-     "t": 217.5,
-     "text": "Both hands pull the side flaps outward and upward to start the petal collapse."
-    },
-    {
-     "t": 218.5,
-     "text": "Fingers press the center lines inward, shaping the flaps into a narrow central point."
-    },
-    {
-     "t": 219.5,
-     "text": "The hands continue aligning the edges so the sides close neatly."
-    },
-    {
-     "t": 220.5,
-     "text": "Left hand lifts and folds the left side into position while the right hand supports the center."
-    },
-    {
-     "t": 221.5,
-     "text": "Both hands flatten the model, reinforcing the new center vertical crease."
-    },
-    {
-     "t": 222.5,
-     "text": "Final adjustments smooth the paper into the finished narrow kite shape."
-    },
-    {
-     "t": 223.5,
-     "text": "Hands release as the petal fold is complete."
-    }
-   ],
-   "orientation_matters": false
-  },
-  {
-   "index": 7,
-   "title": "Petal fold",
-   "goal": "A tall narrow kite with a long vertical center seam and two top flaps formed by the petal fold. The model stays flat and symmetric.",
-   "completion_criteria": [],
-   "start": 230.5,
-   "end": 288.5,
-   "ref_frames": [
-    "/data/samples/analyzed/FSijU52XJ7w/step-07-a.jpg",
-    "/data/samples/analyzed/FSijU52XJ7w/step-07-b.jpg",
-    "/data/samples/analyzed/FSijU52XJ7w/step-07-c.jpg"
-   ],
-   "actions": [
-    {
-     "t": 230.5,
-     "text": "Unfold the last kite folds back to the diamond base."
-    },
-    {
-     "t": 240.0,
-     "text": "Lift one bottom corner of the top layer."
-    },
-    {
-     "t": 248.0,
-     "text": "Open the corner like a pocket and pull it upward."
-    },
-    {
-     "t": 254.5,
-     "text": "Open the top layer like a pocket and flatten it."
-    },
-    {
-     "t": 266.0,
-     "text": "Press the sides inward along the existing creases to flatten it into a long kite."
-    },
-    {
-     "t": 283.0,
-     "text": "Repeat the petal fold on the other side."
-    }
-   ],
-   "orientation_matters": false
-  },
-  {
-   "index": 8,
-   "title": "Narrow the body",
-   "goal": "A slimmer diamond-shaped body with both lower side edges folded inward toward a straight central vertical seam. The figure remains flat and symmetric.",
-   "completion_criteria": [],
-   "start": 288.5,
-   "end": 367.5,
-   "ref_frames": [
-    "/data/samples/analyzed/FSijU52XJ7w/step-08-a.jpg",
-    "/data/samples/analyzed/FSijU52XJ7w/step-08-b.jpg",
-    "/data/samples/analyzed/FSijU52XJ7w/step-08-c.jpg"
-   ],
-   "actions": [
-    {
-     "t": 286.5,
-     "text": "Lift the next corner and open it like a pocket."
-    },
-    {
-     "t": 291.5,
-     "text": "Open the top flap like a pocket and flatten it inward."
-    },
-    {
-     "t": 300.0,
-     "text": "Flatten it so the corner pieces tuck inward to the center."
-    },
-    {
-     "t": 320.0,
-     "text": "Fold each lower outer edge inward to the center line."
-    },
-    {
-     "t": 330.5,
-     "text": "Fold the lower side edges inward to the center line."
-    },
-    {
-     "t": 365.0,
-     "text": "Turn the model over and repeat the same inward folds on the back."
-    }
-   ],
-   "orientation_matters": false
-  },
-  {
-   "index": 9,
-   "title": "Fold remaining corners inward on first side",
-   "goal": "A slim kite shape with a central vertical seam and folded-in side edges. The upper section is broader, and the lower end tapers to a narrow point.",
-   "completion_criteria": [],
-   "start": 367.5,
-   "end": 382.5,
-   "ref_frames": [
-    "/data/samples/analyzed/FSijU52XJ7w/step-09-a.jpg",
-    "/data/samples/analyzed/FSijU52XJ7w/step-09-b.jpg",
-    "/data/samples/analyzed/FSijU52XJ7w/step-09-c.jpg"
-   ],
-   "actions": [
-    {
-     "t": 365.5,
-     "text": "Hands position the model and begin folding a corner inward toward the center seam."
-    },
-    {
-     "t": 367.5,
-     "text": "The corner is pressed down to create a crease."
-    },
-    {
-     "t": 369.5,
-     "text": "Another corner is folded inward toward the middle."
-    },
-    {
-     "t": 371.5,
-     "text": "The fold is reinforced by pressing along the crease line."
-    },
-    {
-     "t": 374.5,
-     "text": "The third corner on this side is folded in and flattened."
-    },
-    {
-     "t": 377.5,
-     "text": "The first side is shown completed with the new inward creases."
-    }
-   ],
-   "orientation_matters": false
-  },
-  {
-   "index": 10,
-   "title": "Fold remaining corners inward on second side",
-   "goal": "A slim kite shape with a central vertical seam and folded-in side edges. The paper is symmetrical and tapers to a narrow point at one end.",
-   "completion_criteria": [],
-   "start": 382.5,
-   "end": 392.5,
-   "ref_frames": [
-    "/data/samples/analyzed/FSijU52XJ7w/step-10-a.jpg",
-    "/data/samples/analyzed/FSijU52XJ7w/step-10-b.jpg",
-    "/data/samples/analyzed/FSijU52XJ7w/step-10-c.jpg"
-   ],
-   "actions": [
-    {
-     "t": 379.5,
-     "text": "Hands begin folding a corner inward on the flipped side."
-    },
-    {
-     "t": 380.5,
-     "text": "The corner is tucked toward the center line and creased."
-    },
-    {
-     "t": 383.5,
-     "text": "The next corner is folded inward and pressed flat."
-    },
-    {
-     "t": 386.5,
-     "text": "The fold is reinforced along the seam to sharpen the crease."
-    },
-    {
-     "t": 388.5,
-     "text": "The paper is left flat again after completing the inward folds."
-    }
-   ],
-   "orientation_matters": false
-  },
-  {
-   "index": 11,
-   "title": "Prepare body for crane shaping",
-   "goal": "A narrow crane body with a long central seam and a balanced upper section. Two small side flaps are ready to be shaped into the wings and neck.",
-   "completion_criteria": [],
-   "start": 392.5,
-   "end": 396.5,
-   "ref_frames": [
-    "/data/samples/analyzed/FSijU52XJ7w/step-11-a.jpg",
-    "/data/samples/analyzed/FSijU52XJ7w/step-11-b.jpg",
-    "/data/samples/analyzed/FSijU52XJ7w/step-11-c.jpg"
-   ],
-   "actions": [
-    {
-     "t": 389.5,
-     "text": "Hands adjust the model and inspect the new creases."
-    },
-    {
-     "t": 390.5,
-     "text": "The paper is lifted and rotated into position."
-    },
-    {
-     "t": 393.5,
-     "text": "The model is held ready for the next crane-body shaping step."
-    }
-   ],
-   "orientation_matters": false
-  },
-  {
-   "index": 12,
-   "title": "Form the body into a symmetric crane body",
-   "goal": "A symmetric crane body with a central seam and two narrow side flaps extending upward from the upper section. The body is narrow and stable, ready for the head to be formed.",
-   "completion_criteria": [],
-   "start": 396.5,
-   "end": 466.5,
-   "ref_frames": [
-    "/data/samples/analyzed/FSijU52XJ7w/step-12-a.jpg",
-    "/data/samples/analyzed/FSijU52XJ7w/step-12-b.jpg",
-    "/data/samples/analyzed/FSijU52XJ7w/step-12-c.jpg"
-   ],
-   "actions": [
-    {
-     "t": 417.5,
-     "text": "Open the lower section slightly and crease the bottom area so the two flaps can close onto the new crease."
-    },
-    {
-     "t": 422.0,
-     "text": "Fold the paper the other way through the lower section, bringing the flaps out and then back in to strengthen the crease."
-    },
-    {
-     "t": 438.5,
-     "text": "Repeat the same crease-and-close action on the other side of the lower section."
-    },
-    {
-     "t": 449.0,
-     "text": "Refold the head/tail side so that the upper section lies the correct way and the paper stays flat."
-    },
-    {
-     "t": 461.5,
-     "text": "Settle the model into the finished narrow crane body shape with two side points and the main body aligned."
-    }
-   ],
-   "orientation_matters": false
-  },
-  {
-   "index": 13,
-   "title": "Fold one point down to make the head",
-   "goal": "From the narrow crane body, one pointed end is folded downward to form a bent neck and head. The other pointed end remains extended as a long tail.",
-   "completion_criteria": [],
-   "start": 466.5,
-   "end": 480.5,
-   "ref_frames": [
-    "/data/samples/analyzed/FSijU52XJ7w/step-13-a.jpg",
-    "/data/samples/analyzed/FSijU52XJ7w/step-13-b.jpg",
-    "/data/samples/analyzed/FSijU52XJ7w/step-13-c.jpg"
-   ],
-   "actions": [
-    {
-     "t": 464.0,
-     "text": "Choose one pointed end and fold it downward to create the head bend."
-    },
-    {
-     "t": 468.0,
-     "text": "Pinch and sharpen the new head crease so the small head stays formed."
-    }
-   ],
-   "orientation_matters": false
-  },
-  {
-   "index": 14,
-   "title": "Expand and pose crane",
-   "goal": "A finished crane form with a bent neck and head, a long tail, and the body opened into a more three-dimensional pose. The wings are spread away from the body.",
-   "completion_criteria": [],
-   "start": 484.5,
-   "end": 526.0,
-   "ref_frames": [
-    "/data/samples/analyzed/FSijU52XJ7w/step-14-a.jpg",
-    "/data/samples/analyzed/FSijU52XJ7w/step-14-b.jpg",
-    "/data/samples/analyzed/FSijU52XJ7w/step-14-c.jpg"
-   ],
-   "actions": [
-    {
-     "t": 482.5,
-     "text": "Gently pull the wings apart to open the body."
-    },
-    {
-     "t": 494.0,
-     "text": "Round the wings slightly if desired."
-    },
-    {
-     "t": 499.0,
-     "text": "Bend the body apart a little to help it stand."
-    },
-    {
-     "t": 516.5,
-     "text": "Pull the wings apart to open up the crane."
-    }
-   ],
-   "orientation_matters": false
-  }
- ],
- "created_by": "pipeline",
- "version": 2
+  ],
+  "created_by": "pipeline",
+  "version": 2
 }

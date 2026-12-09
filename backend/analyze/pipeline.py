@@ -527,6 +527,27 @@ def merge_no_change(steps: List[dict]) -> List[dict]:
     return out or steps
 
 
+# Actions that only tidy the paper (press, flatten, sharpen, refine...). People do these without being told,
+# so they are dropped unless the same line also moves the paper somewhere.
+TIDY = re.compile(r"^\s*(?:(?:the |both |left |right )?hands? \w+|fingers \w+|"
+                  r"the (?:fold|crease|paper|model|first side)(?: is| are)? \w+|(?:paper|model) (?:is|are) \w+|final \w+|make a final|continue \w+ing|"
+                  r"press|flatten|smooth|sharpen|refine|reinforce|adjust|hold|pinch|settle|keep|tidy|neaten|"
+                  r"crease (?:the fold |it )?(?:firmly|well|sharply)|strengthen|align)\b", re.I)
+TIDY_WORD = re.compile(r"\b(press|flat|smooth|sharp|refin|reinforc|adjust|hold|held|pinch|settl|keep|tidy|"
+                       r"firm|strength|align|release|inspect|shown|position|ready|lock|set)", re.I)
+MOVES = re.compile(r"\b(inward|outward|upward|downward|up|down|toward|over|open\w*|unfold\w*|tuck\w*|squash\w*|"
+                   r"folds|folding|collapse (?:the|it|along|into)|rotat\w+|turn\w*|lift\w*|swing|bring\w*|pull\w*|"
+                   r"in half|other side|repeat\w*|center line|to the center)\b", re.I)
+STATE = re.compile(r"^\s*(?:the )?(?:paper|model|first side)(?: is| are)? (?:shown|left|held)\b", re.I)
+
+
+def is_tidy_action(text: str) -> bool:
+    if STATE.match(text):  # "the paper is shown flat again": a state, not something to do
+        return True
+    m = TIDY.match(text)
+    return bool(m) and bool(TIDY_WORD.search(m.group(0) + " " + text)) and not MOVES.search(text[m.end():])
+
+
 def clean_steps(steps: List[dict], duration: float) -> List[dict]:
     """Sort, clamp to the video, remove overlaps, drop steps that are too short."""
     out = []
@@ -543,7 +564,7 @@ def clean_steps(steps: List[dict], duration: float) -> List[dict]:
         if not (start <= done_at <= end):
             done_at = max(start, end - 1.0)
         acts = sorted(({"t": round(float(a["t"]), 1), "text": a["text"].strip()} for a in s.get("actions") or []
-                       if a.get("text", "").strip()), key=lambda a: a["t"])
+                       if a.get("text", "").strip() and not is_tidy_action(a["text"])), key=lambda a: a["t"])
         out.append({"title": s["title"].strip(), "goal": s["goal"].strip(),
                     "start": round(start, 1), "end": round(end, 1), "done_at": round(done_at, 1),
                     "orientation_matters": bool(s.get("orientation_matters", False)), "actions": acts})

@@ -1,310 +1,282 @@
 {
- "id": "dV0JzvrYRNM",
- "source": {
-  "type": "youtube",
-  "url": "https://www.youtube.com/watch?v=dV0JzvrYRNM",
-  "video_id": "dV0JzvrYRNM",
-  "title": "Origami Jumping Frog Tutorial (Classic Model) 🐸 | Easy Origami Jumping Frog",
-  "duration": 292
- },
- "steps": [
-  {
-   "index": 1,
-   "title": "Fold center guide",
-   "goal": "A square sheet lies flat with a single vertical crease running straight through the center, dividing it into two equal halves.",
-   "completion_criteria": [],
-   "start": 10.5,
-   "end": 26.5,
-   "ref_frames": [
-    "/data/samples/analyzed/dV0JzvrYRNM/step-02-a.jpg",
-    "/data/samples/analyzed/dV0JzvrYRNM/step-02-b.jpg",
-    "/data/samples/analyzed/dV0JzvrYRNM/step-02-c.jpg"
-   ],
-   "actions": [
-    {
-     "t": 11.0,
-     "text": "Fold the square in half along the vertical center line, bringing the two side edges together"
-    },
-    {
-     "t": 22.0,
-     "text": "Crease the fold firmly, then unfold back to a square"
-    }
-   ],
-   "orientation_matters": true
+  "id": "dV0JzvrYRNM",
+  "source": {
+    "type": "youtube",
+    "url": "https://www.youtube.com/watch?v=dV0JzvrYRNM",
+    "video_id": "dV0JzvrYRNM",
+    "title": "Origami Jumping Frog Tutorial (Classic Model) 🐸 | Easy Origami Jumping Frog",
+    "duration": 292
   },
-  {
-   "index": 2,
-   "title": "Make diagonal guide creases",
-   "goal": "A tall rectangle lies flat with two diagonal creases forming an X across the upper half. The lower half remains plain except for the earlier center crease.",
-   "completion_criteria": [],
-   "start": 26.5,
-   "end": 56.5,
-   "ref_frames": [
-    "/data/samples/analyzed/dV0JzvrYRNM/step-03-a.jpg",
-    "/data/samples/analyzed/dV0JzvrYRNM/step-03-b.jpg",
-    "/data/samples/analyzed/dV0JzvrYRNM/step-03-c.jpg"
-   ],
-   "actions": [
+  "steps": [
     {
-     "t": 27.0,
-     "text": "Fold the top layer corner down diagonally to one side edge and crease"
+      "index": 1,
+      "title": "Fold center guide",
+      "goal": "A square sheet lies flat with a single vertical crease running straight through the center, dividing it into two equal halves.",
+      "completion_criteria": [],
+      "start": 10.5,
+      "end": 26.5,
+      "ref_frames": [
+        "/data/samples/analyzed/dV0JzvrYRNM/step-02-a.jpg",
+        "/data/samples/analyzed/dV0JzvrYRNM/step-02-b.jpg",
+        "/data/samples/analyzed/dV0JzvrYRNM/step-02-c.jpg"
+      ],
+      "actions": [
+        {
+          "t": 11.0,
+          "text": "Fold the square in half along the vertical center line, bringing the two side edges together"
+        },
+        {
+          "t": 22.0,
+          "text": "Crease the fold firmly, then unfold back to a square"
+        }
+      ],
+      "orientation_matters": true
     },
     {
-     "t": 35.0,
-     "text": "Unfold and fold the same top layer corner down to the opposite side edge, then crease"
+      "index": 2,
+      "title": "Make diagonal guide creases",
+      "goal": "A tall rectangle lies flat with two diagonal creases forming an X across the upper half. The lower half remains plain except for the earlier center crease.",
+      "completion_criteria": [],
+      "start": 26.5,
+      "end": 56.5,
+      "ref_frames": [
+        "/data/samples/analyzed/dV0JzvrYRNM/step-03-a.jpg",
+        "/data/samples/analyzed/dV0JzvrYRNM/step-03-b.jpg",
+        "/data/samples/analyzed/dV0JzvrYRNM/step-03-c.jpg"
+      ],
+      "actions": [
+        {
+          "t": 27.0,
+          "text": "Fold the top layer corner down diagonally to one side edge and crease"
+        },
+        {
+          "t": 35.0,
+          "text": "Unfold and fold the same top layer corner down to the opposite side edge, then crease"
+        },
+        {
+          "t": 47.0,
+          "text": "Unfold to leave the two crossing diagonal guide creases"
+        }
+      ],
+      "orientation_matters": false
     },
     {
-     "t": 47.0,
-     "text": "Unfold to leave the two crossing diagonal guide creases"
+      "index": 3,
+      "title": "Fold top into triangle",
+      "goal": "The paper is a tall rectangle with a triangular flap folded down at the top, and the upper section shows the crossed diagonal crease pattern.",
+      "completion_criteria": [],
+      "start": 56.5,
+      "end": 91.5,
+      "ref_frames": [
+        "/data/samples/analyzed/dV0JzvrYRNM/step-04-a.jpg",
+        "/data/samples/analyzed/dV0JzvrYRNM/step-04-b.jpg",
+        "/data/samples/analyzed/dV0JzvrYRNM/step-04-c.jpg"
+      ],
+      "actions": [
+        {
+          "t": 57.0,
+          "text": "Fold the top edge down along the diagonal creases to form a pointed top flap"
+        },
+        {
+          "t": 75.5,
+          "text": "Fold the top flap down and sharpen the creases."
+        }
+      ],
+      "orientation_matters": false
+    },
+    {
+      "index": 4,
+      "title": "Create lower guide X",
+      "goal": "The model remains a tall rectangle with a folded triangular top section and a plain lower half. The lower half now shows diagonal crease lines forming an X shape.",
+      "completion_criteria": [],
+      "start": 91.5,
+      "end": 108.5,
+      "ref_frames": [
+        "/data/samples/analyzed/dV0JzvrYRNM/step-05-a.jpg",
+        "/data/samples/analyzed/dV0JzvrYRNM/step-05-b.jpg",
+        "/data/samples/analyzed/dV0JzvrYRNM/step-05-c.jpg"
+      ],
+      "actions": [
+        {
+          "t": 92.0,
+          "text": "Fold the lower section corner up diagonally to one side edge and crease"
+        },
+        {
+          "t": 99.0,
+          "text": "Unfold and fold the same lower corner up to the opposite side edge, then crease"
+        },
+        {
+          "t": 103.0,
+          "text": "Unfold to leave the diagonal X guide in the lower half"
+        }
+      ],
+      "orientation_matters": false
+    },
+    {
+      "index": 5,
+      "title": "Form side flaps",
+      "goal": "The paper is a long, narrow rectangle with two horizontal crease lines across it. A peaked triangular section is visible at one end, while the opposite section is compacted into a layered lower block.",
+      "completion_criteria": [],
+      "start": 108.5,
+      "end": 144.5,
+      "ref_frames": [
+        "/data/samples/analyzed/dV0JzvrYRNM/step-06-a.jpg",
+        "/data/samples/analyzed/dV0JzvrYRNM/step-06-b.jpg",
+        "/data/samples/analyzed/dV0JzvrYRNM/step-06-c.jpg"
+      ],
+      "actions": [
+        {
+          "t": 106.0,
+          "text": "Fold the lower section up along the first horizontal crease"
+        },
+        {
+          "t": 114.0,
+          "text": "Fold the remaining lower part up again to complete the long rectangle"
+        }
+      ],
+      "orientation_matters": false
+    },
+    {
+      "index": 6,
+      "title": "Squash top corners",
+      "goal": "The top of the narrow rectangle has been squashed into a peaked kite-like form with a centered point and side flaps. The lower half remains a compact rectangle beneath it.",
+      "completion_criteria": [],
+      "start": 144.5,
+      "end": 202.5,
+      "ref_frames": [
+        "/data/samples/analyzed/dV0JzvrYRNM/step-07-a.jpg",
+        "/data/samples/analyzed/dV0JzvrYRNM/step-07-b.jpg",
+        "/data/samples/analyzed/dV0JzvrYRNM/step-07-c.jpg"
+      ],
+      "actions": [
+        {
+          "t": 145.0,
+          "text": "Open the top section along the guide creases"
+        },
+        {
+          "t": 150.0,
+          "text": "Squash the top section flat into a peaked kite shape"
+        },
+        {
+          "t": 155.5,
+          "text": "Open the top section and squash it flat into a kite shape."
+        },
+        {
+          "t": 182.0,
+          "text": "Fold one upper side edge inward to the center line"
+        },
+        {
+          "t": 186.0,
+          "text": "Fold the other upper side edge inward to the center line"
+        },
+        {
+          "t": 193.0,
+          "text": "Fold the lower point upward to narrow the model"
+        }
+      ],
+      "orientation_matters": false
+    },
+    {
+      "index": 7,
+      "title": "Collapse into diamond",
+      "goal": "The paper is a flat diamond with a small point at the top and bottom and layered side flaps. It is compact and symmetrical.",
+      "completion_criteria": [],
+      "start": 202.5,
+      "end": 220.5,
+      "ref_frames": [
+        "/data/samples/analyzed/dV0JzvrYRNM/step-08-a.jpg",
+        "/data/samples/analyzed/dV0JzvrYRNM/step-08-b.jpg",
+        "/data/samples/analyzed/dV0JzvrYRNM/step-08-c.jpg"
+      ],
+      "actions": [
+        {
+          "t": 201.0,
+          "text": "Open the lower section and begin collapsing it along the guide creases"
+        },
+        {
+          "t": 206.0,
+          "text": "Bring the side layers inward so the lower section compresses into a point"
+        },
+        {
+          "t": 215.0,
+          "text": "Flatten the collapse into a neat diamond"
+        }
+      ],
+      "orientation_matters": false
+    },
+    {
+      "index": 8,
+      "title": "Fold body up",
+      "goal": "A compact diamond lies flat with a horizontal crease across its middle. The lower half is folded upward, making the model shorter and thicker.",
+      "completion_criteria": [],
+      "start": 220.5,
+      "end": 246.5,
+      "ref_frames": [
+        "/data/samples/analyzed/dV0JzvrYRNM/step-09-a.jpg",
+        "/data/samples/analyzed/dV0JzvrYRNM/step-09-b.jpg",
+        "/data/samples/analyzed/dV0JzvrYRNM/step-09-c.jpg"
+      ],
+      "actions": [
+        {
+          "t": 222.0,
+          "text": "Fold the lower point upward toward the middle crease"
+        },
+        {
+          "t": 239.5,
+          "text": "Fold the lower point upward and press the body flat."
+        }
+      ],
+      "orientation_matters": false
+    },
+    {
+      "index": 9,
+      "title": "Build frog legs",
+      "goal": "The model has a frog-like body with two broad side corners near the top and two leg-like flaps below. It is still flat and shows the finished frog base shape.",
+      "completion_criteria": [],
+      "start": 246.5,
+      "end": 260.5,
+      "ref_frames": [
+        "/data/samples/analyzed/dV0JzvrYRNM/step-10-a.jpg",
+        "/data/samples/analyzed/dV0JzvrYRNM/step-10-b.jpg",
+        "/data/samples/analyzed/dV0JzvrYRNM/step-10-c.jpg"
+      ],
+      "actions": [
+        {
+          "t": 244.0,
+          "text": "Fold one lower side section outward to form a leg flap"
+        },
+        {
+          "t": 250.0,
+          "text": "Fold the other lower side section outward to match"
+        },
+        {
+          "t": 254.0,
+          "text": "Open the shape slightly so the frog body and legs are visible"
+        }
+      ],
+      "orientation_matters": false
+    },
+    {
+      "index": 10,
+      "title": "Add jump fold",
+      "goal": "The frog has a narrow folded strip beneath the body and a raised triangular back. It can stand as a complete jumping frog base.",
+      "completion_criteria": [],
+      "start": 260.5,
+      "end": 280.5,
+      "ref_frames": [
+        "/data/samples/analyzed/dV0JzvrYRNM/step-11-a.jpg",
+        "/data/samples/analyzed/dV0JzvrYRNM/step-11-b.jpg",
+        "/data/samples/analyzed/dV0JzvrYRNM/step-11-c.jpg"
+      ],
+      "actions": [
+        {
+          "t": 260.0,
+          "text": "Fold the bottom section upward to make the springy base"
+        }
+      ],
+      "orientation_matters": false
     }
-   ],
-   "orientation_matters": false
-  },
-  {
-   "index": 3,
-   "title": "Fold top into triangle",
-   "goal": "The paper is a tall rectangle with a triangular flap folded down at the top, and the upper section shows the crossed diagonal crease pattern.",
-   "completion_criteria": [],
-   "start": 56.5,
-   "end": 91.5,
-   "ref_frames": [
-    "/data/samples/analyzed/dV0JzvrYRNM/step-04-a.jpg",
-    "/data/samples/analyzed/dV0JzvrYRNM/step-04-b.jpg",
-    "/data/samples/analyzed/dV0JzvrYRNM/step-04-c.jpg"
-   ],
-   "actions": [
-    {
-     "t": 57.0,
-     "text": "Fold the top edge down along the diagonal creases to form a pointed top flap"
-    },
-    {
-     "t": 69.0,
-     "text": "Press the triangle flat and sharpen its edges"
-    },
-    {
-     "t": 75.5,
-     "text": "Fold the top flap down and sharpen the creases."
-    }
-   ],
-   "orientation_matters": false
-  },
-  {
-   "index": 4,
-   "title": "Create lower guide X",
-   "goal": "The model remains a tall rectangle with a folded triangular top section and a plain lower half. The lower half now shows diagonal crease lines forming an X shape.",
-   "completion_criteria": [],
-   "start": 91.5,
-   "end": 108.5,
-   "ref_frames": [
-    "/data/samples/analyzed/dV0JzvrYRNM/step-05-a.jpg",
-    "/data/samples/analyzed/dV0JzvrYRNM/step-05-b.jpg",
-    "/data/samples/analyzed/dV0JzvrYRNM/step-05-c.jpg"
-   ],
-   "actions": [
-    {
-     "t": 92.0,
-     "text": "Fold the lower section corner up diagonally to one side edge and crease"
-    },
-    {
-     "t": 99.0,
-     "text": "Unfold and fold the same lower corner up to the opposite side edge, then crease"
-    },
-    {
-     "t": 103.0,
-     "text": "Unfold to leave the diagonal X guide in the lower half"
-    }
-   ],
-   "orientation_matters": false
-  },
-  {
-   "index": 5,
-   "title": "Form side flaps",
-   "goal": "The paper is a long, narrow rectangle with two horizontal crease lines across it. A peaked triangular section is visible at one end, while the opposite section is compacted into a layered lower block.",
-   "completion_criteria": [],
-   "start": 108.5,
-   "end": 144.5,
-   "ref_frames": [
-    "/data/samples/analyzed/dV0JzvrYRNM/step-06-a.jpg",
-    "/data/samples/analyzed/dV0JzvrYRNM/step-06-b.jpg",
-    "/data/samples/analyzed/dV0JzvrYRNM/step-06-c.jpg"
-   ],
-   "actions": [
-    {
-     "t": 106.0,
-     "text": "Fold the lower section up along the first horizontal crease"
-    },
-    {
-     "t": 114.0,
-     "text": "Fold the remaining lower part up again to complete the long rectangle"
-    },
-    {
-     "t": 129.0,
-     "text": "Flatten the rectangle so the layers sit evenly"
-    }
-   ],
-   "orientation_matters": false
-  },
-  {
-   "index": 6,
-   "title": "Squash top corners",
-   "goal": "The top of the narrow rectangle has been squashed into a peaked kite-like form with a centered point and side flaps. The lower half remains a compact rectangle beneath it.",
-   "completion_criteria": [],
-   "start": 144.5,
-   "end": 202.5,
-   "ref_frames": [
-    "/data/samples/analyzed/dV0JzvrYRNM/step-07-a.jpg",
-    "/data/samples/analyzed/dV0JzvrYRNM/step-07-b.jpg",
-    "/data/samples/analyzed/dV0JzvrYRNM/step-07-c.jpg"
-   ],
-   "actions": [
-    {
-     "t": 145.0,
-     "text": "Open the top section along the guide creases"
-    },
-    {
-     "t": 150.0,
-     "text": "Squash the top section flat into a peaked kite shape"
-    },
-    {
-     "t": 155.5,
-     "text": "Open the top section and squash it flat into a kite shape."
-    },
-    {
-     "t": 164.0,
-     "text": "Press both new side edges into sharp creases"
-    },
-    {
-     "t": 182.0,
-     "text": "Fold one upper side edge inward to the center line"
-    },
-    {
-     "t": 186.0,
-     "text": "Fold the other upper side edge inward to the center line"
-    },
-    {
-     "t": 193.0,
-     "text": "Fold the lower point upward to narrow the model"
-    }
-   ],
-   "orientation_matters": false
-  },
-  {
-   "index": 7,
-   "title": "Collapse into diamond",
-   "goal": "The paper is a flat diamond with a small point at the top and bottom and layered side flaps. It is compact and symmetrical.",
-   "completion_criteria": [],
-   "start": 202.5,
-   "end": 220.5,
-   "ref_frames": [
-    "/data/samples/analyzed/dV0JzvrYRNM/step-08-a.jpg",
-    "/data/samples/analyzed/dV0JzvrYRNM/step-08-b.jpg",
-    "/data/samples/analyzed/dV0JzvrYRNM/step-08-c.jpg"
-   ],
-   "actions": [
-    {
-     "t": 201.0,
-     "text": "Open the lower section and begin collapsing it along the guide creases"
-    },
-    {
-     "t": 206.0,
-     "text": "Bring the side layers inward so the lower section compresses into a point"
-    },
-    {
-     "t": 215.0,
-     "text": "Flatten the collapse into a neat diamond"
-    }
-   ],
-   "orientation_matters": false
-  },
-  {
-   "index": 8,
-   "title": "Fold body up",
-   "goal": "A compact diamond lies flat with a horizontal crease across its middle. The lower half is folded upward, making the model shorter and thicker.",
-   "completion_criteria": [],
-   "start": 220.5,
-   "end": 246.5,
-   "ref_frames": [
-    "/data/samples/analyzed/dV0JzvrYRNM/step-09-a.jpg",
-    "/data/samples/analyzed/dV0JzvrYRNM/step-09-b.jpg",
-    "/data/samples/analyzed/dV0JzvrYRNM/step-09-c.jpg"
-   ],
-   "actions": [
-    {
-     "t": 222.0,
-     "text": "Fold the lower point upward toward the middle crease"
-    },
-    {
-     "t": 228.0,
-     "text": "Press the fold flat so the body becomes shorter"
-    },
-    {
-     "t": 235.0,
-     "text": "Refine the crease and keep the model aligned"
-    },
-    {
-     "t": 239.5,
-     "text": "Fold the lower point upward and press the body flat."
-    }
-   ],
-   "orientation_matters": false
-  },
-  {
-   "index": 9,
-   "title": "Build frog legs",
-   "goal": "The model has a frog-like body with two broad side corners near the top and two leg-like flaps below. It is still flat and shows the finished frog base shape.",
-   "completion_criteria": [],
-   "start": 246.5,
-   "end": 260.5,
-   "ref_frames": [
-    "/data/samples/analyzed/dV0JzvrYRNM/step-10-a.jpg",
-    "/data/samples/analyzed/dV0JzvrYRNM/step-10-b.jpg",
-    "/data/samples/analyzed/dV0JzvrYRNM/step-10-c.jpg"
-   ],
-   "actions": [
-    {
-     "t": 244.0,
-     "text": "Fold one lower side section outward to form a leg flap"
-    },
-    {
-     "t": 250.0,
-     "text": "Fold the other lower side section outward to match"
-    },
-    {
-     "t": 254.0,
-     "text": "Open the shape slightly so the frog body and legs are visible"
-    }
-   ],
-   "orientation_matters": false
-  },
-  {
-   "index": 10,
-   "title": "Add jump fold",
-   "goal": "The frog has a narrow folded strip beneath the body and a raised triangular back. It can stand as a complete jumping frog base.",
-   "completion_criteria": [],
-   "start": 260.5,
-   "end": 280.5,
-   "ref_frames": [
-    "/data/samples/analyzed/dV0JzvrYRNM/step-11-a.jpg",
-    "/data/samples/analyzed/dV0JzvrYRNM/step-11-b.jpg",
-    "/data/samples/analyzed/dV0JzvrYRNM/step-11-c.jpg"
-   ],
-   "actions": [
-    {
-     "t": 260.0,
-     "text": "Fold the bottom section upward to make the springy base"
-    },
-    {
-     "t": 268.0,
-     "text": "Press the fold firmly so the frog body holds its shape"
-    },
-    {
-     "t": 272.0,
-     "text": "Keep the legs even and flatten the finished model"
-    }
-   ],
-   "orientation_matters": false
-  }
- ],
- "created_by": "pipeline",
- "version": 2
+  ],
+  "created_by": "pipeline",
+  "version": 2
 }

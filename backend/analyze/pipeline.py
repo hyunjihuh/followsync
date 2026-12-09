@@ -1008,6 +1008,59 @@ def pick_ref_frames(step: dict, frames: List[Frame], video_id: str) -> List[str]
     return out
 
 
+INTRO_SCHEMA = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["steps"],
+    "properties": {
+        "steps": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["index", "intro"],
+                "properties": {"index": {"type": "integer"}, "intro": {"type": "boolean"}},
+            },
+        }
+    },
+}
+
+INTRO_PROMPT = """These are the first steps found in a paper-folding tutorial, each with frames from its part of the video.
+For each step decide if it is intro rather than folding: showing or unfolding a finished model, showing the paper
+or its size, cutting or preparing the paper. A step is NOT intro if the hands fold, crease or fold-and-unfold the
+fresh sheet that the tutorial goes on to use, even a single guide crease.
+Return index and intro for every step given."""
+
+INTRO_CHECK_STEPS = 2   # only the first steps can be intro
+
+
+def drop_intro(steps: List[dict], frames: List[Frame]) -> List[dict]:
+    """Step rule 1: steps start at the first fold. Pass 1 sometimes turns the opening (a finished model being
+    unfolded, the paper being shown) into a step; ask once about the first steps and drop the intro ones."""
+    head = steps[:INTRO_CHECK_STEPS]
+    if not head:
+        return steps
+    content = [{"type": "input_text", "text": INTRO_PROMPT}]
+    for i, s in enumerate(head):
+        seg = _sample([f for f in frames if s["start"] <= f[0] <= s["end"]], 8)
+        content.append({"type": "input_text", "text": f"Step {i}: \"{s.get('title', '')}\" "
+                        f"({s['start']:.0f}s-{s['end']:.0f}s). {s.get('goal', '')}"})
+        for t, p in seg:
+            content.append({"type": "input_text", "text": f"t={t:.1f}s"})
+            content.append({"type": "input_image", "image_url": _data_url(p), "detail": "low"})
+    try:
+        ans = _call_model(content, INTRO_SCHEMA, "intro").get("steps", [])
+    except Exception as e:  # a failed check keeps the steps
+        print(f"[analyze] intro check failed: {e}")
+        return steps
+    intro = {a["index"] for a in ans if a.get("intro")}
+    # only a leading run of intro steps is dropped; folding never comes before the intro
+    n = 0
+    while n < len(head) and n in intro:
+        n += 1
+    return steps[n:] if n < len(steps) else steps
+
+
 def segment_all(vid: str, d: Path, frames: List[Frame], meta: dict, duration: float,
                 on_stage: Callable[[str], None] = lambda x: None, engine: Optional[str] = None,
                 url: Optional[str] = None) -> Tuple[List[dict], dict]:
@@ -1054,6 +1107,10 @@ def segment_all(vid: str, d: Path, frames: List[Frame], meta: dict, duration: fl
         on_stage(f"Checking skipped parts ({len(rough)} found)")
         rough = fill_gaps(rough, frames, duration, captions)
         info["after_gaps"] = len(rough)
+    on_stage("Checking the opening for intro")
+    before = len(rough)
+    rough = drop_intro(rough, frames)
+    info["intro_dropped"] = before - len(rough)
     on_stage("Checking hand motion without an action")
     rough, added = cover_motion(rough, motion, frames, captions)
     info["actions_added_from_motion"] = added

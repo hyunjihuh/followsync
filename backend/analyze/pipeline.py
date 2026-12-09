@@ -21,6 +21,8 @@ MOCK mode (no API key) skips all of this and returns the sample tutorial.
 """
 import base64
 import json
+import os
+import math
 import re
 import shutil
 import subprocess
@@ -1061,6 +1063,74 @@ def drop_intro(steps: List[dict], frames: List[Frame]) -> List[dict]:
     return steps[n:] if n < len(steps) else steps
 
 
+CONSENSUS_RUNS = int(os.getenv("ANALYZE_RUNS", "3"))   # independent segmentation tries; the most typical one is kept
+BOUNDARY_TOL = 5.0      # seconds: two tries agree on a step boundary if they are this close
+MAX_STEP_SEC = 40.0     # step rule 4
+
+
+def _boundaries(steps: List[dict]) -> List[float]:
+    return [s["start"] for s in steps] + ([steps[-1]["end"]] if steps else [])
+
+
+def _agreement(a: List[float], b: List[float]) -> float:
+    """Share of boundaries the two tries have in common (greedy match within BOUNDARY_TOL)."""
+    if not a or not b:
+        return 0.0
+    used, hit = set(), 0
+    for x in a:
+        j = min((j for j in range(len(b)) if j not in used and abs(b[j] - x) <= BOUNDARY_TOL),
+                key=lambda j: abs(b[j] - x), default=None)
+        if j is not None:
+            used.add(j)
+            hit += 1
+    return 2 * hit / (len(a) + len(b))
+
+
+def most_typical(tries: List[List[dict]]) -> int:
+    """Self-consistency: the try whose step boundaries agree most with the other tries. One model answer can
+    merge or split steps by chance; the typical one is what most answers agree on, so reruns give the same steps."""
+    if len(tries) == 1:
+        return 0
+    bs = [_boundaries(t) for t in tries]
+    scores = [sum(_agreement(bs[i], bs[j]) for j in range(len(bs)) if j != i) for i in range(len(bs))]
+    return max(range(len(tries)), key=lambda i: (scores[i], -i))
+
+
+def enforce_max_len(steps: List[dict]) -> List[dict]:
+    """Step rule 4 in code: a step longer than MAX_STEP_SEC with two or more actions is cut at action times,
+    into as few parts as possible. A single-action step has nowhere to cut and stays. The earlier parts get a
+    provisional goal; pass 2 rewrites every goal from its done frame."""
+    out = []
+    for s in steps:
+        length = s["end"] - s["start"]
+        acts = sorted(s.get("actions") or [], key=lambda a: a["t"])
+        cuts_at = [a["t"] for a in acts[1:] if s["start"] + MIN_STEP_SEC < a["t"] < s["end"] - MIN_STEP_SEC]
+        if length <= MAX_STEP_SEC or not cuts_at:
+            out.append(s)
+            continue
+        k = math.ceil(length / MAX_STEP_SEC)
+        cuts = []
+        for i in range(1, k):
+            target = s["start"] + i * length / k
+            c = min((t for t in cuts_at if t not in cuts), key=lambda t: abs(t - target), default=None)
+            if c is not None:
+                cuts.append(c)
+        edges = [s["start"]] + sorted(cuts) + [s["end"]]
+        for i in range(len(edges) - 1):
+            lo, hi = edges[i], edges[i + 1]
+            part_acts = [a for a in acts if lo <= a["t"] < hi] if i < len(edges) - 2 else [a for a in acts if a["t"] >= lo]
+            last = i == len(edges) - 2
+            part = dict(s, start=lo, end=hi, actions=part_acts)
+            if not last:
+                text = part_acts[-1]["text"] if part_acts else s.get("title", "")
+                part["title"] = " ".join(text.split()[:8])
+                part["goal"] = f"The paper right after this action: {text}"
+                part["done_at"] = max(lo, hi - 1.0)
+                part["orientation_matters"] = s.get("orientation_matters", False) and i == 0
+            out.append(part)
+    return out
+
+
 def segment_all(vid: str, d: Path, frames: List[Frame], meta: dict, duration: float,
                 on_stage: Callable[[str], None] = lambda x: None, engine: Optional[str] = None,
                 url: Optional[str] = None) -> Tuple[List[dict], dict]:
@@ -1090,27 +1160,47 @@ def segment_all(vid: str, d: Path, frames: List[Frame], meta: dict, duration: fl
     info["motion_bursts"] = len(motion)
     engine = engine or config.ANALYZE_ENGINE
     info["engine"] = engine
-    if engine == "gemini":
-        from .gemini import segment_video
-        on_stage("Watching the whole video (Gemini)")
-        raw = segment_video(url or f"https://www.youtube.com/watch?v={vid}", meta, duration, captions,
-                            motion_note(motion))
-        rough = clean_steps(merge_no_change(raw), duration)
-        info["pass1"] = len(rough)
-    else:
-        on_stage("Finding steps")
-        rough = segment_steps(frames, meta, captions, read_hints(d), motion)
-        info["pass1"] = len(rough)
-        on_stage(f"Checking long steps ({len(rough)} found)")
-        rough = split_long_steps(rough, frames, duration, captions)
-        info["after_split"] = len(rough)
-        on_stage(f"Checking skipped parts ({len(rough)} found)")
-        rough = fill_gaps(rough, frames, duration, captions)
-        info["after_gaps"] = len(rough)
-    on_stage("Checking the opening for intro")
-    before = len(rough)
-    rough = drop_intro(rough, frames)
-    info["intro_dropped"] = before - len(rough)
+
+    def one_run() -> Tuple[List[dict], dict]:
+        """Everything that asks a model to find steps. Model answers differ from run to run."""
+        r = {}
+        if engine == "gemini":
+            from .gemini import segment_video
+            raw = segment_video(url or f"https://www.youtube.com/watch?v={vid}", meta, duration, captions,
+                                motion_note(motion))
+            steps = clean_steps(merge_no_change(raw), duration)
+            r["pass1"] = len(steps)
+        else:
+            steps = segment_steps(frames, meta, captions, read_hints(d), motion)
+            r["pass1"] = len(steps)
+            steps = split_long_steps(steps, frames, duration, captions)
+            r["after_split"] = len(steps)
+            steps = fill_gaps(steps, frames, duration, captions)
+            r["after_gaps"] = len(steps)
+        before = len(steps)
+        steps = drop_intro(steps, frames)
+        r["intro_dropped"] = before - len(steps)
+        return steps, r
+
+    runs = max(1, CONSENSUS_RUNS)
+    on_stage(f"Finding steps ({runs} independent tries)" if runs > 1 else "Finding steps")
+    with ThreadPoolExecutor(max_workers=runs) as ex:
+        futs = [ex.submit(one_run) for _ in range(runs)]
+        results = []
+        for f in futs:
+            try:
+                results.append(f.result())
+            except Exception as e:  # one failed try is fine while another succeeded
+                print(f"[analyze] one segmentation try failed: {e}")
+    if not results:
+        raise RuntimeError("Every segmentation try failed")
+    pick = most_typical([r[0] for r in results])
+    rough, r_info = results[pick]
+    info.update(r_info)
+    info["tries"] = [len(r[0]) for r in results]
+    info["picked_try"] = pick
+    rough = enforce_max_len(rough)
+    info["after_max_len"] = len(rough)
     on_stage("Checking hand motion without an action")
     rough, added = cover_motion(rough, motion, frames, captions)
     info["actions_added_from_motion"] = added

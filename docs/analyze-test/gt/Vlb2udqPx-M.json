@@ -1,7 +1,7 @@
 {
  "video_id": "Vlb2udqPx-M",
  "title": "ORIGAMI JUMPING FROG (Traditional model) - Jo Nakashima",
- "source": "Claude v2 (2026-12-09): checkpoint steps from the fine key in gt/fine/, merging OpenAI and Gemini strengths. A step is a shape a camera can tell apart; fold-and-unfold creases are actions inside a manual-check step; long repeats on the other end or the back are their own step.",
+ "source": "Claude v3 (2026-12-09), built with docs/analyze-test/step-rules.md",
  "skip": [
   [
    0,
@@ -38,7 +38,7 @@
    "n": 2,
    "start": 48,
    "done": 94.5,
-   "title": "양끝에 기준선 만들기",
+   "title": "기준선 만들기",
    "check": "manual",
    "orientation_matters": false,
    "actions": [
@@ -63,7 +63,7 @@
      "text": "아래쪽 가로선 접었다 펴기"
     }
    ],
-   "note": "자막 'Fold and unfold', 'Repeat on the bottom'. 주름만 남아서 손으로 확인"
+   "note": "자막 'Fold and unfold', 'Repeat on the bottom'. 46초라 한 단계"
   },
   {
    "n": 3,
@@ -82,7 +82,7 @@
      "text": "아래쪽도 똑같이 모으기"
     }
    ],
-   "note": "자막 'Fold like a waterbomb base'"
+   "note": "자막 'Fold like a waterbomb base'. 위아래 합쳐 21초라 한 단계"
   },
   {
    "n": 4,
@@ -132,7 +132,7 @@
      "text": "날개 끝을 바깥으로 접기"
     }
    ],
-   "note": "앞다리와 같은 동작을 반대쪽에서"
+   "note": "앞다리+뒷다리 45초라 따로"
   },
   {
    "n": 6,
@@ -166,7 +166,7 @@
      "text": "오른쪽 변을 가운데 선까지 접기"
     },
     {
-     "t": 197,
+     "t": 193,
      "text": "왼쪽 변도 가운데 선까지 접기"
     }
    ],

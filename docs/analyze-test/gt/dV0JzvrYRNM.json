@@ -1,7 +1,7 @@
 {
  "video_id": "dV0JzvrYRNM",
  "title": "Origami Jumping Frog Tutorial (Classic Model) - Origami World",
- "source": "Claude v2 (2026-12-09): checkpoint steps from the fine key in gt/fine/, merging OpenAI and Gemini strengths. A step is a shape a camera can tell apart; fold-and-unfold creases are actions inside a manual-check step; long repeats on the other end or the back are their own step.",
+ "source": "Claude v3 (2026-12-09), built with docs/analyze-test/step-rules.md",
  "skip": [
   [
    0,
@@ -33,8 +33,8 @@
   {
    "n": 2,
    "start": 24,
-   "done": 82,
-   "title": "위아래 대각선 기준선 만들기",
+   "done": 52,
+   "title": "위쪽 대각선 기준선",
    "check": "manual",
    "orientation_matters": false,
    "actions": [
@@ -45,23 +45,34 @@
     {
      "t": 35,
      "text": "반대쪽 위 모서리도 접었다 펴기 (X)"
-    },
-    {
-     "t": 53,
-     "text": "아래쪽 모서리 하나 대각선으로 접었다 펴기"
-    },
-    {
-     "t": 65,
-     "text": "아래쪽 반대 모서리도 접었다 펴기 (X)"
     }
    ],
-   "note": "X 점선 그래픽 0:24, 0:53. 주름만 남음"
+   "note": "주름 구간이 91초라 위 X / 아래 X / 가로선으로 나눔"
   },
   {
    "n": 3,
+   "start": 53,
+   "done": 83,
+   "title": "아래쪽 대각선 기준선",
+   "check": "manual",
+   "orientation_matters": false,
+   "actions": [
+    {
+     "t": 53,
+     "text": "아래 모서리 하나 대각선으로 접었다 펴기"
+    },
+    {
+     "t": 65,
+     "text": "아래 반대 모서리도 접었다 펴기 (X)"
+    }
+   ],
+   "note": ""
+  },
+  {
+   "n": 4,
    "start": 84,
    "done": 115,
-   "title": "가로 기준선 만들기",
+   "title": "가로 기준선",
    "check": "manual",
    "orientation_matters": false,
    "actions": [
@@ -74,10 +85,10 @@
      "text": "아래쪽 가로선 접었다 펴기"
     }
    ],
-   "note": "1:28 가로 점선 두 줄 그래픽. 주름만 남음"
+   "note": "1:28 가로 점선 두 줄 그래픽"
   },
   {
-   "n": 4,
+   "n": 5,
    "start": 116,
    "done": 140.5,
    "title": "양끝을 물폭탄 기본형으로 모으기",
@@ -93,13 +104,13 @@
      "text": "아래쪽도 똑같이 모으기"
     }
    ],
-   "note": "2:14 다이아몬드"
+   "note": "위아래 합쳐 25초라 한 단계"
   },
   {
-   "n": 5,
+   "n": 6,
    "start": 141,
    "done": 178.5,
-   "title": "위쪽 날개 접기 (바람개비)",
+   "title": "앞다리 접기",
    "check": "camera",
    "orientation_matters": false,
    "actions": [
@@ -112,13 +123,13 @@
      "text": "날개 가장자리를 가운데로 접기"
     }
    ],
-   "note": ""
+   "note": "바람개비 모양"
   },
   {
-   "n": 6,
+   "n": 7,
    "start": 180,
    "done": 215.5,
-   "title": "아래쪽 날개 접기",
+   "title": "뒷다리 접기",
    "check": "camera",
    "orientation_matters": true,
    "actions": [
@@ -135,10 +146,10 @@
      "text": "날개 가장자리를 가운데로 접기"
     }
    ],
-   "note": "3:20 팔각 바람개비 모양"
+   "note": "3:20 팔각 바람개비 모양. 앞다리+뒷다리 73초라 따로"
   },
   {
-   "n": 7,
+   "n": 8,
    "start": 216,
    "done": 229.5,
    "title": "뒤집고 아래 올리기",
@@ -157,7 +168,7 @@
    "note": "3:39 가로 점선 그래픽"
   },
   {
-   "n": 8,
+   "n": 9,
    "start": 230,
    "done": 254.5,
    "title": "양옆을 가운데로 접기",
@@ -176,10 +187,10 @@
    "note": "3:51 V자 점선 그래픽"
   },
   {
-   "n": 9,
+   "n": 10,
    "start": 255,
    "done": 280,
-   "title": "아래를 접어 스프링 다리 만들기 (완성)",
+   "title": "몸통 접어 스프링 다리 만들기 (완성)",
    "check": "camera",
    "orientation_matters": false,
    "actions": [

@@ -1,7 +1,7 @@
 {
  "video_id": "FSijU52XJ7w",
  "title": "How to Make a Paper Crane (Origami) - Rob's World",
- "source": "Claude v2 (2026-12-09): checkpoint steps from the fine key in gt/fine/, merging OpenAI and Gemini strengths. A step is a shape a camera can tell apart; fold-and-unfold creases are actions inside a manual-check step; long repeats on the other end or the back are their own step.",
+ "source": "Claude v3 (2026-12-09), built with docs/analyze-test/step-rules.md",
  "skip": [
   [
    0,
@@ -23,43 +23,24 @@
   {
    "n": 1,
    "start": 73,
-   "done": 91,
-   "title": "가로로 반 접었다 펴기",
+   "done": 115,
+   "title": "기준선 만들기",
    "check": "manual",
    "orientation_matters": false,
    "actions": [
     {
      "t": 76,
-     "text": "가로로 반 접기"
+     "text": "가로로 반 접었다 펴기"
     },
     {
-     "t": 88,
-     "text": "다시 펴기"
+     "t": 91,
+     "text": "세로로 반 접었다 펴기"
     }
    ],
-   "note": ""
+   "note": "42초라 한 단계"
   },
   {
    "n": 2,
-   "start": 91,
-   "done": 115,
-   "title": "세로로 반 접었다 펴기",
-   "check": "manual",
-   "orientation_matters": false,
-   "actions": [
-    {
-     "t": 91,
-     "text": "세로로 반 접기"
-    },
-    {
-     "t": 105,
-     "text": "다시 펴기"
-    }
-   ],
-   "note": ""
-  },
-  {
-   "n": 3,
    "start": 116,
    "done": 126,
    "title": "대각선 따라 삼각형으로 접기",
@@ -74,7 +55,7 @@
    "note": ""
   },
   {
-   "n": 4,
+   "n": 3,
    "start": 129,
    "done": 152,
    "title": "오른쪽 모서리 안으로 넣어 접기",
@@ -90,19 +71,19 @@
      "text": "안으로 눌러 사각형 반쪽 만들기"
     }
    ],
-   "note": ""
+   "note": "오른쪽+왼쪽 43초라 따로"
   },
   {
-   "n": 5,
+   "n": 4,
    "start": 153,
    "done": 172,
    "title": "왼쪽도 넣어 접어 사각 기본형 만들기",
    "check": "camera",
-   "orientation_matters": false,
+   "orientation_matters": true,
    "actions": [
     {
      "t": 153,
-     "text": "뒤집어 왼쪽(반대편) 모서리도 들어 벌리기"
+     "text": "뒤집어 반대편 모서리도 들어 벌리기"
     },
     {
      "t": 162,
@@ -112,7 +93,7 @@
    "note": ""
   },
   {
-   "n": 6,
+   "n": 5,
    "start": 178,
    "done": 196,
    "title": "앞면 연 모양 접기",
@@ -131,9 +112,9 @@
    "note": ""
   },
   {
-   "n": 7,
+   "n": 6,
    "start": 196,
-   "done": 226,
+   "done": 225,
    "title": "뒷면 연 모양 접기",
    "check": "camera",
    "orientation_matters": true,
@@ -145,31 +126,16 @@
     {
      "t": 200,
      "text": "뒷면 양 변도 가운데 선에 맞춰 접기"
-    }
-   ],
-   "note": ""
-  },
-  {
-   "n": 8,
-   "start": 226,
-   "done": 240,
-   "title": "연 모양 펴서 다이아몬드로",
-   "check": "manual",
-   "orientation_matters": false,
-   "actions": [
-    {
-     "t": 226,
-     "text": "접은 양 변을 다시 펴기"
     },
     {
-     "t": 230,
-     "text": "위 삼각형도 펴서 주름만 남기기"
+     "t": 226,
+     "text": "접은 연 모양을 다시 펴서 다이아몬드로 (주름만 남김)"
     }
    ],
-   "note": ""
+   "note": "마지막 펴기는 이 단계 끝 동작. 확인은 펴기 전 연 모양으로"
   },
   {
-   "n": 9,
+   "n": 7,
    "start": 240,
    "done": 280,
    "title": "앞면 꽃잎 접기",
@@ -188,7 +154,7 @@
    "note": ""
   },
   {
-   "n": 10,
+   "n": 8,
    "start": 280,
    "done": 315,
    "title": "뒷면 꽃잎 접기 (학 기본형)",
@@ -207,7 +173,7 @@
    "note": ""
   },
   {
-   "n": 11,
+   "n": 9,
    "start": 319,
    "done": 365,
    "title": "아래 갈래 앞면 가늘게 접기",
@@ -226,7 +192,7 @@
    "note": ""
   },
   {
-   "n": 12,
+   "n": 10,
    "start": 365,
    "done": 388,
    "title": "아래 갈래 뒷면 가늘게 접기",
@@ -245,7 +211,7 @@
    "note": ""
   },
   {
-   "n": 13,
+   "n": 11,
    "start": 388,
    "done": 434,
    "title": "목 세우기 (안쪽 뒤집어 접기)",
@@ -260,7 +226,7 @@
    "note": ""
   },
   {
-   "n": 14,
+   "n": 12,
    "start": 434,
    "done": 463,
    "title": "꼬리 세우기 (안쪽 뒤집어 접기)",
@@ -275,7 +241,7 @@
    "note": "7:40 'It may not fold perfectly in half, this is fine.'"
   },
   {
-   "n": 15,
+   "n": 13,
    "start": 467,
    "done": 478,
    "title": "머리 꺾기",
@@ -290,7 +256,7 @@
    "note": ""
   },
   {
-   "n": 16,
+   "n": 14,
    "start": 480,
    "done": 490,
    "title": "날개 내리기 (완성)",

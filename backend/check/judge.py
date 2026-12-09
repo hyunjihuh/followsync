@@ -42,6 +42,9 @@ class FoldAssessment(BaseModel):
 
 STEP_PHASE_INSTRUCTIONS = (
     "Compare the paper in the webcam photo with the completed reference photo. "
+    "If a reference of the paper before this step is given, the step is the change between the two "
+    "references: choose completed only when that change is visible on the webcam paper, and never "
+    "when the webcam paper still matches the before reference. "
     "Choose completed only when both the overall outline and the visible crease pattern match. "
     "Allow for rotation, lift, and curl when the outline and crease pattern can still be compared. "
     "Choose wrong only when you can clearly see a wrong origami shape or misplaced fold that shows a mistake in this step. "
@@ -127,9 +130,13 @@ def _current_step_content(step, webcam):
     complete = _reference_image(urls[-1])
     if complete is None:
         return None
-
-    return [
-        {"type": "input_text", "text": f"Current step {step.index}: {step.title}"},
+    # The paper as this step begins. Without it the model calls the previous step's shape
+    # "completed" when the two look alike, and cannot tell which change this step adds.
+    before = _reference_image(urls[0]) if len(urls) > 1 else None
+    head = [{"type": "input_text", "text": f"Current step {step.index}: {step.title}"}]
+    if before is not None:
+        head += [{"type": "input_text", "text": "Reference: paper before this step"}, before]
+    return head + [
         {"type": "input_text", "text": "Reference: completed fold"},
         complete,
         {"type": "input_text", "text": "Webcam photo to judge"},

@@ -973,19 +973,19 @@ def merge_filler(steps: List[dict]) -> List[dict]:
     return out or steps
 
 
+DONE_TAIL_SEC = 0.5   # a segment ends this long after its done frame (1 s already shows the next fold starting)
+
+
 def normalize(steps: List[dict], duration: float) -> List[dict]:
-    """After refinement: keep order, make each segment loop from its start through its done frame.
-    end = next step's start (no gaps to jump over), but never before done_at + 1 s."""
+    """After refinement: keep order, make each segment loop from its start to 1 s after its done frame.
+    The loop stops at the done moment so the user does not copy the start of the next fold."""
     steps = sorted(steps, key=lambda s: s["start"])
     for i, s in enumerate(steps):
         if i and s["start"] < steps[i - 1]["done_at"]:
             s["start"] = steps[i - 1]["done_at"]
     for i, s in enumerate(steps):
         nxt = steps[i + 1]["start"] if i + 1 < len(steps) else None
-        end = s["end"] if nxt is None else (nxt if nxt - s["end"] < 6 else s["end"])
-        end = max(end, s["done_at"] + 1.0)
-        if nxt is not None:
-            end = min(end, max(nxt, s["done_at"] + 1.0))
+        end = s["done_at"] + DONE_TAIL_SEC
         s["end"] = round(min(end, duration), 1)
         s["start"] = round(s["start"], 1)
         s["done_at"] = round(min(max(s["done_at"], s["start"]), s["end"]), 1)
@@ -1019,8 +1019,9 @@ INTRO_SCHEMA = {
             "items": {
                 "type": "object",
                 "additionalProperties": False,
-                "required": ["index", "intro"],
-                "properties": {"index": {"type": "integer"}, "intro": {"type": "boolean"}},
+                "required": ["index", "starts_folded", "intro"],
+                "properties": {"index": {"type": "integer"}, "starts_folded": {"type": "boolean"},
+                               "intro": {"type": "boolean"}},
             },
         }
     },
@@ -1030,7 +1031,9 @@ INTRO_PROMPT = """These are the first steps found in a paper-folding tutorial, e
 For each step decide if it is intro rather than folding: showing or unfolding a finished model, showing the paper
 or its size, cutting or preparing the paper. A step is NOT intro if the hands fold, crease or fold-and-unfold the
 fresh sheet that the tutorial goes on to use, even a single guide crease.
-Return index and intro for every step given."""
+starts_folded: in the first frames of the step, is the paper already a folded shape or model (not a flat sheet,
+with or without crease lines)?
+Return index, starts_folded and intro for every step given."""
 
 INTRO_CHECK_STEPS = 2   # only the first steps can be intro
 
@@ -1054,7 +1057,9 @@ def drop_intro(steps: List[dict], frames: List[Frame]) -> List[dict]:
     except Exception as e:  # a failed check keeps the steps
         print(f"[analyze] intro check failed: {e}")
         return steps
-    intro = {a["index"] for a in ans if a.get("intro")}
+    # Tutorials begin from a flat sheet, so an opening step that starts on a folded model is the finished
+    # model being shown or opened: a direct visual check, steadier than the intro judgment alone.
+    intro = {a["index"] for a in ans if a.get("intro") or a.get("starts_folded")}
     # only a leading run of intro steps is dropped; folding never comes before the intro
     n = 0
     while n < len(head) and n in intro:

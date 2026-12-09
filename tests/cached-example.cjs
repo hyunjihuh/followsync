@@ -44,9 +44,9 @@ const assert = require("node:assert/strict");
     await page.locator(".step-button").nth(2).click();
     assert.match(
       await page.locator("#currentTitle").textContent(),
-      /Collapse into diamond base/,
+      /Fold bottom corner up to form the lower diagonal flap/,
     );
-    assert.equal(await page.evaluate(() => window.__savedPlayer.t), 86);
+    assert.equal(await page.evaluate(() => window.__savedPlayer.t), 72.5);
     assert.equal(
       await page
         .locator("#currentReference img")

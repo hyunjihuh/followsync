@@ -52,7 +52,7 @@ MAX_DONE_CANDIDATES = 10
 DONE_DETAIL = "high"    # done candidates at full 512 px so the model can see how much hands cover
 REFINE_CHUNK = 4
 # Pass 1.5: steps longer than this get a dense second look and are split if they hide several shapes.
-SPLIT_OVER_SEC = 60.0   # steps are checkpoints now (actions carry the detail), so only very long ones
+SPLIT_OVER_SEC = 40.0   # step rule: at most 40 s per step (docs/analyze-test/step-rules.md)
 SPLIT_MAX_FRAMES = 40
 # Gaps between steps longer than this get a dense look for skipped folds (often fold-and-unfold creases).
 GAP_OVER_SEC = 6.0
@@ -335,13 +335,26 @@ For each step, in order:
   fold-and-unfold, every turn-over and rotation, every squash or collapse. One action per crease or move.
   Here direction words are fine (they help the user follow the video).
 
-How big a step is:
-- A step ends at a stable shape worth checking. Actions that build one shape together can share a step:
-  e.g. several guide creases made one after another, or the same fold on both sides.
-- Never leave out an action because it was grouped: grouping only affects steps, every action is listed.
-- Checking, flattening, sharpening creases and adjusting are not actions or steps; leave them out.
-- Skip intros, outros, talking heads, materials lists and showing off the finished model.
-- Steps must not overlap and must be in time order. Each step at least {min_step:.0f} s, usually 15-60 s."""
+Rules for steps (the app loops each step's part of the video until the user finishes it, so steps must be
+short enough to follow):
+1. Range: the first step starts at the first fold of a fresh, flat sheet. Everything before is intro: showing
+   or unfolding a finished model, materials, paper size, cutting or preparing the paper. Everything after the
+   model is finished is outro: showing it off, greetings. None of these are steps or actions.
+2. One step = one new shape the camera can tell apart from the previous step's shape.
+   Turning over or rotating the paper is never a step on its own: make it the first action of the next step
+   and set orientation_matters for that step if the side or direction matters.
+   Checking, pressing, flattening, sharpening creases and adjusting are not actions or steps; leave them out.
+3. Fold-and-unfold moves that only leave creases (guide creases) that come one after another form one
+   "guide creases" step. When a shape is folded and then unfolded again to come back (e.g. a kite shape
+   folded and opened), the unfold is the last action of that step and done_at shows the shape before opening.
+4. Length: a step is at most 40 s. Only a step that is a single action with nowhere to split may be longer.
+   Split longer steps at an action boundary into as few steps as possible, preferring the place where the
+   position (top/bottom) or the kind of fold (diagonal/straight) changes.
+   The same fold repeated on the other side, the other end or the back: if both together take 30 s or less,
+   they are one step; if more, they are separate steps (e.g. front legs / back legs).
+   Check: about one step per 20-30 s of folding (a 4-minute video gives about 8-12 steps).
+5. Never leave out an action because it was grouped: grouping only affects steps, every action is listed.
+- Steps must not overlap and must be in time order. Each step at least {min_step:.0f} s, usually 15-40 s."""
 
 SPLIT_PROMPT = """One step of a paper-folding tutorial was marked as a single step, but it is long ({length:.0f} s),
 so it may contain several shape changes. Frames from this part of the video are below, about {interval:.1f} s apart.
@@ -350,7 +363,8 @@ Step as marked: "{title}" ({start:.0f}s-{end:.0f}s). Finished state: {goal}
 Paper at the start of this part: {prev_goal}
 
 Split it into sub-steps where the paper reaches a new stable shape worth checking from a photo. If it really is
-one shape, return exactly one sub-step covering the whole range.
+one shape, return exactly one sub-step covering the whole range. Each sub-step should be 40 s or shorter
+unless it is a single action. The same fold on the other side counts as one sub-step if both take 30 s or less.
 Whatever you decide about sub-steps, list every action the hands do (every fold, fold-and-unfold, turn-over,
 squash) in the sub-step it belongs to, with its start time, as described before. Checking, flattening and
 adjusting are not actions. Write goals that stay true if the paper is rotated, mirrored or turned over.
@@ -366,6 +380,8 @@ Next step after this stretch: "{next_title}"
 Does the paper get folded, creased or unfolded in this stretch? Fold-and-unfold to make a crease counts even if
 the paper looks flat again afterwards: look at the hands and for new crease lines. Turning over, talking,
 showing or adjusting alone does not count.
+If this stretch is at the start of the video, unfolding or showing a finished model, materials and cutting or
+preparing the paper are intro, not folding: only folds of the fresh sheet that the tutorial goes on to use count.
 Return the folding here as steps with the same fields as before (title, goal, start, end, done_at, flip_only,
 orientation_matters, actions), listing every action, times within {start:.0f}-{end:.0f} s.
 Return an empty list if nothing is folded here."""

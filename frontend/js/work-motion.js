@@ -52,13 +52,6 @@ function workspaceMoved(before, after) {
   return changed / pixels >= 0.015;
 }
 
-function hasHandInWorkArea(hands) {
-  // The center of the camera frame represents the area where the user handles the paper.
-  return hands.some(hand => hand.filter(({ x, y }) => (
-    x >= 0.2 && x <= 0.8 && y >= 0.2 && y <= 0.8
-  )).length >= 3);
-}
-
 export class WorkMotion {
   constructor(camera) {
     this.camera = camera;
@@ -96,10 +89,10 @@ export class WorkMotion {
       return 'loading';
     }
 
-    const videoTime = this.camera.video.currentTime;
+    const frameTime = this.camera.frameTime;
     if (this.previous && now - this.previous.at > MAX_FRAME_GAP_MS) this.reset();
-    if (this.previous?.videoTime === videoTime) return this.state;
-    if (!this.camera.drawWorkFrame(this.frame, 320)) {
+    if (this.previous?.frameTime === frameTime) return this.state;
+    if (!this.camera.drawFrame(this.frame, 320)) {
       this.reset();
       return 'waiting';
     }
@@ -116,7 +109,7 @@ export class WorkMotion {
     }
     this.preview.drawImage(this.frame, 0, 0, MOTION_WIDTH, MOTION_HEIGHT);
     const pixels = this.preview.getImageData(0, 0, MOTION_WIDTH, MOTION_HEIGHT).data;
-    this.previous = { videoTime, at: now };
+    this.previous = { frameTime, at: now };
     if (!this.motionReference) this.motionReference = { hands, pixels };
 
     // Compare with the last movement so gradual changes can accumulate across frames.
@@ -127,7 +120,7 @@ export class WorkMotion {
       this.hasMoved = true;
     }
     if (this.hasMoved) {
-      this.state = moved && hasHandInWorkArea(hands) ? 'working' : 'paused';
+      this.state = moved && hands.length > 0 ? 'working' : 'paused';
     }
     return this.state;
   }

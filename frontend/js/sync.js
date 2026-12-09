@@ -192,7 +192,7 @@ export class Sync {
   }
 
   _trackWork() {
-    if (!this.running || !this.opts.auto || !this.step || !this.camera.on || this.camera.calibrating) {
+    if (!this.running || !this.opts.auto || !this.step || !this.camera.on) {
       if (this._workState !== "idle") {
         this.resetChecks();
         if (this.running) this._showPlaybackStatus();
@@ -225,7 +225,7 @@ export class Sync {
     try {
       const result = await api.check(tutorialId, step.index, image, { mirrorOk: this.opts.mirrorOk });
       if (!this.running || !this.opts.auto || generation !== this._checkGeneration || step !== this.step
-          || !this.camera.on || this.camera.calibrating) return;
+          || !this.camera.on) return;
       const confirmed =
         result.completed && result.phase === "completed" && result.matched_step_index === step.index;
       this.hits = confirmed ? this.hits + 1 : 0;

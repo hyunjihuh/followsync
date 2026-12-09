@@ -44,7 +44,7 @@ STEP_PHASE_INSTRUCTIONS = (
     "Compare the paper in the webcam photo with the completed reference photo. "
     "Choose completed only when both the overall outline and the visible crease pattern match. "
     "Allow for rotation, lift, and curl when the outline and crease pattern can still be compared. "
-    "Choose wrong only when you can clearly see a misplaced or extra fold that shows a mistake in this step. "
+    "Choose wrong only when you can clearly see a wrong origami shape or misplaced fold that shows a mistake in this step. "
     "Choose uncertain when the fold may still be in progress or the visible evidence is insufficient "
     "to establish completion or a definite mistake."
 )

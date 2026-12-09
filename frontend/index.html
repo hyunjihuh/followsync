@@ -361,28 +361,6 @@
               </div>
               <p id="phoneStatus" class="camera-hint" role="status"></p>
               <div id="workStatus" class="work-status" role="status" hidden></div>
-              <canvas
-                id="matCalibrationFrame"
-                aria-label="Camera frame for selecting mat corners"
-                hidden
-              ></canvas>
-              <div class="mat-controls">
-                <button id="calibrateMat" class="outline" disabled>Calibrate mat</button>
-                <button id="clearMatCalibration" class="outline" hidden>Clear calibration</button>
-              </div>
-              <p id="matCalibrationStatus" class="camera-hint" role="status"></p>
-              <div id="matCalibration" class="mat-calibration" hidden>
-                <p id="matCalibrationInstructions" class="camera-hint" role="status"></p>
-                <div class="mat-size">
-                  <label>Mat width <input id="matWidth" type="number" min="0" step="any" value="1" /></label>
-                  <label>Mat height <input id="matHeight" type="number" min="0" step="any" value="1" /></label>
-                </div>
-                <div class="mat-controls">
-                  <button id="undoMatCorner" class="outline">Undo corner</button>
-                  <button id="cancelMatCalibration" class="outline">Cancel</button>
-                  <button id="saveMatCalibration" class="outline">Save calibration</button>
-                </div>
-              </div>
               <p id="cameraHint" class="camera-hint">
                 Your camera is off. You can still explore the tutorial.
               </p>

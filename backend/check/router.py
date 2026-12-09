@@ -26,10 +26,10 @@ def _load_step(req: CheckRequest):
 
 
 @router.post("/check", response_model=CheckResult)
-def check(req: CheckRequest, include_explanation: bool = True):
+def check(req: CheckRequest, include_explanation: bool = True, mirror_ok: bool = True):
     t, step = _load_step(req)
     try:
-        return judge.judge(t, step, req.image, include_explanation=include_explanation)
+        return judge.judge(t, step, req.image, include_explanation=include_explanation, mirror_ok=mirror_ok)
     except judge.InvalidFrame as e:
         raise HTTPException(422, str(e)) from e
     except Exception as e:  # keep the loop alive on API hiccups

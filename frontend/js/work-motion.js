@@ -4,6 +4,11 @@ const WRIST_AND_FINGERTIPS = [0, 4, 8, 12, 16, 20];
 const MAX_FRAME_GAP_MS = 500;
 const MOTION_WIDTH = 48;
 const MOTION_HEIGHT = 36;
+// Share of the frame a fingertip may move and still count as paused (developer panel).
+let handMoveLimit = 0.024;
+export function setHandMoveLimit(value) {
+  handMoveLimit = value;
+}
 
 async function createHandLandmarker() {
   const { FilesetResolver, HandLandmarker } = await import(`${MEDIAPIPE}/vision_bundle.mjs`);
@@ -25,7 +30,7 @@ function handsMoved(before, after) {
     if (swapped < sameOrder) after = [after[1], after[0]];
   }
   return after.some((hand, index) => WRIST_AND_FINGERTIPS.some(
-    point => distance(hand[point], before[index][point]) > 0.024,
+    point => distance(hand[point], before[index][point]) > handMoveLimit,
   ));
 }
 

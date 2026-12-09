@@ -35,9 +35,14 @@ function fixture(opts = {}) {
     pause() {
       this.playing = false;
     },
+    rate: 1,
+    setRate(r) {
+      this.rate = r;
+    },
   };
   const camera = { on: true, capture: () => "data:image/jpeg;base64,fixture" };
-  const sync = new Sync(player, camera, { workMotion: stillHands, ...opts });
+  // noticeSec: 0 keeps the older tests about moving on immediately; the notice has its own test.
+  const sync = new Sync(player, camera, { workMotion: stillHands, noticeSec: 0, ...opts });
   sync.setTutorial(tutorial);
   return { player, sync };
 }
@@ -146,4 +151,42 @@ test("manual navigation alone does not emit a successful completion check", () =
   sync.next();
   assert.equal(sync.cur, 1);
   assert.equal(checks, 0);
+});
+
+test("unfinished step slows down after slowAfter loops and returns to 1x on the next step", () => {
+  const { player, sync } = fixture({ slowAfter: 2, slowRate: 0.75 });
+  sync.start();
+  try {
+    player.current = 11;
+    sync._enforceLoop();
+    assert.equal(player.rate, 1);
+    player.current = 11;
+    sync._enforceLoop();
+    assert.equal(player.rate, 0.75);
+    sync.next();
+    assert.equal(player.rate, 1);
+  } finally {
+    sync.stop();
+  }
+});
+
+test("a completed step shows a notice and moves on after noticeSec; navigation cancels it", async () => {
+  const original = api.check;
+  api.check = async () => done(1);
+  const { sync } = fixture({ noticeSec: 0.05 });
+  sync.start();
+  try {
+    await pauseAndCheck(sync);
+    assert.equal(sync.cur, 0);
+    await new Promise((r) => setTimeout(r, 80));
+    assert.equal(sync.cur, 1);
+    sync.goTo(0);
+    await pauseAndCheck(sync);
+    sync.replay();
+    await new Promise((r) => setTimeout(r, 80));
+    assert.equal(sync.cur, 0);
+  } finally {
+    sync.stop();
+    api.check = original;
+  }
 });

@@ -21,7 +21,16 @@ export class Sync {
   constructor(player, camera, opts = {}) {
     this.player = player;
     this.camera = camera;
-    this.opts = { need: 1, auto: true, endBehavior: "loop", ...opts };
+    // slowAfter/slowRate: slow down after this many loops of an unfinished step.
+    // noticeSec: show "step N done" this long before moving on. mirrorOk: sent to the judge.
+    this.opts = {
+      need: 1, auto: true, endBehavior: "loop",
+      slowAfter: 3, slowRate: 0.75, noticeSec: 2, mirrorOk: true,
+      ...opts,
+    };
+    this.loops = 0; // loops of the current step since it started
+    this.slowed = false;
+    this._noticeTimer = null;
     this.workMotion = this.opts.workMotion ?? new WorkMotion(camera); // injectable for tests
     this.tutorial = null;
     this.cur = 0; // 0-based index into tutorial.steps
@@ -69,6 +78,7 @@ export class Sync {
 
   stop() {
     this.running = false;
+    this._cancelNotice();
     this.resetChecks();
     clearInterval(this._loopTimer);
     clearInterval(this._motionTimer);
@@ -78,6 +88,13 @@ export class Sync {
 
   goTo(i) {
     if (!this.tutorial?.steps.length) return;
+    this._cancelNotice();
+    this.loops = 0;
+    if (this.slowed) {
+      this.slowed = false;
+      this.player.setRate(1);
+      this.emit("rate", 1);
+    }
     this.cur = Math.max(0, Math.min(i, this.tutorial.steps.length - 1));
     this.resetChecks(); // navigation also invalidates a check for a replayed step
     this.player.seek(this.step.start);
@@ -128,8 +145,41 @@ export class Sync {
       if (this.opts.endBehavior === "pause") {
         this.player.seek(this.step.end);
         this.player.pause();
-      } else this.player.seek(this.step.start);
+      } else {
+        this.player.seek(this.step.start);
+        this._countLoop();
+      }
     }
+  }
+
+  // An unfinished step looped once more; slow down after opts.slowAfter loops.
+  _countLoop() {
+    if (!this.opts.auto || this._noticeTimer) return;
+    this.loops++;
+    const { slowAfter, slowRate } = this.opts;
+    if (!this.slowed && slowAfter > 0 && this.loops >= slowAfter && slowRate < 1) {
+      this.slowed = true;
+      this.player.setRate(slowRate);
+      this.emit("rate", slowRate);
+      this.emit("status", { state: "running", text: `천천히 재생 중 · ${slowRate}×` });
+    }
+  }
+
+  _cancelNotice() {
+    clearTimeout(this._noticeTimer);
+    this._noticeTimer = null;
+  }
+
+  // Completed: tell the user, then move on after opts.noticeSec.
+  _complete() {
+    const done = this.step.index;
+    const last = this.cur >= this.tutorial.steps.length - 1;
+    if (!this.opts.noticeSec || last) return this.next();
+    this.emit("status", { state: "running", text: `${done}단계 완료 → ${done + 1}단계로 이동해요` });
+    this._noticeTimer = setTimeout(() => {
+      this._noticeTimer = null;
+      if (this.running) this.next();
+    }, this.opts.noticeSec * 1000);
   }
 
   _setWorkState(state) {
@@ -158,7 +208,7 @@ export class Sync {
   }
 
   async _check() {
-    if (this.busy || this._checkedPause) return;
+    if (this.busy || this._checkedPause || this._noticeTimer) return;
     const image = this.camera.capture();
     if (!image) return;
     this.busy = true;
@@ -168,7 +218,7 @@ export class Sync {
     const generation = this._checkGeneration;
     this.emit("status", { state: "checking", text: "Checking your paper…" });
     try {
-      const result = await api.check(tutorialId, step.index, image);
+      const result = await api.check(tutorialId, step.index, image, { mirrorOk: this.opts.mirrorOk });
       if (!this.running || generation !== this._checkGeneration || step !== this.step) return;
       // A fresh frame may show motion before the next scheduled tracking sample.
       this._trackWork();
@@ -178,7 +228,7 @@ export class Sync {
       this.hits = confirmed ? this.hits + 1 : 0;
       this.emit("check", { result, hits: this.hits, step });
       if (this.hits >= this.opts.need) {
-        this.next();
+        this._complete();
         return;
       }
       let text = result.reason || "Waiting for a clear match";

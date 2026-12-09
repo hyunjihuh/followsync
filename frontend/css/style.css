@@ -1443,3 +1443,10 @@ img.icon {
   pointer-events: none;
   z-index: 2;
 }
+
+/* Developer panel (dev-settings.js) */
+.dev-dialog { width: min(520px, 92vw); }
+.dev-form { display: grid; gap: 10px; margin: 12px 0; }
+.dev-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 14px; }
+.dev-row input[type="number"], .dev-row select { width: 90px; }
+.dev-actions { display: flex; justify-content: flex-end; }

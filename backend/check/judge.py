@@ -71,8 +71,9 @@ MIRROR_STRICT = (
 )
 
 
-def _phase_question(step: Step) -> dict:
-    extra = MIRROR_STRICT if getattr(step, "orientation_matters", False) else MIRROR_OK
+def _phase_question(step: Step, mirror_ok: bool = True) -> dict:
+    strict = not mirror_ok or getattr(step, "orientation_matters", False)
+    extra = MIRROR_STRICT if strict else MIRROR_OK
     return {**STEP_PHASE_QUESTION, "instructions": STEP_PHASE_QUESTION["instructions"] + "\n" + extra}
 
 
@@ -184,7 +185,8 @@ def _mock(tutorial, step):
     )
 
 
-def judge(tutorial: Tutorial, step: Step, image_data_url: str, *, include_explanation: bool = True) -> CheckResult:
+def judge(tutorial: Tutorial, step: Step, image_data_url: str, *, include_explanation: bool = True,
+          mirror_ok: bool = True) -> CheckResult:
     if config.MOCK:
         return _mock(tutorial, step)
 
@@ -197,7 +199,7 @@ def judge(tutorial: Tutorial, step: Step, image_data_url: str, *, include_explan
     response = _client().decisions.create(
         model=config.CHECK_MODEL,
         input=[{"role": "user", "content": content}],
-        questions=[_phase_question(step)],
+        questions=[_phase_question(step, mirror_ok)],
     )
     answer = response.answers[0] if len(response.answers) == 1 else None
     if (answer is None or answer.name != STEP_PHASE_QUESTION["name"]

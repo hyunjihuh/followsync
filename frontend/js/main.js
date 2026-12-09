@@ -5,6 +5,8 @@ import { Camera } from "./camera.js";
 import { bindMatCalibration } from "./calibration.js";
 import { bindPhonePairing } from "./phone-pairing.js";
 import { Sync } from "./sync.js";
+import { bindDevPanel } from "./dev-settings.js";
+import { setHandMoveLimit } from "./work-motion.js";
 import * as ui from "./ui.js";
 const $ = (id) => document.getElementById(id);
 const player = new Player("player");
@@ -62,11 +64,29 @@ sync
     ui.setStatus(state, text);
     ui.setSession(sync.running);
   });
+let devValues = { mask: true };
+const devPanel = bindDevPanel((values) => {
+  devValues = values;
+  Object.assign(sync.opts, {
+    need: values.need,
+    slowAfter: values.slowAfter,
+    slowRate: values.slowRate,
+    noticeSec: values.noticeSec,
+    mirrorOk: values.mirrorOk,
+  });
+  setHandMoveLimit(values.handMove);
+  placeMask();
+});
+$("openDev").onclick = () => devPanel.open();
+sync.on("rate", (rate) => {
+  if ($("rate")) $("rate").value = String(rate);
+});
+
 // Hide the tutorial's on-screen diagram. mask is [x, y, w, h] as fractions of the video
 // frame; YouTube letterboxes a 16:9 video inside the host, so map to that frame first.
 function placeMask() {
   const el = $("videoMask");
-  const m = tutorial?.mask;
+  const m = devValues.mask ? tutorial?.mask : null;
   if (!el || !m || m.length !== 4 || !$("playerEmpty").hidden) {
     if (el) el.hidden = true;
     return;

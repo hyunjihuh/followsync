@@ -28,8 +28,8 @@ export const api = {
   analyzeStatus: (videoId) =>
     fetch(`/api/analyze/status/${videoId}`).then((r) => r.json()),
   /** @returns {Promise<CheckResult>} */
-  check: (tutorialId, stepIndex, image) =>
-    post("/api/check?include_explanation=false", {
+  check: (tutorialId, stepIndex, image, { mirrorOk = true } = {}) =>
+    post(`/api/check?include_explanation=false&mirror_ok=${mirrorOk}`, {
       tutorial_id: tutorialId,
       step_index: stepIndex,
       image,

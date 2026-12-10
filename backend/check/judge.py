@@ -24,14 +24,12 @@ class FoldAssessment(BaseModel):
 
 
 STEP_PHASE_INSTRUCTIONS = (
-    "Compare the paper in the webcam photo with the completed reference photo. "
-    "If a reference of the paper before this step is given, the step is the change between the two "
-    "references: choose completed only when that change is visible on the webcam paper, and never "
-    "when the webcam paper still matches the before reference. "
+    "Compare the paper in the webcam photo with the paper in the reference photo. "
+    "Compare the overall outline and the visible crease pattern. "
     "Choose completed only when both the overall outline and the visible crease pattern match. "
     "Allow for rotation, lift, and curl when the outline and crease pattern can still be compared. "
     "Choose wrong only when you can clearly see a wrong origami shape or misplaced fold that shows a mistake in this step. "
-    "Choose uncertain when the fold may still be in progress or the visible evidence is insufficient "
+    "Choose uncertain when the visible evidence is insufficient "
     "to establish completion or a definite mistake."
 )
 

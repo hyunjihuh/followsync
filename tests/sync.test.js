@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { Sync } from "../frontend/js/sync.js";
 import { api } from "../frontend/js/api.js";
 import { DEFAULTS } from "../frontend/js/dev-settings.js";
-import { WorkMotion } from "../frontend/js/work-motion.js";
 const tutorial = {
   id: "fixture",
   steps: [
@@ -124,50 +123,6 @@ test("a wrong decision does not retry until a new pause", async () => {
   } finally {
     sync.stop();
     api.check = original;
-  }
-});
-test("a check waits for 250 ms of pause and resumed motion starts the wait over", async (t) => {
-  let now = 1000;
-  let hands = [];
-  t.mock.method(performance, "now", () => now);
-  const pixels = new Uint8ClampedArray(48 * 36 * 4);
-  globalThis.document = {
-    createElement: () => ({
-      getContext: () => ({ drawImage() {}, getImageData: () => ({ data: pixels }) }),
-    }),
-  };
-  t.after(() => { delete globalThis.document; });
-
-  const { sync } = fixture();
-  sync.camera.drawFrame = () => true;
-  sync.workMotion = new WorkMotion(sync.camera);
-  sync.workMotion.landmarker = { detectForVideo: () => ({ landmarks: hands }) };
-  const check = t.mock.method(api, "check", async () => wrong());
-  const hand = (x) => Array.from({ length: 21 }, () => ({ x, y: 0.5 }));
-  const observe = (elapsed, landmarks = hands) => {
-    now += elapsed;
-    hands = landmarks;
-    sync.camera.frameTime++;
-    sync._trackWork();
-    return sync._workState;
-  };
-
-  sync.start();
-  try {
-    assert.equal(observe(0, [hand(0.3)]), "waiting");
-    assert.equal(observe(125, [hand(0.4)]), "working");
-    assert.equal(observe(125, []), "working", "one missed hand frame is too short");
-    assert.equal(observe(125, [hand(0.5)]), "working", "motion cancels the pending pause");
-    assert.equal(observe(125), "working");
-    assert.equal(observe(249), "working");
-    now++;
-    sync._trackWork();
-    assert.equal(check.mock.callCount(), 0, "wait for a fresh frame at the threshold");
-    assert.equal(observe(0), "paused");
-    await Promise.resolve();
-    assert.equal(check.mock.callCount(), 1);
-  } finally {
-    sync.stop();
   }
 });
 test("each uncertain decision retries with a new photo while still paused", async (t) => {

@@ -18,33 +18,8 @@
         /><strong>FollowSync</strong><span class="header-divider"></span
         ><span id="tutorialTitle">Your workspace</span>
       </div>
-      <div class="playback-mode">
-        <span id="behaviorLabel">When a step is incomplete</span>
-        <div class="segmented" role="group" aria-labelledby="behaviorLabel">
-          <button id="loopMode" aria-pressed="true" class="selected">
-            <img
-              class="icon"
-              src="assets/icons/loop.png"
-              alt=""
-              aria-hidden="true"
-            />Loop step</button
-          ><button id="holdMode" aria-pressed="false">
-            <img
-              class="icon"
-              src="assets/icons/pause.png"
-              alt=""
-              aria-hidden="true"
-            />Pause
-          </button>
-        </div>
-      </div>
       <div class="header-actions">
-        <label class="switch-label" for="auto"
-          >Auto check<input
-            id="auto"
-            type="checkbox"
-            role="switch"
-            checked /><span class="switch-track"></span></label
+        <span class="guide-state" id="guideState">Auto guide on</span
         ><span class="header-divider"></span
         ><button id="start" class="outline" disabled>
           <img
@@ -52,7 +27,7 @@
             src="assets/icons/play.png"
             alt=""
             aria-hidden="true"
-          /><span>Start session</span></button
+          /><span>Start following</span></button
         ><button
           id="settings"
           class="icon-button"
@@ -95,20 +70,7 @@
             alt=""
             aria-hidden="true"
           /><span>Log</span></button
-        ><span class="rail-spacer"></span
-        ><button
-          id="railSettings"
-          class="icon-button"
-          aria-label="Settings"
-          title="Settings"
         >
-          <img
-            class="icon"
-            src="assets/icons/settings.png"
-            alt=""
-            aria-hidden="true"
-          />
-        </button>
       </nav>
       <div class="workspace">
         <form id="analyzeForm" class="source-bar">
@@ -178,12 +140,13 @@
                         src="assets/icons/back.png"
                         alt=""
                         aria-hidden="true"
-                      /></button
+                      /><span>Previous step</span></button
                     ><button
                       id="playPause"
-                      class="icon-button"
-                      aria-label="Play video"
-                      title="Play video"
+                      class="playback-control"
+                      hidden
+                      aria-label="Resume"
+                      title="Resume"
                       disabled
                     >
                       <img
@@ -191,12 +154,12 @@
                         src="assets/icons/play.png"
                         alt=""
                         aria-hidden="true"
-                      /></button
+                      /><span>Resume</span></button
                     ><button
                       id="replay"
                       class="icon-button"
-                      aria-label="Replay current step"
-                      title="Replay current step"
+                      aria-label="Replay step"
+                      title="Replay step"
                       disabled
                     >
                       <img
@@ -204,12 +167,12 @@
                         src="assets/icons/replay.png"
                         alt=""
                         aria-hidden="true"
-                      /></button
+                      /><span>Replay step</span></button
                     ><button
                       id="next"
                       class="icon-button"
-                      aria-label="Next step"
-                      title="Next step"
+                      aria-label="Skip step"
+                      title="Skip step"
                       disabled
                     >
                       <img
@@ -217,7 +180,7 @@
                         src="assets/icons/next.png"
                         alt=""
                         aria-hidden="true"
-                      /></button
+                      /><span>Skip step</span></button
                     ><span id="videoTime" class="video-time"
                       >00:00 / 00:00</span
                     >
@@ -259,6 +222,14 @@
                     </button>
                   </div>
                 </div>
+              </div>
+            </div>
+            <div class="interaction-actions" id="interactionActions" hidden>
+              <span id="interactionHint"></span>
+              <div class="interaction-buttons">
+                <button type="button" id="stayStep" class="outline" hidden>Stay on this step</button>
+                <button type="button" id="undoAdvance" class="outline" hidden>I’m not done yet</button>
+                <button type="button" id="resumeGuide" class="outline" hidden>Resume auto guide</button>
               </div>
             </div>
             <section class="timeline-panel">
@@ -399,20 +370,19 @@
         <h2>Session settings</h2>
         <button id="closeSettings" class="text-button">Close</button>
       </div>
-      <p>
-        Choose what happens at the end of an unfinished step using the controls
-        at the top.
-      </p>
+      <label class="switch-label" for="auto">Auto guide
+        <input id="auto" type="checkbox" role="switch" checked><span class="switch-track"></span>
+      </label>
+      <p class="settings-note">On: check your fold, repeat unfinished steps and advance when complete. Off: ordinary manual playback, without automatic checks, looping or speed changes. Turning it back on returns to the selected step’s start.</p>
       <label class="switch-label settings-mirror"
         >Mirror camera preview<input type="checkbox" id="mirrorCamera" checked
       /></label>
       <p class="settings-note">
-        Auto check uses the connected camera or phone. A check runs each time
-        your hands pause, and one completed check advances to the next step. You can always use the previous, replay, and
-        next controls.
+        Auto guide uses the connected camera or phone. A check runs when
+        your hands pause. Completion is announced before the next step. Pause stops both video and checks. Replay protects your review until you choose Resume auto guide. Skip step does not mark a fold complete.
       </p>
       <button type="button" id="openDev" class="text-button">Developer settings</button>
     </dialog>
-    <script type="module" src="js/main.js?v=checking-status"></script>
+    <script type="module" src="js/main.js?v=interaction-controls-1210"></script>
   </body>
 </html>

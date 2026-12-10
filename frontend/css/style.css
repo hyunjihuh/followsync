@@ -1455,3 +1455,30 @@ img.icon {
 .dev-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 14px; }
 .dev-row input[type="number"], .dev-row select { width: 90px; }
 .dev-actions { display: flex; justify-content: flex-end; }
+
+/* Interaction controls: one pause lifecycle, contextual recovery, no mode selector. */
+[hidden] { display: none !important; }
+.app-header { display: flex; justify-content: space-between; gap: 20px; }
+.app-header .brand { min-width: 0; flex: 1; }
+.guide-state { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.playback-control { min-width: 100px; }
+.interaction-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+.interaction-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.step-progress[data-check-state="skipped"] { color: var(--muted); border: 1px dashed var(--border); }
+@media (max-width: 768px) {
+  .app-header { flex-wrap: wrap; height: auto; min-height: var(--header); }
+  .header-actions { flex-wrap: wrap; }
+  .interaction-actions { align-items: flex-start; flex-direction: column; }
+  .transport-row, .transport-actions { flex-wrap: wrap; }
+}
+/* Compact transport icons keep clear labels in tooltips and accessibility text. */
+.transport .icon-button span { display: none; }
+.transport-actions { justify-content: flex-start; }
+.transport .playback-control { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 90px; flex-shrink: 0; padding: 6px 10px; }
+.transport .icon-button { flex-shrink: 0; }
+.video-time { white-space: nowrap; }
+@media (max-width: 600px) {
+  .transport-actions { gap: 4px; }
+  .transport .playback-control { min-width: 70px; padding: 5px 7px; font-size: 11px; }
+  .video-time { margin-left: 2px; }
+}

@@ -129,7 +129,7 @@ export function renderSteps(
   }
 }
 // A single presentation hook for the future checkpoint integration.
-export function updateStepChecks(completed, previewPlayed = null) {
+export function updateStepChecks(completed, previewPlayed = null, skipped = new Set()) {
   $("steps")
     .querySelectorAll(".step-progress")
     .forEach((box) => {
@@ -141,16 +141,16 @@ export function updateStepChecks(completed, previewPlayed = null) {
         ? "Checkpoint confirmed"
         : played
           ? "Reached end · preview check"
-          : "Not checked";
+          : skipped.has(index) ? "Skipped · Not confirmed" : "Not checked";
       box.classList.toggle("step-check", checked);
       box.dataset.checkState = confirmed
         ? "confirmed"
         : played
           ? "played"
-          : "empty";
+          : skipped.has(index) ? "skipped" : "empty";
       box.setAttribute("aria-label", label);
       box.title = label;
-      box.innerHTML = checked ? icon("check") : "";
+      box.innerHTML = checked ? icon("check") : skipped.has(index) ? "–" : "";
     });
 }
 export function updateTime(time, duration, tutorial) {
@@ -178,29 +178,39 @@ export function setStatus(state, text) {
   $("statusText").textContent = text;
 }
 export function setSession(running) {
-  $("start").innerHTML =
-    `${icon(running ? "stop" : "play")}<span>${running ? "Stop session" : "Start session"}</span>`;
+  // Playback and guidance use the same Pause / Resume control.
+  setPlaying(running);
 }
 export function setPlaying(playing) {
-  $("playPause").innerHTML = icon(playing ? "pause" : "play");
-  $("playPause").setAttribute(
-    "aria-label",
-    playing ? "Pause video" : "Play video",
-  );
-  $("playPause").title = playing ? "Pause video" : "Play video";
+  const label = playing ? "Pause" : "Resume";
+  $("playPause").innerHTML = `${icon(playing ? "pause" : "play")}<span>${label}</span>`;
+  $("playPause").setAttribute("aria-label", label);
+  $("playPause").title = label;
+}
+export function setControls(state) {
+  $("start").hidden = state.started && !state.finished;
+  $("start").innerHTML = `${icon("play")}<span>${state.finished ? "Start again" : "Start following"}</span>`;
+  $("playPause").hidden = !state.started || state.finished;
+  setPlaying(state.running);
+  $("guideState").textContent = state.auto ? "Auto guide on" : "Manual playback";
+  $("stayStep").hidden = !state.notice;
+  $("undoAdvance").hidden = !state.canUndo;
+  $("resumeGuide").hidden = !(state.auto && state.reviewing);
+  $("interactionActions").hidden = !(state.notice || state.canUndo || (state.auto && state.reviewing));
+  $("interactionHint").textContent = state.notice ? "Moving on shortly" : state.reviewing ? "Review at your own pace · Auto advance is paused" : "Moved on too soon?";
 }
 export function setCamera(on) {
   $("cameraEmpty").hidden = on;
   $("cameraState").classList.toggle("on", on);
   $("cameraState").innerHTML = `<i></i>${on ? "Live" : "Off"}`;
   $("camOn").innerHTML =
-    `${icon(on ? "camera-off" : "camera")}<span>${on ? "Disconnect" : "Connect"}</span>`;
+    `${icon(on ? "camera-off" : "camera")}<span>${on ? "Disconnect" : "Connect camera"}</span>`;
   $("camOn").setAttribute(
     "aria-label",
-    on ? "Turn camera off" : "Turn camera on",
+    on ? "Disconnect camera" : "Connect camera",
   );
   $("cameraHint").textContent = on
-    ? "Keep your work visible. Move your hands aside briefly at each checkpoint."
+    ? "Keep the paper visible. A brief pause in your work triggers a check."
     : "Your camera is off. You can still explore the tutorial.";
 }
 const rows = [];
@@ -222,9 +232,9 @@ const workLabels = {
   loading: "Loading hand tracking…",
   waiting: "Waiting for movement",
   working: "Working",
-  paused: "Paused",
+  paused: "Work paused",
   checking: "Checking",
-  unavailable: "Hand tracking unavailable · use Next to continue",
+  unavailable: "Hand tracking unavailable · use Skip step to continue",
 };
 
 export function setWorkStatus(state) {

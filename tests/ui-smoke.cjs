@@ -85,6 +85,11 @@ const path = require("node:path");
     await page.locator("#overlayNumber").textContent(),
     "Step 03 / 07",
   );
+  // Manual playback does not require camera permission. Auto guide lives in Settings.
+  assert.equal(await page.locator("#loopMode, #holdMode, #railSettings").count(), 0);
+  await page.locator("#settings").click();
+  await page.locator("#auto").uncheck();
+  await page.getByRole("button", { name: "Close", exact: true }).click();
   await page.locator("#start").click();
   await page.waitForTimeout(300);
   assert.equal(
@@ -115,16 +120,11 @@ const path = require("node:path");
     await page.locator("#checkDisplayLabel").textContent(),
     "Checkpoint checks",
   );
-  await page.locator("#holdMode").click();
-  await page.evaluate(() => {
-    window.__testPlayer.t = 89;
-  });
-  await page.waitForTimeout(350);
-  assert.equal(await page.evaluate(() => window.__testPlayer.t), 87);
+  assert.equal(await page.evaluate(() => window.__testPlayer.t), 87, "manual playback is not forced to loop");
+  await page.locator("#playPause").click();
   assert.equal(await page.evaluate(() => window.__testPlayer.state), 2);
-  await page.locator("#loopMode").click();
-  await page.waitForTimeout(100);
-  assert.equal(await page.evaluate(() => window.__testPlayer.t), 58);
+  await page.locator("#playPause").click();
+  assert.equal(await page.evaluate(() => window.__testPlayer.t), 87, "resume preserves position");
   assert.equal(await page.evaluate(() => window.__testPlayer.state), 1);
   await page
     .locator("#rate")
@@ -133,7 +133,7 @@ const path = require("node:path");
   assert.equal(await page.evaluate(() => window.__testPlayer.rate), 0.75);
   await page.locator("#mute").click();
   assert.equal(await page.evaluate(() => window.__testPlayer.muted), true);
-  await page.locator("#start").click();
+  await page.locator("#playPause").click();
   await page.locator("#settings").click();
   assert.equal(
     await page.locator("#settingsDialog").evaluate((el) => el.open),
@@ -179,22 +179,12 @@ const path = require("node:path");
       true,
       `no page overflow at ${width}`,
     );
-    const rects = await page.evaluate(() => {
-      const a = document.querySelector(".brand").getBoundingClientRect(),
-        b = document.querySelector(".playback-mode").getBoundingClientRect(),
-        c = document.querySelector(".header-actions").getBoundingClientRect();
-      return {
-        brand: { right: a.right, bottom: a.bottom },
-        toggle: { left: b.left, right: b.right, top: b.top },
-        actions: { left: c.left, bottom: c.bottom },
-      };
+    const collision = await page.evaluate(() => {
+      const a = document.querySelector(".brand").getBoundingClientRect();
+      const b = document.querySelector(".header-actions").getBoundingClientRect();
+      return a.right > b.left && a.top < b.bottom && b.top < a.bottom;
     });
-    assert.ok(
-      rects.toggle.top >= Math.max(rects.brand.bottom, rects.actions.bottom) ||
-        (rects.toggle.left >= rects.brand.right &&
-          rects.toggle.right <= rects.actions.left),
-      `header doesn't collide at ${width}`,
-    );
+    assert.equal(collision, false, `header does not collide at ${width}`);
     await page.screenshot({
       path: path.join(out, `width-${width}.png`),
       fullPage: true,
@@ -232,7 +222,7 @@ const path = require("node:path");
     "paused selection never checks a segment",
   );
   console.log(
-    "PASS: analysis, step navigation, loop / hold, replay on mode change, speed, mute, settings, camera error, failure recovery, responsive layout; no JS errors.",
+    "PASS: analysis, step navigation, manual playback, unified pause / resume, speed, mute, settings, camera error, failure recovery, responsive layout; no JS errors.",
   );
   await browser.close();
 })().catch((error) => {

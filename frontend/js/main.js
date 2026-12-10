@@ -3,10 +3,10 @@ import { api } from "./api.js";
 import { Player } from "./player.js";
 import { Camera } from "./camera.js";
 import { bindPhonePairing } from "./phone-pairing.js";
-import { Sync } from "./sync.js?v=checking-status";
+import { Sync } from "./sync.js?v=interaction-controls-1210";
 import { bindDevPanel } from "./dev-settings.js";
 import { setHandMoveLimit } from "./work-motion.js";
-import * as ui from "./ui.js?v=checking-status";
+import * as ui from "./ui.js?v=interaction-controls-1210";
 const $ = (id) => document.getElementById(id);
 const player = new Player("player");
 const camera = new Camera($("cam"), $("phonePreview"));
@@ -14,6 +14,7 @@ const camera = new Camera($("cam"), $("phonePreview"));
 const sync = new Sync(player, camera, { need: 1 });
 const endPhonePairing = bindPhonePairing(camera, (on) => {
   sync.resetChecks();
+  if (!on && sync.running && sync.opts.auto) sync.pause("Camera disconnected · Reconnect, then choose Resume.");
   ui.setCamera(on);
 });
 let tutorial = null;
@@ -24,6 +25,7 @@ let loadVersion = 0;
 const CHECK_DISPLAY_SOURCE = "checkpoint";
 const completed = new Set();
 const played = new Set();
+const skipped = new Set();
 const previewChecks = () =>
   CHECK_DISPLAY_SOURCE === "playback-preview" ? played : null;
 const controls = [
@@ -37,16 +39,16 @@ const controls = [
   "mute",
 ];
 const enable = (on) => controls.forEach((id) => ($(id).disabled = !on));
-const render = () =>
-  ui.renderSteps(
-    tutorial,
-    sync.cur,
-    (i) => sync.goTo(i),
-    completed,
-    previewChecks(),
-  );
+const render = () => {
+  ui.renderSteps(tutorial, sync.cur, (i) => sync.goTo(i), completed, previewChecks());
+  ui.updateStepChecks(completed, previewChecks(), skipped);
+};
 sync
   .on("step", render)
+  .on("controls", ui.setControls)
+  .on("skip", ({ index }) => { if (!completed.has(index)) skipped.add(index); render(); })
+  .on("revoke", ({ index }) => { completed.delete(index); skipped.delete(index); render(); })
+  .on("restart", () => { completed.clear(); skipped.clear(); render(); })
   .on("segment-end", ({ step }) => markFinishedPlayback(step, player.time()))
   .on("motion", ui.setWorkStatus)
   .on("check", (data) => {
@@ -111,6 +113,7 @@ async function openTutorial(nextTutorial, version) {
   $("videoMask").hidden = true;
   analyzed = false;
   completed.clear();
+  skipped.clear();
   played.clear();
   ui.resetLog();
   sync.setTutorial(tutorial);
@@ -184,39 +187,17 @@ $("analyzeForm").onsubmit = async (e) => {
     $("analyze").textContent = "Analyze";
   }
 };
-$("start").onclick = () => (sync.running ? sync.stop() : sync.start());
+$("start").onclick = () => sync.start();
 $("back").onclick = () => sync.back();
-$("replay").onclick = () => {
-  sync.replay();
-  player.play();
-};
+$("replay").onclick = () => sync.replay();
 $("next").onclick = () => sync.next();
 $("auto").onchange = (e) => sync.setAuto(e.target.checked);
-function setBehavior(behavior) {
-  sync.opts.endBehavior = behavior;
-  for (const [id, value] of [
-    ["loopMode", "loop"],
-    ["holdMode", "pause"],
-  ]) {
-    $(id).classList.toggle("selected", behavior === value);
-    $(id).setAttribute("aria-pressed", String(behavior === value));
-  }
-  if (
-    sync.running &&
-    behavior === "loop" &&
-    player.time() >= sync.step.end - 0.25
-  ) {
-    sync.replay();
-    player.play();
-  }
-}
-$("loopMode").onclick = () => setBehavior("loop");
-$("holdMode").onclick = () => setBehavior("pause");
-$("playPause").onclick = () =>
-  player.isPlaying() ? player.pause() : player.play();
-$("seek").oninput = (e) =>
-  player.seek((Number(e.target.value) / 100) * player.duration());
-$("rate").onchange = (e) => player.setRate(Number(e.target.value));
+$("stayStep").onclick = () => sync.stay();
+$("undoAdvance").onclick = () => sync.undoAdvance();
+$("resumeGuide").onclick = () => sync.resumeGuide();
+$("playPause").onclick = () => sync.running ? sync.pause() : sync.start();
+$("seek").oninput = (e) => sync.seek((Number(e.target.value) / 100) * player.duration());
+$("rate").onchange = (e) => sync.setRate(Number(e.target.value));
 $("mute").onclick = () => {
   player.toggleMute();
   $("mute").setAttribute(
@@ -263,6 +244,7 @@ async function startCamera() {
     camera.stream?.getVideoTracks().forEach((track) =>
       track.addEventListener("ended", () => {
         camera.stop();
+        if (sync.running && sync.opts.auto) sync.pause("Camera disconnected · Reconnect, then choose Resume.");
         ui.setCamera(false);
       }),
     );
@@ -311,7 +293,7 @@ for (const [id, target] of [
     $(target).scrollIntoView({ block: "nearest", behavior: "smooth" });
   };
 }
-$("settings").onclick = $("railSettings").onclick = () =>
+$("settings").onclick = () =>
   $("settingsDialog").showModal();
 $("closeSettings").onclick = () => $("settingsDialog").close();
 $("settingsDialog").onclick = (e) => {
@@ -347,7 +329,8 @@ setInterval(() => {
     tutorial,
   );
   const playing = player.isPlaying();
-  ui.setPlaying(playing);
+  // The unified control follows session state, not transient buffering or segment holds.
+  if (sync.running && sync.opts.auto && !camera.on) sync.pause("Camera disconnected · Reconnect, then choose Resume.");
   markFinishedPlayback(sync.step, player.time());
 }, 250);
 let resizeTimer;
@@ -356,6 +339,9 @@ window.addEventListener("resize", () => {
   resizeTimer = setTimeout(() => {
     if (tutorial) render();
   }, 150);
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && sync.running) sync.pause("Paused · Choose Resume when you return.");
 });
 window.addEventListener("pagehide", () => {
   sync.stop();

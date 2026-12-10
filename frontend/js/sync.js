@@ -25,18 +25,25 @@ export class Sync {
     // slowAfter/slowRate: slow down after this many loops of an unfinished step.
     // noticeSec: show "step N done" this long before moving on. mirrorOk: sent to the judge.
     this.opts = {
-      need: 1, auto: true, endBehavior: "loop",
+      need: 1, auto: true,
       slowAfter: 2, slowRate: 0.75, noticeSec: 2, mirrorOk: true,
       ...opts,
     };
     this.loops = 0; // loops of the current step since it started
     this.slowed = false;
     this._noticeTimer = null;
+    this._holdingForNotice = false;
     this.workMotion = this.opts.workMotion ?? new WorkMotion(camera); // injectable for tests
     this.tutorial = null;
     this.cur = 0; // 0-based index into tutorial.steps
     this.hits = 0; // consecutive "completed" answers
     this.running = false;
+    this.started = false;
+    this.finished = false;
+    this.reviewLocked = false;
+    this._lastAdvance = null;
+    this._manualRate = false;
+    this._rate = 1;
     this.handlers = {};
     this._loopTimer = null;
     this._motionTimer = null;
@@ -66,64 +73,183 @@ export class Sync {
 
   setTutorial(t) {
     this.stop();
+    this._resetPlayback();
     this.tutorial = t;
     this.cur = 0;
     this.emit("step", { index: this.cur, step: this.step });
   }
 
+  // Pause/resume shares one lifecycle for the video, checks and transition timer.
   start() {
-    if (this.running || !this.step) return;
+    if (this.running || !this.step) return false;
+    if (this.opts.auto && !this.camera.on) {
+      this.emit("status", { state: "idle", text: "Connect a camera to start auto guide, or turn it off in Settings." });
+      return false;
+    }
+    if (this.finished) {
+      this.finished = false;
+      this.started = false;
+      this.cur = 0;
+      this.reviewLocked = false;
+      this._lastAdvance = null;
+      this._resetPlayback();
+      this.emit("restart", {});
+      this.emit("step", { index: this.cur, step: this.step });
+    }
+    if (!this.started) this.player.seek(this.step.start);
+    this.started = true;
     this.running = true;
-    this.goTo(this.cur);
+    this.resetChecks();
     this.player.play();
-    // keep playback inside the current segment
     this._loopTimer = setInterval(() => this._enforceLoop(), 250);
-    // watch the work area; a check is sent when the hands pause
     this._motionTimer = setInterval(() => this._trackWork(), MOTION_INTERVAL_MS);
     this._showPlaybackStatus();
+    this._controls();
+    return true;
   }
 
-  stop() {
+  pause(text = "Paused · Auto guide is paused too") {
     this.running = false;
     this._cancelNotice();
     this.resetChecks();
     clearInterval(this._loopTimer);
     clearInterval(this._motionTimer);
     this.player.pause();
-    this.emit("status", { state: "idle", text: "Stopped" });
+    this.emit("status", { state: "idle", text });
+    this._controls();
   }
 
-  goTo(i) {
-    if (!this.tutorial?.steps.length) return;
-    this._cancelNotice();
+  stop() {
+    this.pause("Stopped");
+    this.started = false;
+    this.finished = false;
+    this.reviewLocked = false;
+    this._lastAdvance = null;
+    this._controls();
+  }
+
+  _controls() {
+    this.emit("controls", {
+      started: this.started, running: this.running, finished: this.finished,
+      auto: this.opts.auto, reviewing: this.reviewLocked,
+      notice: this._noticeTimer !== null, canUndo: !!this._lastAdvance,
+    });
+  }
+
+  _resetPlayback() {
     this.loops = 0;
-    if (this.slowed) {
-      this.slowed = false;
+    if (this.slowed || this._manualRate) {
       this.player.setRate(1);
       this.emit("rate", 1);
     }
+    this.slowed = false;
+    this._manualRate = false;
+    this._rate = 1;
+  }
+
+  _moveTo(i) {
+    if (!this.tutorial?.steps.length) return;
+    this._cancelNotice();
+    if (i !== this.cur) this._resetPlayback();
+    else this.loops = 0;
     this.cur = Math.max(0, Math.min(i, this.tutorial.steps.length - 1));
-    this.resetChecks(); // navigation also invalidates a check for a replayed step
+    this.resetChecks();
     this.player.seek(this.step.start);
     if (this.running) this.player.play();
     this.emit("step", { index: this.cur, step: this.step });
     if (this.running) this._showPlaybackStatus();
+    this._controls();
+  }
+
+  // User navigation is review, never evidence that a physical fold is complete.
+  goTo(i) {
+    this.reviewLocked = this.started && this.opts.auto;
+    this.finished = false;
+    this._lastAdvance = null;
+    this._moveTo(i);
   }
 
   next() {
-    if (this.cur >= this.tutorial.steps.length - 1) {
-      this.stop();
-      this.emit("status", { state: "done", text: "All steps done" });
-      return;
-    }
-    this.goTo(this.cur + 1);
+    if (!this.step) return;
+    this.emit("skip", { index: this.step.index });
+    this.reviewLocked = false;
+    this._lastAdvance = null;
+    if (this.cur >= this.tutorial.steps.length - 1) return this._finish("Finished · Last step skipped");
+    this._moveTo(this.cur + 1);
   }
 
-  back() {
-    this.goTo(this.cur - 1);
+  _advance() {
+    this._lastAdvance = { index: this.cur, rate: this.player.rateValue?.() ?? this._rate };
+    this.reviewLocked = false;
+    if (this.cur >= this.tutorial.steps.length - 1) return this._finish("Guide finished");
+    this._moveTo(this.cur + 1);
   }
-  replay() {
-    this.goTo(this.cur);
+
+  _finish(text) {
+    this.pause(text);
+    this.finished = true;
+    this.emit("status", { state: "done", text });
+    this._controls();
+  }
+
+  back() { this.goTo(this.cur - 1); }
+  replay() { this.goTo(this.cur); }
+
+  stay() {
+    if (!this._noticeTimer) return;
+    this._cancelNotice();
+    this.reviewLocked = true;
+    this.resetChecks();
+    this.player.seek(this.step.start);
+    if (this.running) this.player.play();
+    this._showPlaybackStatus();
+    this._controls();
+  }
+
+  resumeGuide() {
+    if (!this.opts.auto || !this.camera.on) return;
+    this.reviewLocked = false;
+    this.resetChecks();
+    if (!this.running) this.start();
+    else { this._showPlaybackStatus(); this._controls(); }
+  }
+
+  undoAdvance() {
+    const previous = this._lastAdvance;
+    if (!previous) return;
+    this._lastAdvance = null;
+    this.finished = false;
+    this.reviewLocked = true;
+    this.emit("revoke", { index: this.tutorial.steps[previous.index].index });
+    this._moveTo(previous.index);
+    this._rate = previous.rate;
+    this.player.setRate(previous.rate);
+    this._manualRate = true;
+    this.emit("rate", previous.rate);
+    if (!this.running) this.start();
+    this._controls();
+  }
+
+  setRate(rate) {
+    this._manualRate = true;
+    this._rate = rate;
+    this.player.setRate(rate);
+    this.emit("rate", rate);
+  }
+
+  seek(time) {
+    this._cancelNotice();
+    this.resetChecks();
+    this.reviewLocked = this.opts.auto && this.started;
+    this._lastAdvance = null;
+    const steps = this.tutorial?.steps || [];
+    const i = steps.findLastIndex(step => time >= step.start);
+    this.cur = Math.max(0, i);
+    this.loops = 0;
+    this.player.seek(time);
+    this.emit("step", { index: this.cur, step: this.step });
+    this._showPlaybackStatus();
+    this._controls();
   }
 
   resetChecks() {
@@ -137,22 +263,33 @@ export class Sync {
   }
 
   setAuto(enabled) {
+    this._cancelNotice();
     this.opts.auto = enabled;
+    this.reviewLocked = false;
     this.resetChecks();
-    if (this.running) this._showPlaybackStatus();
+    this.loops = 0;
+    if (enabled && this.step) this.player.seek(this.step.start);
+    if (this.running && enabled && !this.camera.on) {
+      this.pause("Connect a camera, then choose Resume.");
+    } else {
+      this._showPlaybackStatus();
+      this._controls();
+    }
   }
 
   _showPlaybackStatus() {
-    const text = this.opts.auto ? "Following step" : "Manual playback · Step";
-    this.emit("status", { state: "running", text: `${text} ${this.step.index}` });
+    if (!this.step) return;
+    const text = !this.opts.auto ? "Manual playback · Step" : this.reviewLocked ? "Reviewing · Auto advance paused · Step" : "Following step";
+    this.emit("status", { state: this.running ? "running" : "idle", text: `${text} ${this.step.index}` });
   }
 
   _enforceLoop() {
-    if (!this.running || !this.step) return;
+    if (!this.running || !this.opts.auto || !this.step) return;
     if (this.player.time() >= this.step.end) {
       this.emit("segment-end", { step: this.step });
-      if (this.opts.endBehavior === "pause") {
+      if (this._noticeTimer) {
         this.player.seek(this.step.end);
+        this._holdingForNotice = true;
         this.player.pause();
       } else {
         this.player.seek(this.step.start);
@@ -163,11 +300,12 @@ export class Sync {
 
   // An unfinished step looped once more; slow down after opts.slowAfter loops.
   _countLoop() {
-    if (!this.opts.auto || this._noticeTimer) return;
+    if (!this.opts.auto || this.reviewLocked || this._noticeTimer) return;
     this.loops++;
     const { slowAfter, slowRate } = this.opts;
-    if (!this.slowed && slowAfter > 0 && this.loops >= slowAfter && slowRate < 1) {
+    if (!this.slowed && !this._manualRate && slowAfter > 0 && this.loops >= slowAfter && slowRate < 1 && (!this.player.rates || this.player.rates().includes(slowRate))) {
       this.slowed = true;
+      this._rate = slowRate;
       this.player.setRate(slowRate);
       this.emit("rate", slowRate);
       this.emit("status", { state: "running", text: `Playing slower · ${slowRate}×` });
@@ -177,18 +315,21 @@ export class Sync {
   _cancelNotice() {
     clearTimeout(this._noticeTimer);
     this._noticeTimer = null;
+    if (this._holdingForNotice && this.running) this.player.play();
+    this._holdingForNotice = false;
   }
 
   // Completed: tell the user, then move on after opts.noticeSec.
   _complete() {
     const done = this.step.index;
     const last = this.cur >= this.tutorial.steps.length - 1;
-    if (!this.opts.noticeSec || last) return this.next();
-    this.emit("status", { state: "running", text: `Step ${done} done → moving to step ${done + 1}` });
+    if (!this.opts.noticeSec) return this._advance();
+    this.emit("status", { state: "running", text: last ? "Final step complete · Finishing" : `Step ${done} complete · Moving to step ${done + 1}` });
     this._noticeTimer = setTimeout(() => {
       this._noticeTimer = null;
-      if (this.running) this.next();
+      if (this.running && this.opts.auto && !this.reviewLocked) this._advance();
     }, this.opts.noticeSec * 1000);
+    this._controls();
   }
 
   _showWorkStatus() {
@@ -201,7 +342,11 @@ export class Sync {
   }
 
   _trackWork() {
-    if (!this.running || !this.opts.auto || !this.step || !this.camera.on) {
+    if (this.running && this.opts.auto && !this.camera.on) {
+      this.pause("Camera disconnected · Reconnect, then choose Resume.");
+      return;
+    }
+    if (!this.running || !this.opts.auto || this.reviewLocked || !this.step) {
       if (this._workState !== "idle") {
         this.resetChecks();
         if (this.running) this._showPlaybackStatus();
@@ -221,7 +366,7 @@ export class Sync {
   }
 
   async _check() {
-    if (this._workState !== "paused" || this.busy || this._noticeTimer) return;
+    if (!this.running || !this.opts.auto || this.reviewLocked || !this.camera.on || this._workState !== "paused" || this.busy || this._noticeTimer) return;
     const frameTime = this.camera.frameTime;
     if (this._checkedFrameTime !== null && (
       !this._retryAt || performance.now() < this._retryAt || frameTime === this._checkedFrameTime
@@ -238,7 +383,7 @@ export class Sync {
     this.emit("status", { state: "checking", text: "Checking your paper…" });
     try {
       const result = await api.check(tutorialId, step.index, image, { mirrorOk: this.opts.mirrorOk });
-      if (!this.running || !this.opts.auto || generation !== this._checkGeneration || step !== this.step
+      if (!this.running || !this.opts.auto || this.reviewLocked || generation !== this._checkGeneration || step !== this.step
           || !this.camera.on) return;
       const confirmed =
         result.completed && result.phase === "completed" && result.matched_step_index === step.index;
@@ -250,19 +395,20 @@ export class Sync {
       }
       let text = result.reason || "Waiting for a clear match";
       if (result.phase === "uncertain" && result.matched_step_index === step.index) {
-        text = `Step ${step.index} · Uncertain`;
+        text = "Cannot confirm the fold · Keep the paper visible";
         if (this._workState === "paused" && this._checkedFrameTime !== null) {
           this._retryAt = performance.now() + UNCERTAIN_RETRY_MS;
         }
       }
-      if (result.phase === "wrong") text = `Step ${step.index} · Wrong`;
+      if (result.phase === "wrong") text = "Fold not confirmed · Replaying this step";
       if (confirmed) text = `Step ${step.index} · Complete`;
       if (confirmed) text += ` (${this.hits}/${this.opts.need})`;
       this.emit("status", { state: "running", text });
     } catch (e) {
       if (this.running && generation === this._checkGeneration) {
         this.hits = 0;
-        this.emit("status", { state: "error", text: e.message });
+        this.pause("Check unavailable · Choose Resume to retry, or turn off Auto guide in Settings.");
+        this.emit("status", { state: "error", text: "Check unavailable · Choose Resume to retry, or turn off Auto guide in Settings." });
       }
     } finally {
       this._pendingCheckGeneration = null;

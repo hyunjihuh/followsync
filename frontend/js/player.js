@@ -94,6 +94,9 @@ export class Player {
   rates() {
     return this.ready ? this.yt.getAvailablePlaybackRates() : [1];
   }
+  rateValue() {
+    return this.ready && this.yt.getPlaybackRate ? this.yt.getPlaybackRate() : 1;
+  }
   setRate(r) {
     this.ready && this.yt.setPlaybackRate(r);
   }

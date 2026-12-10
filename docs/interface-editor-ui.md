@@ -1,3 +1,5 @@
+> 2026-12-10 interaction-controls update: the historical layout notes below are superseded for buttons by [interaction-spec.md](interaction-spec.md). The header mode selector and duplicate settings entry are removed. Auto guide is in Settings; Pause/Resume controls playback and checks together. Contextual Stay, Undo and Resume auto guide controls support recovery.
+
 # Interface editor UI
 
 Branch: `followsync-interface-editor`  

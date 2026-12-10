@@ -48,25 +48,21 @@ function fixture(opts = {}) {
   sync.setTutorial(tutorial);
   return { player, sync };
 }
-test("segment end loops by default, holds in pause mode and resumes on navigation", () => {
+test("auto guide loops; disabling it leaves ordinary playback at the current position", () => {
   const { player, sync } = fixture();
   sync.start();
   try {
     player.current = 11;
     sync._enforceLoop();
     assert.equal(player.current, 0);
-    sync.opts.endBehavior = "pause";
-    player.current = 11;
+    sync.setAuto(false);
+    player.current = 12;
     sync._enforceLoop();
-    assert.equal(player.current, 10);
-    assert.equal(player.playing, false);
-    assert.equal(sync.running, true);
-    sync.next();
-    assert.equal(player.current, 10);
+    assert.equal(player.current, 12);
     assert.equal(player.playing, true);
-  } finally {
-    sync.stop();
-  }
+    sync.setAuto(true);
+    assert.equal(player.current, 0);
+  } finally { sync.stop(); }
 });
 test("need=2: two consecutive completed checks advance; incomplete resets the streak", async () => {
   const { sync } = fixture({ need: 2 });
@@ -323,4 +319,109 @@ test("a completed step shows a notice and moves on after noticeSec; navigation c
     sync.stop();
     api.check = original;
   }
+});
+
+
+test("pause freezes video, requests and pending advancement; resume preserves position", async (t) => {
+  const { player, sync } = fixture({ noticeSec: 0.03 });
+  t.mock.method(api, "check", async () => done());
+  sync.start();
+  player.current = 6;
+  await pauseAndCheck(sync);
+  sync.pause();
+  await new Promise(r => setTimeout(r, 50));
+  assert.equal(sync.cur, 0);
+  assert.equal(player.current, 6);
+  assert.equal(player.playing, false);
+  assert.equal(sync.running, false);
+  sync.start();
+  assert.equal(player.current, 6);
+  assert.equal(sync.running, true);
+  sync.stop();
+});
+
+test("review and Stay reject checks until explicit guide resumption", async (t) => {
+  const { player, sync } = fixture({ noticeSec: 0.03 });
+  const check = t.mock.method(api, "check", async () => done());
+  sync.start();
+  try {
+    await pauseAndCheck(sync);
+    sync.stay();
+    assert.equal(sync.reviewLocked, true);
+    await new Promise(r => setTimeout(r, 50));
+    await pauseAndCheck(sync);
+    assert.equal(sync.cur, 0);
+    assert.equal(check.mock.callCount(), 1);
+    sync.replay();
+    assert.equal(player.current, 0);
+    assert.equal(sync.reviewLocked, true);
+    sync.resumeGuide();
+    assert.equal(sync.reviewLocked, false);
+    await pauseAndCheck(sync);
+    await new Promise(r => setTimeout(r, 50));
+    assert.equal(sync.cur, 1);
+  } finally { sync.stop(); }
+});
+
+test("undo restores the automatically completed step and rate without immediately advancing again", async (t) => {
+  const { player, sync } = fixture();
+  let revoked;
+  sync.on("revoke", data => revoked = data.index);
+  t.mock.method(api, "check", async () => done());
+  sync.start();
+  try {
+    sync.setRate(0.75);
+    await pauseAndCheck(sync);
+    assert.equal(sync.cur, 1);
+    sync.undoAdvance();
+    assert.equal(sync.cur, 0);
+    assert.equal(player.rate, 0.75);
+    assert.equal(revoked, 1);
+    assert.equal(sync.reviewLocked, true);
+    await pauseAndCheck(sync);
+    assert.equal(sync.cur, 0);
+  } finally { sync.stop(); }
+});
+
+test("manual rate overrides automatic slowdown; replay does not mark completion", () => {
+  const { player, sync } = fixture();
+  sync.start();
+  try {
+    sync.setRate(0.5);
+    for (let i = 0; i < 4; i++) { player.current = 11; sync._enforceLoop(); }
+    assert.equal(player.rate, 0.5);
+  } finally { sync.stop(); }
+});
+
+test("missing camera blocks auto start and disconnect cancels a transition", async (t) => {
+  const { sync } = fixture({ noticeSec: 0.03 });
+  sync.camera.on = false;
+  assert.equal(sync.start(), false);
+  assert.equal(sync.running, false);
+  sync.camera.on = true;
+  t.mock.method(api, "check", async () => done());
+  sync.start();
+  await pauseAndCheck(sync);
+  sync.camera.on = false;
+  sync._trackWork();
+  await new Promise(r => setTimeout(r, 50));
+  assert.equal(sync.cur, 0);
+  assert.equal(sync.running, false);
+  sync.stop();
+});
+
+test("skipping the last step differs from completion and new tutorial clears recovery", () => {
+  const { sync } = fixture();
+  const skips = [];
+  sync.on("skip", ({ index }) => skips.push(index));
+  sync.start();
+  sync.next();
+  sync.next();
+  assert.deepEqual(skips, [1, 2]);
+  assert.equal(sync.finished, true);
+  assert.equal(sync._lastAdvance, null);
+  sync.setTutorial(tutorial);
+  assert.equal(sync.started, false);
+  assert.equal(sync.finished, false);
+  sync.stop();
 });

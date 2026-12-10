@@ -88,7 +88,7 @@ Response
 ## Sync rules (frontend/js/sync.js)
 
 - Loop the current step: when playback passes `end`, seek to `start`
-- Monitor hands and movement across the full camera frame. After observed movement, send the full frame when the hands leave the frame or motion stops.
+- Monitor hands and movement across the full camera frame. After observed movement, confirm a pause once the hands have been out of frame or motion has stopped for 250 ms, then send the full frame. Resumed motion cancels the pending pause.
 - After an `uncertain` model decision, retry on a fresh frame once 750 ms have passed and the work area is still paused. Resumed motion cancels the scheduled retry, and the next pause triggers a new check. A `wrong` decision keeps the current step and waits for the next pause.
 - Accept the in-flight decision if movement resumes. Discard it if the camera or step changes. Advance after one confirmed completion for the current step (`need` defaults to 1).
 - Manual: Back, Replay, Next, click a step

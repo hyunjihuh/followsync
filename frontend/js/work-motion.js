@@ -2,6 +2,7 @@ const MEDIAPIPE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21'
 const HAND_MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
 const WRIST_AND_FINGERTIPS = [0, 4, 8, 12, 16, 20];
 const MAX_FRAME_GAP_MS = 500;
+const PAUSE_CONFIRM_MS = 250;
 const MOTION_WIDTH = 48;
 const MOTION_HEIGHT = 36;
 // Share of the frame a fingertip may move and still count as paused (developer panel).
@@ -68,6 +69,7 @@ export class WorkMotion {
     this.previous = null;
     this.motionReference = null;
     this.hasMoved = false;
+    this.pauseSince = null;
     this.state = 'waiting';
   }
 
@@ -119,8 +121,12 @@ export class WorkMotion {
       this.motionReference = { hands, pixels };
       this.hasMoved = true;
     }
-    if (this.hasMoved) {
-      this.state = moved && hands.length > 0 ? 'working' : 'paused';
+    if (moved && hands.length > 0) {
+      this.pauseSince = null;
+      this.state = 'working';
+    } else if (this.hasMoved) {
+      this.pauseSince ??= now;
+      if (now - this.pauseSince >= PAUSE_CONFIRM_MS) this.state = 'paused';
     }
     return this.state;
   }

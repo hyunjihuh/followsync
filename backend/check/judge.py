@@ -148,8 +148,6 @@ def _explain_failure(content, phase):
     try:
         response = _client().responses.create(
             model=config.CHECK_MODEL,
-            service_tier=config.CHECK_SERVICE_TIER,
-            reasoning={"effort": config.CHECK_REASONING_EFFORT},
             instructions=f"{FAILURE_EXPLANATION}\nThe phase decision was {phase}.",
             input=[{"role": "user", "content": content}],
             max_output_tokens=96,
@@ -199,8 +197,6 @@ def judge(tutorial: Tutorial, step: Step, image_data_url: str, *, include_explan
 
     response = _client().responses.parse(
         model=config.CHECK_MODEL,
-        service_tier=config.CHECK_SERVICE_TIER,
-        reasoning={"effort": config.CHECK_REASONING_EFFORT},
         instructions=_phase_instructions(step, mirror_ok),
         input=[{"role": "user", "content": content}],
         text_format=FoldAssessment,

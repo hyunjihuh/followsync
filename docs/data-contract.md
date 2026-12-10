@@ -78,7 +78,7 @@ Response
 }
 ```
 
-- GPT-6.1 Terra compares the webcam photo and the completed reference through the Responses API with `service_tier: "fast"` and `reasoning.effort: "none"`. `phase` is `completed` when both the paper's overall outline and its visible crease pattern match, `wrong` for a visible mistake in the fold, and `uncertain` when the fold may still be in progress or the evidence is unclear.
+- GPT Instant compares the webcam photo and the completed reference. `phase` is `completed` when both the paper's overall outline and its visible crease pattern match, `wrong` for a visible mistake in the fold, and `uncertain` when the fold may still be in progress or the evidence is unclear.
 - `matched_step_index` is the requested step for each model decision. If the completion reference or model answer is unavailable, `phase` is `uncertain` and `matched_step_index` is `null`.
 - `confidence` is the model's estimate for the selected phase, displayed for diagnostics. `reason` is an app status message.
 - `failure_reason` is an optional visual explanation for a `wrong` or `uncertain` model decision.

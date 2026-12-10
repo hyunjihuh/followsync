@@ -1,6 +1,6 @@
 // Existing API / camera / sync contracts are retained; this file wires the editor UI.
 import { api } from "./api.js";
-import { Player } from "./player.js";
+import { Player } from "./player.js?v=two-layer";
 import { Camera } from "./camera.js";
 import { bindPhonePairing } from "./phone-pairing.js";
 import { Sync } from "./sync.js?v=two-layer";

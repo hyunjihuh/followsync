@@ -92,7 +92,9 @@ export class Player {
     if (this.ready) this.isMuted() ? this.yt.unMute() : this.yt.mute();
   }
   rates() {
-    return this.ready ? this.yt.getAvailablePlaybackRates() : [1];
+    // Right after a new video is loaded YouTube can return no list yet; use the usual set until it does.
+    const rates = this.ready ? this.yt.getAvailablePlaybackRates?.() : null;
+    return rates?.length ? rates : [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
   }
   rateValue() {
     return this.ready && this.yt.getPlaybackRate ? this.yt.getPlaybackRate() : 1;

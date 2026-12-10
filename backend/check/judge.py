@@ -24,13 +24,15 @@ class FoldAssessment(BaseModel):
 
 
 STEP_PHASE_INSTRUCTIONS = (
-    "Compare the paper in the webcam photo with the paper in the reference photo. "
-    "Compare the overall outline and the visible crease pattern. "
-    "Choose completed only when both the overall outline and the visible crease pattern match. "
-    "Allow for rotation, lift, and curl when the outline and crease pattern can still be compared. "
-    "Choose wrong only when you can clearly see a wrong origami shape or misplaced fold that shows a mistake in this step. "
-    "Choose uncertain when the visible evidence is insufficient "
-    "to establish completion or a definite mistake."
+    "Compare the webcam photo with the Completed reference. "
+    "Use the Before reference, if provided, to identify what this step changes.\n"
+    "Compare the paper's overall outline and visible crease pattern. Ignore color and background. "
+    "Allow rotation, lift, and curl when the outline and creases can still be compared.\n"
+    "Choose one phase:\n"
+    "- completed: The paper's outline and visible crease pattern match Completed for this step.\n"
+    "- uncertain: The paper still looks like Before or mid-fold, or there is too little visible "
+    "detail to confirm either completion or a mistake.\n"
+    "- wrong: A visible misplaced fold or incorrect shape clearly shows a mistake in this step."
 )
 
 # A mirror image of the reference (the same fold made on the opposite side, or the sheet turned
@@ -108,9 +110,9 @@ def _current_step_content(step, webcam):
     before = _reference_image(urls[0]) if len(urls) > 1 else None
     head = [{"type": "input_text", "text": f"Current step {step.index}: {step.title}"}]
     if before is not None:
-        head += [{"type": "input_text", "text": "Reference: paper before this step"}, before]
+        head += [{"type": "input_text", "text": "Before reference"}, before]
     return head + [
-        {"type": "input_text", "text": "Reference: completed fold"},
+        {"type": "input_text", "text": "Completed reference"},
         complete,
         {"type": "input_text", "text": "Webcam photo to judge"},
         _image_part(webcam),

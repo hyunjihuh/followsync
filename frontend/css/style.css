@@ -262,7 +262,7 @@ button.primary:hover:not(:disabled),
 }
 .app-shell {
   display: grid;
-  grid-template-columns: var(--rail) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   min-height: calc(100vh - var(--header));
 }
 .rail {
@@ -870,8 +870,12 @@ button.primary:hover:not(:disabled),
 .step-caption b {
   font-weight: 600;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  white-space: normal;
+  flex: 1;
+  min-width: 0;
 }
 .step-number {
   font-variant-numeric: tabular-nums;
@@ -1459,7 +1463,7 @@ img.icon {
 /* Interaction controls: one pause lifecycle, contextual recovery, no mode selector. */
 [hidden] { display: none !important; }
 .app-header { display: flex; justify-content: space-between; gap: 20px; }
-.app-header .brand { min-width: 0; flex: 1; }
+.app-header .brand { min-width: 0; flex: 0 1 auto; }
 .guide-state { font-size: 13px; color: var(--muted); white-space: nowrap; }
 .playback-control { min-width: 100px; }
 .interaction-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
@@ -1482,3 +1486,145 @@ img.icon {
   .transport .playback-control { min-width: 70px; padding: 5px 7px; font-size: 11px; }
   .video-time { margin-left: 2px; }
 }
+
+/* 12/11 layout: developer-only parts, two analysis layers (step + actions) */
+body:not(.dev) .dev-only { display: none !important; }
+.step-caption { align-items: flex-start; }
+.tricky-tag {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fbeedc;
+  color: #8a5a12;
+  font-size: 11px;
+  font-weight: 600;
+}
+.current-actions { margin-top: 16px; }
+.action-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 2px; }
+.action-list li {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #676b74;
+}
+.action-list li.on { background: #eef6f1; color: #18191c; font-weight: 600; }
+.action-list li.on .action-time { color: #17704a; }
+.action-time { font-variant-numeric: tabular-nums; color: #9aa0a9; font-size: 12px; padding-top: 1px; }
+.action-tick {
+  position: absolute;
+  bottom: -3px;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: #8fb8a2;
+}
+
+/* One screen, no page scroll (desktop): video shrinks to fit, the side panel scrolls inside */
+@media (min-width: 961px) {
+  body:not(.dev) { overflow: hidden; }
+  .editor { height: calc(100vh - var(--header)); }
+  .media-column { display: flex; flex-direction: column; min-height: 0; }
+  .video-stage { flex: 1 1 auto; min-height: 220px; aspect-ratio: auto; margin: 12px 24px 8px; }
+  .timeline-panel { flex: none; padding: 8px 20px 12px; }
+  .timeline-scroll { padding-top: 22px; }
+  .inspector { overflow-y: auto; padding: 14px 16px; }
+  .camera-preview { aspect-ratio: 16/9; margin-top: 10px; }
+  .current-step .current-actions { margin-top: 10px; }
+}
+
+/* Status line moved under the camera */
+.status.cam-status {
+  position: static; max-width: none; margin-top: 8px; pointer-events: auto;
+  background: var(--surface); color: #2b2e33; border-radius: 6px; padding: 7px 10px; font-size: 13px;
+}
+.status.cam-status[hidden] { display: none; }
+.status.cam-status .dot { border-color: #8a8f98; }
+.status.cam-status[data-state="done"] .dot { background: #1f7a4a; border-color: #1f7a4a; }
+.status.cam-status[data-state="error"] { background: #fbeceb; color: #8a2f2b; }
+
+/* Actions: fixed box, current one centered, the one before and after visible */
+.action-list {
+  position: relative; max-height: 168px; overflow-y: auto; scrollbar-width: thin;
+  border: 1px solid var(--line); border-radius: 8px; padding: 4px;
+  -webkit-mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 14px), transparent);
+          mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 14px), transparent);
+}
+.action-list li { transition: opacity .25s, background-color .25s; }
+.action-list li.past { opacity: .5; }
+
+/* Link field lives in the header (no separate row), and the title gets the room it needs */
+.source-bar.header-source { height: auto; border: 0; padding: 0; gap: 10px; flex: 1 1 360px; min-width: 0; max-width: 560px; }
+.header-source .url-field { flex: 1; width: auto; min-width: 160px; height: 38px; }
+.header-source .primary { padding: 8px 14px; font-size: 14px; }
+#tutorialTitle { max-width: 360px; }
+@media (max-width: 1250px) { #tutorialTitle { max-width: 220px; } }
+@media (max-width: 960px) {
+  .app-header { flex-wrap: wrap; height: auto; padding-block: 10px; }
+  .source-bar.header-source { order: 3; flex-basis: 100%; max-width: none; }
+}
+
+/* Clean-up: hide what repeats elsewhere.
+   - check label under "Tutorial steps": no meaning for the user
+   - done-state paragraph: it is the judge's criterion text, not a user instruction
+   - done photo: the same image as the step card thumbnail below */
+#checkDisplayLabel, #currentGoal, #currentReference { display: none !important; }
+/* Camera off: a slim placeholder instead of a big empty box */
+.camera-preview:has(#cameraEmpty:not([hidden])) { aspect-ratio: auto; height: 104px; }
+.camera-preview:has(#cameraEmpty:not([hidden])) small { display: none; }
+
+/* Controls fade while watching; hovering the bottom bar brings them back */
+.video-stage .transport { transition: opacity .3s; }
+.video-stage.controls-idle .transport { opacity: 0; }
+.video-stage.controls-idle .transport:hover { opacity: 1; }
+
+.video-stage .interaction-actions:has(#interactionHint:empty) { padding-left: 8px; }
+#interactionHint:empty { display: none; }
+
+/* Link field folds into "Change video" once a video is loaded */
+.change-video { display: none; font-size: 13px; padding: 7px 12px; white-space: nowrap; }
+.source-bar.header-source.collapsed { flex: 0 0 auto; margin-right: auto; }
+.source-bar.header-source.collapsed .url-field,
+.source-bar.header-source.collapsed #analyze { display: none; }
+.source-bar.header-source.collapsed .change-video { display: inline-flex; }
+
+/* Right panel: the actions box takes all the height that is left (no empty space below) */
+@media (min-width: 961px) {
+  .inspector { display: flex; flex-direction: column; }
+  .inspector > .camera-panel { flex: none; }
+  .inspector > .current-step { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; border-bottom: 0; }
+  .current-step .current-actions:not([hidden]) { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .current-step .action-list { flex: 0 1 auto; min-height: 0; max-height: none; }
+}
+
+/* Step name stays top-left on the video so the eyes stay put. It can overlap YouTube's
+   own title while paused or hovered; that title cannot be turned off. */
+.current-step .tricky-tag { align-self: flex-start; }
+/* Tricky pre-slowdown is off, so the "plays slower" tag is hidden too */
+#currentTricky { display: none !important; }
+
+/* Notice on the video, bottom left above the controls: short "the video is changing" messages
+   and the recovery button that goes with them. Inside the video, so it also shows in full screen. */
+.video-toast {
+  position: absolute; left: 16px; bottom: 76px; z-index: 3; max-width: calc(100% - 32px);
+  display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 14px; border-radius: 8px;
+  background: #202225e6; color: #fff; font-size: 14px; transition: bottom .3s;
+}
+.video-toast[hidden] { display: none; }
+.video-stage.controls-idle .video-toast { bottom: 16px; }
+.video-toast #videoNotice:empty { display: none; }
+.video-toast:has(#videoNotice:empty) { padding-left: 8px; }
+.video-toast .interaction-actions { display: flex; align-items: center; gap: 10px; padding: 0; border: 0; color: #d6d8dc; font-size: 13px; }
+.video-toast .interaction-actions[hidden] { display: none; }
+.video-toast .outline { background: #fff; color: #18191c; border-color: #fff; font-weight: 600; padding: 7px 14px; }
+.analyze-note { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
+.analyze-note.error { color: #a03a35; }
+
+/* Clear layer over the YouTube frame: video clicks go through our tracked Pause / Resume */
+.video-click { position: absolute; inset: 0; z-index: 1; cursor: pointer; }
+.video-stage .transport { z-index: 2; }

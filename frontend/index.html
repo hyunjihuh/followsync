@@ -18,6 +18,27 @@
         /><strong>FollowSync</strong><span class="header-divider"></span
         ><span id="tutorialTitle">Your workspace</span>
       </div>
+      <form id="analyzeForm" class="source-bar header-source">
+        <label for="url" class="sr-only">Tutorial link</label>
+        <div class="url-field">
+          <img
+            class="icon"
+            src="assets/icons/link.png"
+            alt=""
+            aria-hidden="true"
+          /><input
+            id="url"
+            type="url"
+            placeholder="Paste a YouTube tutorial link"
+            required
+            autocomplete="off"
+          />
+        </div>
+        <button id="analyze" class="primary" type="submit">Analyze</button
+        ><button id="changeVideo" class="outline change-video" type="button">Change video</button
+        ><span id="analyzeNote" class="analyze-note" role="status" hidden></span
+        ><span id="mode" class="tag dev-only" aria-live="polite">Connecting…</span>
+      </form>
       <div class="header-actions">
         <span class="guide-state" id="guideState">Auto guide on</span
         ><span class="header-divider"></span
@@ -51,58 +72,12 @@
       </div>
     </header>
     <div class="app-shell">
-      <nav class="rail" aria-label="Workspace">
-        <button
-          class="rail-item active"
-          id="guideNav"
-          aria-label="Tutorial guide"
-        >
-          <img
-            class="icon"
-            src="assets/icons/guide.png"
-            alt=""
-            aria-hidden="true"
-          /><span>Guide</span></button
-        ><button class="rail-item" id="cameraNav" aria-label="Camera panel">
-          <img
-            class="icon"
-            src="assets/icons/camera.png"
-            alt=""
-            aria-hidden="true"
-          /><span>Camera</span></button
-        ><button class="rail-item" id="logNav" aria-label="Check log">
-          <img
-            class="icon"
-            src="assets/icons/log.png"
-            alt=""
-            aria-hidden="true"
-          /><span>Log</span></button
-        >
-      </nav>
       <div class="workspace">
-        <form id="analyzeForm" class="source-bar">
-          <label for="url">Tutorial</label>
-          <div class="url-field">
-            <img
-              class="icon"
-              src="assets/icons/link.png"
-              alt=""
-              aria-hidden="true"
-            /><input
-              id="url"
-              type="url"
-              placeholder="Paste a YouTube tutorial link"
-              required
-              autocomplete="off"
-            />
-          </div>
-          <button id="analyze" class="primary" type="submit">Analyze</button
-          ><span id="mode" class="tag" aria-live="polite">Connecting…</span>
-        </form>
         <main class="editor">
           <section class="media-column" aria-label="Tutorial player and steps">
             <div class="video-stage" id="videoStage">
               <div class="player-host"><div id="player"></div><div class="video-mask" id="videoMask" hidden></div></div>
+              <div id="videoClick" class="video-click" aria-hidden="true"></div>
               <div class="player-empty" id="playerEmpty">
                 <img
                   class="icon"
@@ -117,9 +92,16 @@
                 <span id="overlayNumber"></span
                 ><strong id="overlayTitle"></strong>
               </div>
-              <div id="status" class="status" data-state="idle" role="status">
-                <span class="dot"></span
-                ><span id="statusText">Paste a link to start</span>
+              <div id="videoToast" class="video-toast" hidden>
+                <span id="videoNotice"></span>
+                <div class="interaction-actions" id="interactionActions" hidden>
+                  <span id="interactionHint"></span>
+                  <div class="interaction-buttons">
+                    <button type="button" id="stayStep" class="outline" hidden>Stay on this step</button>
+                    <button type="button" id="undoAdvance" class="outline" hidden>I’m not done yet</button>
+                    <button type="button" id="resumeGuide" class="outline" hidden>Resume auto guide</button>
+                  </div>
+                </div>
               </div>
               <div class="transport">
                 <input
@@ -231,14 +213,6 @@
                 </div>
               </div>
             </div>
-            <div class="interaction-actions" id="interactionActions" hidden>
-              <span id="interactionHint"></span>
-              <div class="interaction-buttons">
-                <button type="button" id="stayStep" class="outline" hidden>Stay on this step</button>
-                <button type="button" id="undoAdvance" class="outline" hidden>I’m not done yet</button>
-                <button type="button" id="resumeGuide" class="outline" hidden>Resume auto guide</button>
-              </div>
-            </div>
             <section class="timeline-panel">
               <div class="section-heading">
                 <div class="timeline-title">
@@ -275,21 +249,6 @@
                 <div id="timelineEmpty" class="empty-timeline">
                   Your tutorial’s steps will appear here after analysis.
                 </div>
-                <details id="stepDetail" class="step-detail" open hidden>
-                  <summary>
-                    <span id="detailImage" class="detail-image"></span
-                    ><span class="detail-copy"
-                      ><strong id="detailTitle"></strong
-                      ><span id="detailGoal"></span></span
-                    ><span id="detailTime" class="time-tag"></span
-                    ><img
-                      class="icon"
-                      src="assets/icons/chevron.png"
-                      alt=""
-                      aria-hidden="true"
-                    />
-                  </summary>
-                </details>
               </div>
             </section>
           </section>
@@ -339,6 +298,10 @@
               </div>
               <p id="phoneStatus" class="camera-hint" role="status"></p>
               <div id="workStatus" class="work-status" role="status" hidden></div>
+              <div id="status" class="status cam-status" data-state="idle" role="status" hidden>
+                <span class="dot"></span
+                ><span id="statusText"></span>
+              </div>
               <p id="cameraHint" class="camera-hint">
                 Your camera is off. You can still explore the tutorial.
               </p>
@@ -346,12 +309,17 @@
             <section class="current-step">
               <p class="eyebrow">Current step</p>
               <h2 id="currentTitle">Ready when you are</h2>
+              <span id="currentTricky" class="tricky-tag" hidden>Tricky fold · plays slower</span>
+              <div id="currentActionsBox" class="current-actions" hidden>
+                <p class="eyebrow">Actions in this step</p>
+                <ol id="currentActions" class="action-list"></ol>
+              </div>
               <p id="currentGoal">
                 Analyze a tutorial to see the next instruction.
               </p>
               <div id="currentReference" class="current-reference" hidden></div>
             </section>
-            <details id="logPanel" class="log-panel" open>
+            <details id="logPanel" class="log-panel dev-only" open>
               <summary>
                 <h2>Check log</h2>
                 <img
@@ -395,6 +363,6 @@
       <button type="button" id="downloadStudyReport" class="text-button" hidden>Download last session records</button>
       <button type="button" id="openDev" class="text-button">Developer settings</button>
     </dialog>
-    <script type="module" src="js/main.js?v=study-evidence"></script>
+    <script type="module" src="js/main.js?v=two-layer"></script>
   </body>
 </html>

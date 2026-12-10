@@ -24,12 +24,14 @@ export class Sync {
     this.player = player;
     this.camera = camera;
     // slowAfter/slowRate: slow down after this many loops of an unfinished step.
-    // noticeSec: show "step N done" this long before moving on. mirrorOk: sent to the judge.
+    // noticeSec: show "step N done" this long before moving on. undoSec: how long "I'm not done yet" stays after moving on. mirrorOk: sent to the judge.
     this.opts = {
       need: 1, auto: true,
-      slowAfter: 2, slowRate: 0.75, noticeSec: 2, mirrorOk: true,
+      slowAfter: 2, slowRate: 0.75, noticeSec: 3, undoSec: 8, mirrorOk: true,
       // trickySlow: a step the analysis marked tricky (hard fold technique) starts at slowRate.
-      trickySlow: true,
+      // Tricky pre-slowdown is off by default (12/11, future work): the loop already waits, and slowing
+      // every tricky step adds viewing time to both measures. Slowing after 2 unfinished loops stays on.
+      trickySlow: false,
       ...opts,
     };
     this.loops = 0; // loops of the current step since it started
@@ -191,7 +193,16 @@ export class Sync {
   }
 
   _advance() {
-    this._lastAdvance = { index: this.cur, rate: this.player.rateValue?.() ?? this._rate };
+    const advance = { index: this.cur, rate: this.player.rateValue?.() ?? this._rate };
+    this._lastAdvance = advance;
+    this.emit("auto", { type: "auto_advance", step: this.step?.index });
+    // "I'm not done yet" is offered for a short while after moving on, then it goes away.
+    if (this.opts.undoSec > 0)
+      setTimeout(() => {
+        if (this._lastAdvance !== advance) return;
+        this._lastAdvance = null;
+        this._controls();
+      }, this.opts.undoSec * 1000);
     this.reviewLocked = false;
     if (this.cur >= this.tutorial.steps.length - 1) return this._finish("Guide finished");
     this._moveTo(this.cur + 1);
@@ -298,9 +309,9 @@ export class Sync {
 
   _showPlaybackStatus() {
     if (!this.step) return;
-    const text = !this.opts.auto ? "Manual playback · Step" : this.reviewLocked ? "Reviewing · Auto advance paused · Step" : "Following step";
-    const tricky = this.opts.auto && this.slowed && this.step.tricky ? ` · Tricky fold · Playing slower ${this._rate}×` : "";
-    this.emit("status", { state: this.running ? "running" : "idle", text: `${text} ${this.step.index}${tricky}` });
+    // Step number, speed, the tricky tag and review state already show on screen,
+    // so the status line stays empty while nothing is being checked.
+    this.emit("status", { state: this.running ? "running" : "idle", text: "" });
   }
 
   _enforceLoop() {
@@ -328,6 +339,7 @@ export class Sync {
     this._rate = slowRate;
     this.player.setRate(slowRate);
     this.emit("rate", slowRate);
+    this.emit("auto", { type: "tricky_slowdown", step: this.step?.index });
     return true;
   }
 
@@ -335,13 +347,15 @@ export class Sync {
   _countLoop() {
     if (!this.opts.auto || this.reviewLocked || this._noticeTimer) return;
     this.loops++;
+    this.emit("auto", { type: "auto_loop", step: this.step?.index, detail: `loop ${this.loops}` });
     const { slowAfter, slowRate } = this.opts;
     if (!this.slowed && !this._manualRate && slowAfter > 0 && this.loops >= slowAfter && slowRate < 1 && (!this.player.rates || this.player.rates().includes(slowRate))) {
       this.slowed = true;
       this._rate = slowRate;
       this.player.setRate(slowRate);
       this.emit("rate", slowRate);
-      this.emit("status", { state: "running", text: `Playing slower · ${slowRate}×` });
+      this.emit("status", { state: "running", text: `Playing slower · ${slowRate}×`, onVideo: true });
+      this.emit("auto", { type: "auto_slowdown", step: this.step?.index, detail: `${slowRate}x` });
     }
   }
 
@@ -357,7 +371,8 @@ export class Sync {
     const done = this.step.index;
     const last = this.cur >= this.tutorial.steps.length - 1;
     if (!this.opts.noticeSec) return this._advance();
-    this.emit("status", { state: "running", text: last ? "Final step complete · Finishing" : `Step ${done} complete · Moving to step ${done + 1}` });
+    this.emit("auto", { type: "move_on_notice", step: done });
+    this.emit("status", { state: "running", text: last ? "Final step complete · Finishing" : `Step ${done} complete · Moving to step ${done + 1}`, onVideo: true });
     this._noticeTimer = setTimeout(() => {
       this._noticeTimer = null;
       if (this.running && this.opts.auto && !this.reviewLocked) this._advance();
@@ -450,7 +465,7 @@ export class Sync {
       if (result.phase === "wrong") text = "Fold not confirmed · Replaying this step";
       if (confirmed) text = `Step ${step.index} · Complete`;
       if (confirmed) text += ` (${this.hits}/${this.opts.need})`;
-      this.emit("status", { state: "running", text });
+      this.emit("status", { state: "running", text, onVideo: result.phase === "wrong" });
     } catch (e) {
       request.status = "error";
       request.error = e.message;

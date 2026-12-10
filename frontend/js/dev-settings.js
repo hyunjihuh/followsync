@@ -7,8 +7,8 @@ export const DEFAULTS = {
   need: 1, // completed checks in a row before moving on
   slowAfter: 2, // loops of an unfinished step before slowing down (0 = never)
   slowRate: 0.75, // playback rate after slowing down
-  trickySlow: true, // steps the analysis marks tricky (collapse, tuck, ...) start at slowRate
-  noticeSec: 2, // "step done -> next" notice before moving (0 = move at once)
+  trickySlow: false, // steps the analysis marks tricky (collapse, tuck, ...) start at slowRate
+  noticeSec: 3, // "step done -> next" notice before moving (0 = move at once)
   handMove: 0.024, // how far fingertips may move and still count as "hands paused" (share of frame)
   mirrorOk: true, // a mirror image of the reference counts as completed
   mask: true, // cover the on-screen folding diagram
@@ -27,7 +27,14 @@ const FIELDS = [
 
 export function loadDev() {
   try {
-    return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || "{}") };
+    const stored = JSON.parse(localStorage.getItem(KEY) || "{}");
+    // Older versions saved every value, so an old default (notice 2 s) stuck after the default changed.
+    if (!stored.__v) {
+      if (stored.noticeSec === 2) delete stored.noticeSec;
+      if (stored.trickySlow === true) delete stored.trickySlow;
+    }
+    delete stored.__v;
+    return { ...DEFAULTS, ...stored };
   } catch {
     return { ...DEFAULTS };
   }
@@ -35,7 +42,9 @@ export function loadDev() {
 
 function save(values) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(values));
+    // Keep only values that differ from the defaults, so a later default change still applies.
+    const changed = Object.fromEntries(Object.entries(values).filter(([k, v]) => DEFAULTS[k] !== v));
+    localStorage.setItem(KEY, JSON.stringify({ ...changed, __v: 2 }));
   } catch {
     /* storage unavailable: keep values for this page only */
   }

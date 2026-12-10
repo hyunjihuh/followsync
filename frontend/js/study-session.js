@@ -46,7 +46,8 @@ export class StudySession {
     if (this.active) this.current.checks.push(request);
   }
 
-  finish(reason) {
+  // extra: optional { summary, files } from study-events.js (mode column, events.csv)
+  finish(reason, extra = {}) {
     if (!this.active) return null;
     const { participantId, tutorial, startedAt, startedClock, counts, checks } = this.current;
     this.current = null;
@@ -60,7 +61,8 @@ export class StudySession {
     for (const action of MANUAL_ACTIONS) {
       summary[`${action}_count`] = counts[action];
     }
-    return { startedAt, summary, checks };
+    Object.assign(summary, extra.summary);
+    return { startedAt, summary, checks, extraFiles: extra.files || [] };
   }
 }
 
@@ -79,6 +81,10 @@ function csv(rows) {
 
 function exportBlob(report) {
   const summary = csv([report.summary]);
+  const extra = (report.extraFiles || []).map((file) => ({ name: file.name, bytes: new TextEncoder().encode(csv(file.rows)) }));
+  if (!report.checks.length && extra.length) {
+    return studyZip([{ name: "session.csv", bytes: new TextEncoder().encode(summary) }, ...extra]);
+  }
   if (!report.checks.length) {
     return new Blob([summary], { type: "text/csv;charset=utf-8" });
   }
@@ -107,6 +113,7 @@ function exportBlob(report) {
   return studyZip([
     { name: "session.csv", bytes: encoder.encode(summary) },
     { name: "checks.csv", bytes: encoder.encode(csv(checks)) },
+    ...extra,
     ...photos,
   ]);
 }
@@ -115,7 +122,7 @@ function download(report) {
   const url = URL.createObjectURL(exportBlob(report));
   const link = document.createElement("a");
   link.href = url;
-  const extension = report.checks.length ? "zip" : "csv";
+  const extension = report.checks.length || report.extraFiles?.length ? "zip" : "csv";
   link.download = `followsync-study-${report.startedAt.replace(/[:.]/g, "-")}.${extension}`;
   document.body.append(link);
   link.click();

@@ -3,20 +3,23 @@ import { api } from "./api.js";
 import { Player } from "./player.js";
 import { Camera } from "./camera.js";
 import { bindPhonePairing } from "./phone-pairing.js";
-import { Sync } from "./sync.js?v=study-evidence";
+import { Sync } from "./sync.js?v=two-layer";
 import { bindDevPanel } from "./dev-settings.js";
 import { setHandMoveLimit } from "./work-motion.js";
-import { StudySession, downloadStudyReport } from "./study-session.js?v=study-evidence";
-import * as ui from "./ui.js?v=study-evidence";
+import { StudySession, downloadStudyReport } from "./study-session.js?v=two-layer";
+import { StudyEvents } from "./study-events.js?v=two-layer";
+import * as ui from "./ui.js?v=two-layer";
 const $ = (id) => document.getElementById(id);
 const player = new Player("player");
 const camera = new Camera($("cam"), $("phonePreview"));
 // need: how many confirmed checks before moving on.
 const sync = new Sync(player, camera, { need: 1 });
 const study = new StudySession();
+const studyEvents = new StudyEvents();
 let lastStudyReport = null;
 const trackAction = (action, run) => (value) => {
   study.record(action);
+  if (study.active) studyEvents.manual(action, sync.step?.index ?? "");
   return run(value);
 };
 const endPhonePairing = bindPhonePairing(camera, (on) => {
@@ -29,6 +32,8 @@ let analyzed = false;
 let loadVersion = 0;
 // Temporary interface preview. Yoono: switch to "checkpoint" when wiring the
 // agreed checkpoint-completion event; keep real completion separate from playback.
+// Developer-only parts (model badge, check log) show with ?dev in the address.
+if (new URLSearchParams(location.search).has("dev")) document.body.classList.add("dev");
 const CHECK_DISPLAY_SOURCE = "checkpoint";
 const completed = new Set();
 const played = new Set();
@@ -46,8 +51,17 @@ const controls = [
   "mute",
 ];
 const enable = (on) => controls.forEach((id) => ($(id).disabled = !on));
+// Before "Start following" the video plays freely; the step shown follows the video time.
+// sync.cur is not changed, so Start still begins where the guide was set.
+let previewIndex = null;
+const stepAt = (time) => {
+  const steps = tutorial?.steps || [];
+  const i = steps.findIndex((s) => time >= s.start && time < s.end);
+  return i >= 0 ? i : time < (steps[0]?.start ?? 0) ? 0 : Math.max(0, steps.findLastIndex((s) => time >= s.start));
+};
 const render = () => {
-  ui.renderSteps(tutorial, sync.cur, trackAction("select_step", (i) => sync.goTo(i)), completed, previewChecks());
+  const shown = !sync.started && previewIndex !== null ? previewIndex : sync.cur;
+  ui.renderSteps(tutorial, shown, trackAction("select_step", (i) => sync.goTo(i)), completed, previewChecks());
   ui.updateStepChecks(completed, previewChecks(), skipped);
 };
 sync
@@ -69,8 +83,9 @@ sync
       render();
     }
   })
-  .on("status", ({ state, text }) => {
-    ui.setStatus(state, text);
+  .on("auto", ({ type, step, detail }) => study.active && studyEvents.auto(type, step ?? "", detail ?? ""))
+  .on("status", ({ state, text, onVideo }) => {
+    ui.setStatus(state, text, onVideo);
     ui.setSession(sync.running);
   });
 let devValues = { mask: true };
@@ -80,6 +95,7 @@ const devPanel = bindDevPanel((values) => {
     need: values.need,
     slowAfter: values.slowAfter,
     slowRate: values.slowRate,
+    trickySlow: values.trickySlow,
     noticeSec: values.noticeSec,
     mirrorOk: values.mirrorOk,
   });
@@ -121,6 +137,8 @@ async function openTutorial(nextTutorial, version) {
   // Render saved analysis and reference images immediately. Playback initialization
   // must not hide valid step data when YouTube is slow or unavailable.
   tutorial = nextTutorial;
+  previewIndex = null;
+  linkField(false);
   $("videoMask").hidden = true;
   analyzed = false;
   completed.clear();
@@ -148,7 +166,7 @@ async function openTutorial(nextTutorial, version) {
     $("rate").value = "1";
     ui.setStatus(
       "idle",
-      `${tutorial.steps.length} steps ready${tutorial.created_by === "sample" ? " · Sample steps (demo)" : ""}`,
+      tutorial.created_by === "sample" ? "Sample steps (demo)" : "",
     );
   } catch (error) {
     if (version !== loadVersion) return;
@@ -166,7 +184,7 @@ $("analyzeForm").onsubmit = async (e) => {
   enable(false);
   $("analyze").disabled = true;
   $("analyze").textContent = "Analyzing…";
-  ui.setStatus("checking", "Analyzing video…");
+  analyzeNote("Analyzing video…");
   const vid = (url.match(
     /(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/,
   ) || [])[1];
@@ -175,12 +193,13 @@ $("analyzeForm").onsubmit = async (e) => {
     setInterval(async () => {
       const p = await api.analyzeStatus(vid).catch(() => null);
       if (p?.detail && !["done", "idle", "error"].includes(p.stage))
-        ui.setStatus("checking", p.detail + "…");
+        analyzeNote(p.detail + "…");
     }, 1000);
   try {
     const nextTutorial = await api.analyze(url);
     if (version !== loadVersion) return;
     await openTutorial(nextTutorial, version);
+    analyzeNote("");
     try {
       localStorage.setItem(
         "followsync:last-video",
@@ -190,7 +209,7 @@ $("analyzeForm").onsubmit = async (e) => {
       /* Storage can be unavailable in private browsing. */
     }
   } catch (error) {
-    ui.setStatus("error", error.message);
+    analyzeNote(error.message, true);
     // A failed replacement analysis leaves the previously loaded tutorial usable.
     enable(analyzed);
   } finally {
@@ -206,12 +225,12 @@ function exportStudy(report) {
 }
 
 function endStudy(reason) {
-  const report = study.finish(reason);
+  const report = study.finish(reason, studyEvents.finish());
   if (!report) return;
   lastStudyReport = report;
   $("finishSession").hidden = true;
   $("downloadStudyReport").hidden = false;
-  $("downloadStudyReport").textContent = report.checks.length
+  $("downloadStudyReport").textContent = report.checks.length || report.extraFiles?.length
     ? "Download last session ZIP"
     : "Download last session CSV";
   exportStudy(report);
@@ -223,10 +242,12 @@ function startOrResume() {
   if (restarting) endStudy("restarted");
   if (study.active) {
     study.record("resume");
+    studyEvents.manual("resume", sync.step?.index ?? "");
     return;
   }
   ui.resetLog();
   study.start({ participantId: $("participantId").value, tutorial });
+  studyEvents.start(sync.opts.auto ? "Visual" : "Manual");
   $("finishSession").hidden = false;
 }
 
@@ -242,20 +263,30 @@ $("downloadStudyReport").onclick = () => {
 $("back").onclick = trackAction("previous_step", () => sync.back());
 $("replay").onclick = trackAction("replay_step", () => sync.replay());
 $("next").onclick = trackAction("next_step", () => sync.next());
-$("auto").onchange = trackAction("toggle_auto_guide", (e) => sync.setAuto(e.target.checked));
+$("auto").onchange = trackAction("toggle_auto_guide", (e) => {
+  sync.setAuto(e.target.checked);
+  studyEvents.setMode(e.target.checked ? "Visual" : "Manual");
+});
 $("stayStep").onclick = trackAction("stay_on_step", () => sync.stay());
-$("undoAdvance").onclick = trackAction("undo_advance", () => sync.undoAdvance());
+// Same button, logged by what it did: kept the step (before moving on) or went back (after).
+const stayAction = trackAction("stay_on_step", () => sync.stay());
+const undoAction = trackAction("undo_advance", () => sync.undoAdvance());
+$("undoAdvance").onclick = (e) => (ui.notDoneAction() === "stay" ? stayAction(e) : undoAction(e));
 $("resumeGuide").onclick = trackAction("resume_auto_guide", () => sync.resumeGuide());
 $("playPause").onclick = () => {
   if (sync.running) {
     study.record("pause");
+    if (study.active) studyEvents.manual("pause", sync.step?.index ?? "");
     sync.pause();
   } else {
     startOrResume();
   }
 };
 $("seek").oninput = (e) => sync.seek((Number(e.target.value) / 100) * player.duration());
-$("seek").onchange = () => study.record("seek");
+$("seek").onchange = () => {
+  study.record("seek");
+  if (study.active) studyEvents.manual("seek", sync.step?.index ?? "");
+};
 $("rate").onchange = trackAction("change_speed", (e) => sync.setRate(Number(e.target.value)));
 $("mute").onclick = trackAction("toggle_mute", () => {
   player.toggleMute();
@@ -339,19 +370,6 @@ $("timelineToggle").onclick = () => {
   $("timelineToggle").setAttribute("aria-expanded", String(!expanded));
   $("timelineBody").hidden = expanded;
 };
-for (const [id, target] of [
-  ["guideNav", "videoStage"],
-  ["cameraNav", "cameraPanel"],
-  ["logNav", "logPanel"],
-]) {
-  $(id).onclick = () => {
-    document
-      .querySelectorAll(".rail-item")
-      .forEach((button) => button.classList.toggle("active", button.id === id));
-    if (target === "logPanel") $("logPanel").open = true;
-    $(target).scrollIntoView({ block: "nearest", behavior: "smooth" });
-  };
-}
 $("settings").onclick = () =>
   $("settingsDialog").showModal();
 $("closeSettings").onclick = () => $("settingsDialog").close();
@@ -387,6 +405,14 @@ setInterval(() => {
       0,
     tutorial,
   );
+  if (!sync.started) {
+    const i = stepAt(player.time());
+    if (i !== previewIndex) { previewIndex = i; render(); }
+  } else if (previewIndex !== null) {
+    // Start pressed: show the step the guide is actually on, not the previewed one.
+    previewIndex = null;
+    render();
+  }
   const playing = player.isPlaying();
   // The unified control follows session state, not transient buffering or segment holds.
   if (sync.running && sync.opts.auto && !camera.on) sync.pause("Camera disconnected · Reconnect, then choose Resume.");
@@ -442,3 +468,64 @@ $("url").value = "https://www.youtube.com/watch?v=Vlb2udqPx-M";
       );
   }
 })();
+
+// Video controls fade out while you watch (like YouTube) and come back on hover.
+// Mouse moves inside the YouTube frame are not visible to this page, so entering the
+// video or hovering the bottom bar brings the controls back.
+(function autoHideControls() {
+  const stage = document.querySelector(".video-stage");
+  if (!stage) return;
+  let timer;
+  const show = () => {
+    stage.classList.remove("controls-idle");
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (player.isPlaying() && !stage.matches(":focus-within") && document.activeElement !== $("seek")) stage.classList.add("controls-idle");
+    }, 2500);
+  };
+  for (const type of ["mouseenter", "mousemove", "pointerdown", "focusin"]) stage.addEventListener(type, show);
+  stage.addEventListener("mouseleave", () => { clearTimeout(timer); timer = setTimeout(() => player.isPlaying() && stage.classList.add("controls-idle"), 800); });
+  // Paused: controls stay, like YouTube. Playing again: they fade after a moment.
+  let wasPlaying = false;
+  setInterval(() => {
+    const playing = player.isPlaying();
+    if (!playing) stage.classList.remove("controls-idle");
+    else if (!wasPlaying) show();
+    wasPlaying = playing;
+  }, 400);
+  show();
+})();
+
+// The long link field is only needed to enter a video. Once one is loaded it folds
+// into a small "Change video" button; pressing it opens the field again.
+let linkBefore = "";
+function linkField(open) {
+  $("analyzeForm").classList.toggle("collapsed", !open);
+  if (!open) return;
+  linkBefore = $("url").value;
+  $("url").focus();
+  $("url").select();
+}
+$("changeVideo").addEventListener("click", () => linkField(true));
+$("url").addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && tutorial) { $("url").value = linkBefore; linkField(false); }
+});
+// Clicking away without changing the link folds it back.
+$("analyzeForm").addEventListener("focusout", () => setTimeout(() => {
+  if (tutorial && !$("analyzeForm").contains(document.activeElement) && $("url").value === linkBefore) linkField(false);
+}, 150));
+
+// Analysis progress and errors show next to the Analyze button, where the user just clicked.
+function analyzeNote(text, error = false) {
+  $("analyzeNote").textContent = text;
+  $("analyzeNote").hidden = !text;
+  $("analyzeNote").classList.toggle("error", error);
+  if (error) linkField(true);
+}
+
+// Clicking the video itself used to pause YouTube directly, which the session report could not see.
+// A clear layer over the video sends that click through our own Pause / Resume instead.
+$("videoClick").addEventListener("click", () => {
+  if (sync.started && !sync.finished) $("playPause").click();
+  else if (player.ready) player.isPlaying() ? player.pause() : player.play();
+});

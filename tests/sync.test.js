@@ -44,7 +44,7 @@ function fixture(opts = {}) {
   };
   const camera = { on: true, frameTime: 1, capture: () => "data:image/jpeg;base64,fixture" };
   // noticeSec: 0 keeps the older tests about moving on immediately; the notice has its own test.
-  const sync = new Sync(player, camera, { workMotion: stillHands, noticeSec: 0, ...opts });
+  const sync = new Sync(player, camera, { workMotion: stillHands, noticeSec: 0, undoSec: 0, ...opts });
   sync.setTutorial(tutorial);
   return { player, sync };
 }
@@ -302,8 +302,8 @@ test("default slowdown starts after two completed plays and returns to 1x on the
 
 test("a tricky step starts at the slow rate; auto off or a user speed keeps 1x", () => {
   const tricky = { id: "t", steps: [{ index: 1, start: 0, end: 10 }, { index: 2, start: 10, end: 20, tricky: true }] };
-  const { player, sync } = fixture();
-  assert.equal(DEFAULTS.trickySlow, true);
+  assert.equal(DEFAULTS.trickySlow, false);
+  const { player, sync } = fixture({ trickySlow: true });
   sync.setTutorial(tricky);
   sync.start();
   try {

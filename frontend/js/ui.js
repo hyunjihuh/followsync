@@ -51,7 +51,6 @@ export function renderSteps(
   const steps = tutorial?.steps || [];
   const el = $("steps");
   $("timelineEmpty").hidden = steps.length > 0;
-  $("stepDetail").hidden = !steps.length;
   $("stepOverlay").hidden = !steps.length;
   $("stepCount").textContent = steps.length
     ? `${cur + 1} of ${steps.length}`
@@ -89,7 +88,17 @@ export function renderSteps(
       .join("") +
     (steps.length
       ? `<span style="left:100%">${fmt(steps.at(-1).end)}</span>`
-      : "");
+      : "") +
+    steps
+      .map((st, i) =>
+        (st.actions || [])
+          .map((a) => {
+            const f = Math.max(0, Math.min(1, (a.t - st.start) / Math.max(0.1, st.end - st.start)));
+            return `<i class="action-tick" style="left:${((i + f) / steps.length) * 100}%" title="${esc(fmt(a.t) + " " + a.text)}"></i>`;
+          })
+          .join(""),
+      )
+      .join("");
   const s = steps[cur];
   if (!s) return;
   $("overlayNumber").textContent =
@@ -102,13 +111,9 @@ export function renderSteps(
   $("currentReference").innerHTML = reference(s)
     ? image(s, `Completed state for ${s.title}`)
     : "";
-  $("detailImage").innerHTML = image(s, s.title);
-  $("detailTitle").textContent =
-    `Step ${String(s.index).padStart(2, "0")} · ${s.title}`;
-  $("detailGoal").textContent = s.goal;
-  $("detailTime").textContent = `${fmt(s.start)} – ${fmt(s.end)}`;
+  $("currentTricky").hidden = !s.tricky;
+  renderActions(s);
   handleBrokenImages(el);
-  handleBrokenImages($("detailImage"));
   handleBrokenImages($("currentReference"));
   // Keep the chosen step visible without moving the whole page.
   const selected = el.children[cur];
@@ -153,7 +158,42 @@ export function updateStepChecks(completed, previewPlayed = null, skipped = new 
       box.innerHTML = checked ? icon("check") : skipped.has(index) ? "–" : "";
     });
 }
+// Second layer of the analysis: the actions inside the current step, with the one playing now marked.
+let shownActions = [];
+function renderActions(step) {
+  shownActions = (step.actions || []).map((a) => a.t);
+  $("currentActionsBox").hidden = !shownActions.length;
+  $("currentActions").innerHTML = (step.actions || [])
+    .map((a) => `<li><span class="action-time">${fmt(a.t)}</span><span>${esc(a.text)}</span></li>`)
+    .join("");
+  markedAction = null;
+  $("currentActions").style.paddingBlock = "";
+  $("currentActions").scrollTop = 0;
+}
+let markedAction = null;
+let actionScrollHoldUntil = 0;
+function markAction(time) {
+  const list = $("currentActions");
+  const items = [...list.children];
+  let on = -1;
+  shownActions.forEach((t, i) => { if (time >= t - 0.25) on = i; });
+  if (on === markedAction && items.length) return;
+  markedAction = on;
+  items.forEach((li, i) => {
+    li.classList.toggle("on", i === on);
+    li.classList.toggle("past", i < on);
+  });
+  // Keep the current action in the middle of the fixed box, with the one before and after visible.
+  // If the user scrolled the box themselves, leave it alone for a few seconds.
+  if (performance.now() < actionScrollHoldUntil) return;
+  const li = items[Math.max(0, on)];
+  if (!li) return;
+  list.scrollTo({ top: li.offsetTop - (list.clientHeight - li.offsetHeight) / 2, behavior: "smooth" });
+}
+for (const type of ["wheel", "touchmove"])
+  $("currentActions").addEventListener(type, () => (actionScrollHoldUntil = performance.now() + 4000), { passive: true });
 export function updateTime(time, duration, tutorial) {
+  markAction(time);
   $("videoTime").textContent = `${fmt(time)} / ${fmt(duration)}`;
   if (document.activeElement !== $("seek"))
     $("seek").value = duration > 0 ? (time / duration) * 100 : 0;
@@ -173,9 +213,33 @@ export function updateTime(time, duration, tutorial) {
     `${Math.min(100, ((Math.max(0, index) + fraction) / steps.length) * 100)}%`;
   $("playheadTime").textContent = fmt(time);
 }
-export function setStatus(state, text) {
+// Short notices about a change in the video (moving on, slower, replaying) show on the video,
+// bottom left, for a few seconds. Everything else stays in the status line under the camera.
+let noticeTimer;
+function videoToast() {
+  $("videoToast").hidden = !$("videoNotice").textContent && $("interactionActions").hidden;
+}
+function videoNotice(text) {
+  clearTimeout(noticeTimer);
+  $("videoNotice").textContent = text;
+  videoToast();
+  noticeTimer = setTimeout(() => { $("videoNotice").textContent = ""; videoToast(); }, 3500);
+}
+// Which action the single "I'm not done yet" button does right now.
+let notDoneMode = "undo";
+export const notDoneAction = () => notDoneMode;
+export function setStatus(state, text, onVideo = false) {
+  if (onVideo && text) {
+    videoNotice(text);
+    text = "";
+  }
+  // One status line under the camera: what the check saw and what happens next.
+  // Empty text hides it (step number, speed and review state are shown elsewhere).
   $("status").dataset.state = state;
-  $("statusText").textContent = text;
+  $("statusText").textContent = text || "";
+  $("status").hidden = !text;
+  // The camera hint is the fallback line; hide it while the status says something.
+  $("cameraHint").hidden = !!text;
 }
 export function setSession(running) {
   // Playback and guidance use the same Pause / Resume control.
@@ -193,11 +257,16 @@ export function setControls(state) {
   $("playPause").hidden = !state.started || state.finished;
   setPlaying(state.running);
   $("guideState").textContent = state.auto ? "Auto guide on" : "Manual playback";
-  $("stayStep").hidden = !state.notice;
-  $("undoAdvance").hidden = !state.canUndo;
+  // One "I'm not done yet" button: during the move-on notice it keeps the step,
+  // right after moving on it goes back. (Stay on this step was merged into it on 12/11.)
+  $("stayStep").hidden = true;
+  $("undoAdvance").hidden = !(state.notice || state.canUndo);
   $("resumeGuide").hidden = !(state.auto && state.reviewing);
   $("interactionActions").hidden = !(state.notice || state.canUndo || (state.auto && state.reviewing));
-  $("interactionHint").textContent = state.notice ? "Moving on shortly" : state.reviewing ? "Review at your own pace · Auto advance is paused" : "Moved on too soon?";
+  notDoneMode = state.notice ? "stay" : "undo";
+  // During the move-on notice the video notice already says what happens; no extra hint.
+  $("interactionHint").textContent = !state.notice && state.auto && state.reviewing ? "Review at your own pace · Auto advance is paused" : "";
+  videoToast();
 }
 export function setCamera(on) {
   $("cameraEmpty").hidden = on;

@@ -7,6 +7,7 @@ export const DEFAULTS = {
   need: 1, // completed checks in a row before moving on
   slowAfter: 2, // loops of an unfinished step before slowing down (0 = never)
   slowRate: 0.75, // playback rate after slowing down
+  trickySlow: true, // steps the analysis marks tricky (collapse, tuck, ...) start at slowRate
   noticeSec: 2, // "step done -> next" notice before moving (0 = move at once)
   handMove: 0.024, // how far fingertips may move and still count as "hands paused" (share of frame)
   mirrorOk: true, // a mirror image of the reference counts as completed
@@ -17,6 +18,7 @@ const FIELDS = [
   ["need", "Completed checks needed to move on", "number", { min: 1, max: 3, step: 1 }],
   ["slowAfter", "Loops of an unfinished step before slowing down (0 = never)", "number", { min: 0, max: 8, step: 1 }],
   ["slowRate", "Speed when slowed down", "select", { options: [0.5, 0.75, 1] }],
+  ["trickySlow", "Start tricky steps (collapse, tuck ...) at the slower speed", "checkbox"],
   ["noticeSec", "Notice before moving on (s, 0 = move at once)", "number", { min: 0, max: 5, step: 0.5 }],
   ["handMove", "Hand-pause threshold (smaller = hands must be stiller)", "number", { min: 0.008, max: 0.06, step: 0.004 }],
   ["mirrorOk", "Accept mirror images as completed", "checkbox"],

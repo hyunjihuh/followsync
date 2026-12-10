@@ -39,6 +39,9 @@ class Step(BaseModel):
                                     description="Every hand action inside this step, in order (guide text)")
     orientation_matters: bool = Field(False, description="True if the paper must face a certain way here; "
                                       "otherwise rotated, mirrored or turned-over results also count")
+    tricky: bool = Field(False, description="Step uses a hard fold technique (collapse, tuck, reverse fold ...); "
+                         "playback starts slower here. Set by a fixed rule, not by the model")
+    tricky_reason: str = Field("", description="The technique word that made the step tricky")
 
 
 class Tutorial(BaseModel):

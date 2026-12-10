@@ -1184,6 +1184,25 @@ def build_steps(url: str, vid: str, force_download: bool = False) -> Tuple[List[
     return steps, frames, meta
 
 
+# Tricky steps ----------------------------------------------------------------
+# Steps that use a hard fold technique start slower in the app (professor's suggestion, 12/10).
+# A fixed word rule over the step title and actions, so the same analysis always marks the same
+# steps and the reason can be stated. On the two test videos it marks the steps the team named
+# as the hard parts (frog waterbomb collapse; heart collapse and final tuck).
+TRICKY_WORDS = ["collapse", "tuck", "insert", "reverse fold", "squash", "sink", "petal fold",
+                "swivel", "crimp", "spread"]
+_TRICKY_RE = re.compile(r"\b(" + "|".join(re.escape(w) for w in TRICKY_WORDS) + r")", re.I)
+
+
+def mark_tricky(t: Tutorial) -> Tutorial:
+    for s in t.steps:
+        text = " ".join([s.title] + [a.text for a in s.actions])
+        m = _TRICKY_RE.search(text)
+        s.tricky = bool(m)
+        s.tricky_reason = m.group(1).lower() if m else ""
+    return t
+
+
 # 5 ---------------------------------------------------------------------------
 def save(t: Tutorial) -> Path:
     p = work_dir(t.id) / "tutorial.json"
@@ -1194,12 +1213,12 @@ def save(t: Tutorial) -> Path:
 def load_cached(video_id: str):
     p = config.TUTORIAL_DIR / video_id / "tutorial.json"
     if p.exists():
-        return Tutorial.model_validate_json(p.read_text(encoding="utf-8"))
+        return mark_tricky(Tutorial.model_validate_json(p.read_text(encoding="utf-8")))
     # A portable, previously analyzed example restored from the committed report.
     # Keep machine-local fresh analysis ahead of this bundled fallback.
     bundled = config.SAMPLE_DIR / "analyzed" / video_id / "tutorial.json"
     if bundled.exists():
-        return Tutorial.model_validate_json(bundled.read_text(encoding="utf-8"))
+        return mark_tricky(Tutorial.model_validate_json(bundled.read_text(encoding="utf-8")))
     return None
 
 
@@ -1225,7 +1244,7 @@ def analyze(url: str, force: bool = False) -> Tutorial:
             set_progress(vid, "done", f"{len(cached.steps)} steps")
             return cached
     if config.MOCK:
-        return load_sample(url)
+        return mark_tricky(load_sample(url))
     try:
         steps, _, meta = build_steps(url, vid)
     except Exception as e:
@@ -1237,6 +1256,7 @@ def analyze(url: str, force: bool = False) -> Tutorial:
                     ref_frames=s["ref_frames"], actions=s.get("actions") or [],
                     orientation_matters=bool(s.get("orientation_matters"))) for i, s in enumerate(steps)],
     )
+    mark_tricky(t)
     save(t)
     set_progress(vid, "done", f"{len(steps)} steps")
     return t

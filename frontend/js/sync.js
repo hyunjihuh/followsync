@@ -28,6 +28,8 @@ export class Sync {
     this.opts = {
       need: 1, auto: true,
       slowAfter: 2, slowRate: 0.75, noticeSec: 2, mirrorOk: true,
+      // trickySlow: a step the analysis marked tricky (hard fold technique) starts at slowRate.
+      trickySlow: true,
       ...opts,
     };
     this.loops = 0; // loops of the current step since it started
@@ -97,7 +99,10 @@ export class Sync {
       this.emit("restart", {});
       this.emit("step", { index: this.cur, step: this.step });
     }
-    if (!this.started) this.player.seek(this.step.start);
+    if (!this.started) {
+      this.player.seek(this.step.start);
+      this._trickySlow();
+    }
     this.started = true;
     this.running = true;
     this.resetChecks();
@@ -154,6 +159,7 @@ export class Sync {
     if (i !== this.cur) this._resetPlayback();
     else this.loops = 0;
     this.cur = Math.max(0, Math.min(i, this.tutorial.steps.length - 1));
+    this._trickySlow();
     this.resetChecks();
     this.player.seek(this.step.start);
     if (this.running) this.player.play();
@@ -287,7 +293,8 @@ export class Sync {
   _showPlaybackStatus() {
     if (!this.step) return;
     const text = !this.opts.auto ? "Manual playback · Step" : this.reviewLocked ? "Reviewing · Auto advance paused · Step" : "Following step";
-    this.emit("status", { state: this.running ? "running" : "idle", text: `${text} ${this.step.index}` });
+    const tricky = this.opts.auto && this.slowed && this.step.tricky ? ` · Tricky fold · Playing slower ${this._rate}×` : "";
+    this.emit("status", { state: this.running ? "running" : "idle", text: `${text} ${this.step.index}${tricky}` });
   }
 
   _enforceLoop() {
@@ -303,6 +310,19 @@ export class Sync {
         this._countLoop();
       }
     }
+  }
+
+  // A step marked tricky by the analysis starts slower instead of waiting for slowAfter loops.
+  // Only with auto guide on, and never over a speed the user picked.
+  _trickySlow() {
+    const { trickySlow, slowRate } = this.opts;
+    if (!trickySlow || !this.opts.auto || !this.step?.tricky || this.slowed || this._manualRate || slowRate >= 1) return false;
+    if (this.player.rates && !this.player.rates().includes(slowRate)) return false;
+    this.slowed = true;
+    this._rate = slowRate;
+    this.player.setRate(slowRate);
+    this.emit("rate", slowRate);
+    return true;
   }
 
   // An unfinished step looped once more; slow down after opts.slowAfter loops.

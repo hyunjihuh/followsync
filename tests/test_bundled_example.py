@@ -35,3 +35,9 @@ class BundledExampleTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+def test_tricky_steps_on_the_test_videos():
+    from backend.analyze import pipeline as P
+    marked = {v: [s.index for s in P.load_cached(v).steps if s.tricky] for v in ("Vlb2udqPx-M", "Ff52KRmW3SU")}
+    assert marked == {"Vlb2udqPx-M": [3, 4], "Ff52KRmW3SU": [4, 6, 9]}

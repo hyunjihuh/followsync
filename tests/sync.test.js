@@ -300,6 +300,35 @@ test("default slowdown starts after two completed plays and returns to 1x on the
   }
 });
 
+test("a tricky step starts at the slow rate; auto off or a user speed keeps 1x", () => {
+  const tricky = { id: "t", steps: [{ index: 1, start: 0, end: 10 }, { index: 2, start: 10, end: 20, tricky: true }] };
+  const { player, sync } = fixture();
+  assert.equal(DEFAULTS.trickySlow, true);
+  sync.setTutorial(tricky);
+  sync.start();
+  try {
+    assert.equal(player.rate, 1);
+    sync.next();
+    assert.equal(player.rate, 0.75);
+    player.current = 21;
+    sync._enforceLoop();
+    player.current = 21;
+    sync._enforceLoop();
+    assert.equal(player.rate, 0.75); // no second slowdown
+    sync.back();
+    assert.equal(player.rate, 1);
+    sync.setRate(1.25);
+    sync.replay();
+    assert.equal(player.rate, 1.25); // a user speed on the same step is kept
+  } finally {
+    sync.stop();
+  }
+  const manual = fixture({ auto: false });
+  manual.sync.setTutorial(tricky);
+  manual.sync.goTo(1);
+  assert.equal(manual.player.rate, 1);
+});
+
 test("a completed step shows a notice and moves on after noticeSec; navigation cancels it", async () => {
   const original = api.check;
   api.check = async () => done(1);

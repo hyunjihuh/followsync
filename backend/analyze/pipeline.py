@@ -85,6 +85,22 @@ def js_runtimes() -> Optional[dict]:
         return None
 
 
+def youtube_cookies_file() -> Optional[Path]:
+    """Cookies for yt-dlp, only if the server owner set them (never committed):
+    YOUTUBE_COOKIES_FILE = path to a cookies.txt, or YOUTUBE_COOKIES = its text (a Render secret)."""
+    import os
+    path = os.environ.get("YOUTUBE_COOKIES_FILE")
+    if path and Path(path).exists():
+        return Path(path)
+    text = os.environ.get("YOUTUBE_COOKIES")
+    if text:
+        p = config.TUTORIAL_DIR / ".youtube_cookies.txt"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text, encoding="utf-8")
+        return p
+    return None
+
+
 def ffmpeg_exe() -> str:
     """System ffmpeg if installed, otherwise the binary bundled with imageio-ffmpeg (no brew needed)."""
     exe = shutil.which("ffmpeg")
@@ -121,6 +137,9 @@ def fetch_video(url: str, out_dir: Path) -> Tuple[Path, dict]:
             "outtmpl": str(out_dir / "video.%(ext)s")}
     if js_runtimes():
         base["js_runtimes"] = js_runtimes()
+    cookies = youtube_cookies_file()
+    if cookies:
+        base["cookiefile"] = str(cookies)
 
     if existing and hints_p.exists():
         h = json.loads(hints_p.read_text(encoding="utf-8"))
@@ -128,9 +147,24 @@ def fetch_video(url: str, out_dir: Path) -> Tuple[Path, dict]:
             fetch_audio(url, out_dir, base)
             return existing[0], {"title": h.get("title"), "duration": h.get("duration")}
 
-    with yt_dlp.YoutubeDL({**base, "format": "bv*[height<=480][ext=mp4]/b[height<=480]/b"}) as ydl:
-        info = ydl.extract_info(url, download=True)
-        path = Path(ydl.prepare_filename(info))
+    fmt = {"format": "bv*[height<=480][ext=mp4]/b[height<=480]/b"}
+    try:
+        with yt_dlp.YoutubeDL({**base, **fmt}) as ydl:
+            info = ydl.extract_info(url, download=True)
+            path = Path(ydl.prepare_filename(info))
+    except Exception as e:
+        if "not a bot" not in str(e) and "Sign in" not in str(e):
+            raise
+        # YouTube often asks servers (Render) to sign in. Other players sometimes still work.
+        base = {**base, "extractor_args": {"youtube": {"player_client": ["tv", "web_safari", "mweb"]}}}
+        try:
+            with yt_dlp.YoutubeDL({**base, **fmt}) as ydl:
+                info = ydl.extract_info(url, download=True)
+                path = Path(ydl.prepare_filename(info))
+        except Exception:
+            raise RuntimeError(
+                "YouTube blocked the download from this server. Analyze this video on a laptop "
+                "(local server), or add YouTube cookies to the server (YOUTUBE_COOKIES).") from e
     fetch_audio(url, out_dir, base)
 
     # Captions are optional hints. YouTube often rate-limits these (HTTP 429), so failures are ignored.
@@ -974,12 +1008,35 @@ def merge_filler(steps: List[dict]) -> List[dict]:
 
 
 DONE_TAIL_SEC = 0.5   # a segment ends this long after its done frame (1 s already shows the next fold starting)
+ACTION_TAIL_SEC = 1.0  # the done frame is at least this long after the step's last action starts
+MAX_GAP_SEC = 3.0      # a longer stretch between two steps is folded into the next step instead of being skipped
+
+
+TITLE_TAIL_WORDS = {"the", "a", "an", "to", "of", "along", "and", "with", "into", "so", "at", "on", "in",
+                    "for", "by", "from", "as", "that", "its", "their", "your", "until", "toward", "towards"}
+
+
+def short_title(text: str, max_words: int = 8) -> str:
+    """A step title from an action sentence: first clause, at most max_words, never ending on
+    'the' / 'along' / ... (seen 12/11: 'Fold the right side corner inward along the')."""
+    clause = re.split(r"[;,.:(]| so | then | until | while | so that | to form | to make ", text.strip())[0].strip() or text.strip()
+    words = clause.split()[:max_words]
+    while len(words) > 2 and words[-1].lower().strip(".,;:") in TITLE_TAIL_WORDS:
+        words.pop()
+    return " ".join(words).rstrip(".,;:-")
 
 
 def normalize(steps: List[dict], duration: float) -> List[dict]:
     """After refinement: keep order, make each segment loop from its start to 1 s after its done frame.
     The loop stops at the done moment so the user does not copy the start of the next fold."""
     steps = sorted(steps, key=lambda s: s["start"])
+    # A done frame picked before the step's own last action (seen 12/11: a 2.5 s step whose last two
+    # actions ran past its end) is moved to just after that action, but not into the next step.
+    for i, s in enumerate(steps):
+        acts = [a["t"] for a in s.get("actions") or [] if isinstance(a.get("t"), (int, float))]
+        if acts and s["done_at"] < max(acts):
+            limit = steps[i + 1]["start"] if i + 1 < len(steps) else duration
+            s["done_at"] = max(s["done_at"], min(max(acts) + ACTION_TAIL_SEC, limit))
     for i, s in enumerate(steps):
         if i and s["start"] < steps[i - 1]["done_at"]:
             s["start"] = steps[i - 1]["done_at"]
@@ -990,6 +1047,10 @@ def normalize(steps: List[dict], duration: float) -> List[dict]:
         s["start"] = round(s["start"], 1)
         s["done_at"] = round(min(max(s["done_at"], s["start"]), s["end"]), 1)
         if nxt is not None and s["end"] > nxt:  # done frame sits right at the boundary
+            steps[i + 1]["start"] = s["end"]
+        # Video between two steps would never be shown once the guide moves on (seen 12/11: 23 s
+        # skipped). Fold a long stretch into the next step.
+        if nxt is not None and steps[i + 1]["start"] - s["end"] > MAX_GAP_SEC:
             steps[i + 1]["start"] = s["end"]
     return [s for s in steps if s["end"] - s["start"] >= 1.0]
 
@@ -1096,7 +1157,7 @@ def enforce_max_len(steps: List[dict]) -> List[dict]:
             part = dict(s, start=lo, end=hi, actions=part_acts)
             if not last:
                 text = part_acts[-1]["text"] if part_acts else s.get("title", "")
-                part["title"] = " ".join(text.split()[:8])
+                part["title"] = short_title(text)
                 part["goal"] = f"The paper right after this action: {text}"
                 part["done_at"] = max(lo, hi - 1.0)
                 part["orientation_matters"] = s.get("orientation_matters", False) and i == 0

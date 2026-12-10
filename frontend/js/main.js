@@ -518,6 +518,7 @@ $("analyzeForm").addEventListener("focusout", () => setTimeout(() => {
 // Analysis progress and errors show next to the Analyze button, where the user just clicked.
 function analyzeNote(text, error = false) {
   $("analyzeNote").textContent = text;
+  $("analyzeNote").title = text; // long errors are cut on screen; the full text shows on hover
   $("analyzeNote").hidden = !text;
   $("analyzeNote").classList.toggle("error", error);
   if (error) linkField(true);

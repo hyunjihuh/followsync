@@ -193,6 +193,8 @@ test("a new pause waits for an in-flight retry before checking again", async (t)
   t.mock.method(performance, "now", () => now);
   let motion = "paused";
   const { sync } = fixture({ workMotion: { reset() {}, sample: () => motion } });
+  const workStates = [];
+  sync.on("motion", (state) => workStates.push(state));
   let resolveRetry;
   const retry = new Promise((resolve) => { resolveRetry = resolve; });
   const check = t.mock.method(api, "check", () => Promise.resolve(uncertain()));
@@ -201,6 +203,7 @@ test("a new pause waits for an in-flight retry before checking again", async (t)
   sync.start();
   try {
     await pauseAndCheck(sync);
+    assert.deepEqual(workStates, ["checking", "paused"]);
     now += 750;
     sync.camera.frameTime++;
     sync._trackWork();
@@ -213,9 +216,11 @@ test("a new pause waits for an in-flight retry before checking again", async (t)
     sync.camera.frameTime++;
     sync._trackWork();
     assert.equal(check.mock.callCount(), 2);
+    assert.deepEqual(workStates, ["checking", "paused", "checking"]);
 
     resolveRetry(uncertain());
     await Promise.resolve();
+    assert.equal(workStates.at(-1), "paused");
     sync._trackWork();
     await Promise.resolve();
     assert.equal(check.mock.callCount(), 3);
@@ -227,6 +232,8 @@ test("a new pause waits for an in-flight retry before checking again", async (t)
 test("a pending completion can advance the step after work resumes", async () => {
   let motion = "paused";
   const { sync } = fixture({ workMotion: { reset() {}, sample: () => motion } });
+  const workStates = [];
+  sync.on("motion", (state) => workStates.push(state));
   const original = api.check;
   let resolve;
   api.check = () => new Promise((r) => { resolve = r; });
@@ -235,9 +242,11 @@ test("a pending completion can advance the step after work resumes", async () =>
     const pending = pauseAndCheck(sync);
     motion = "working";
     sync._trackWork();
+    assert.deepEqual(workStates, ["checking"]);
     resolve(done(1));
     await pending;
     assert.equal(sync.cur, 1);
+    assert.deepEqual(workStates, ["checking", "idle"]);
   } finally {
     sync.stop();
     api.check = original;

@@ -223,6 +223,7 @@ const workLabels = {
   waiting: "Waiting for movement",
   working: "Working",
   paused: "Paused",
+  checking: "Checking",
   unavailable: "Hand tracking unavailable · use Next to continue",
 };
 

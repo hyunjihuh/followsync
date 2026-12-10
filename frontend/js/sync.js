@@ -9,7 +9,7 @@
 //   step         {index, step}            current step changed
 //   check        {result, hits, step}     a check came back
 //   status       {state, text}            'idle' | 'running' | 'checking' | 'done' | 'error'
-//   motion       state                    work-area activity for the camera panel
+//   motion       state                    work-area activity or active check for the camera panel
 //   segment-end  {step}                   playback reached the end of the current step
 
 import { api } from "./api.js";
@@ -37,12 +37,13 @@ export class Sync {
     this.cur = 0; // 0-based index into tutorial.steps
     this.hits = 0; // consecutive "completed" answers
     this.running = false;
-    this.busy = false;
     this.handlers = {};
     this._loopTimer = null;
     this._motionTimer = null;
     this._checkGeneration = 0; // bumped when checks are reset after navigation, stop, or camera changes
+    this._pendingCheckGeneration = null;
     this._workState = "idle";
+    this._displayedWorkState = "idle";
     this._checkedFrameTime = null; // last frame sent during this pause
     this._retryAt = 0;
   }
@@ -57,6 +58,10 @@ export class Sync {
 
   get step() {
     return this.tutorial?.steps[this.cur];
+  }
+
+  get busy() {
+    return this._pendingCheckGeneration !== null;
   }
 
   setTutorial(t) {
@@ -127,7 +132,8 @@ export class Sync {
     this._checkedFrameTime = null;
     this._retryAt = 0;
     this.workMotion.reset();
-    this._setWorkState("idle");
+    this._workState = "idle";
+    this._showWorkStatus();
   }
 
   setAuto(enabled) {
@@ -185,9 +191,12 @@ export class Sync {
     }, this.opts.noticeSec * 1000);
   }
 
-  _setWorkState(state) {
-    if (state === this._workState) return;
-    this._workState = state;
+  _showWorkStatus() {
+    const state = this._pendingCheckGeneration === this._checkGeneration
+      ? "checking"
+      : this._workState;
+    if (state === this._displayedWorkState) return;
+    this._displayedWorkState = state;
     this.emit("motion", state);
   }
 
@@ -206,8 +215,9 @@ export class Sync {
       this._retryAt = 0;
       if (!this.busy && !this._noticeTimer) this._showPlaybackStatus();
     }
-    this._setWorkState(state);
+    this._workState = state;
     if (state === "paused") void this._check();
+    this._showWorkStatus();
   }
 
   async _check() {
@@ -218,12 +228,13 @@ export class Sync {
     )) return;
     const image = this.camera.capture();
     if (!image) return;
-    this.busy = true;
     this._checkedFrameTime = frameTime;
     this._retryAt = 0;
     const tutorialId = this.tutorial.id;
     const step = this.step;
     const generation = this._checkGeneration;
+    this._pendingCheckGeneration = generation;
+    this._showWorkStatus();
     this.emit("status", { state: "checking", text: "Checking your paper…" });
     try {
       const result = await api.check(tutorialId, step.index, image, { mirrorOk: this.opts.mirrorOk });
@@ -254,7 +265,8 @@ export class Sync {
         this.emit("status", { state: "error", text: e.message });
       }
     } finally {
-      this.busy = false;
+      this._pendingCheckGeneration = null;
+      this._showWorkStatus();
     }
   }
 }

@@ -7,7 +7,7 @@ from collections import Counter
 from functools import lru_cache
 from mimetypes import guess_type
 
-from openai import APIError, OpenAI
+from openai import OpenAI
 from pydantic import BaseModel, Field
 
 from .. import config
@@ -16,23 +16,6 @@ from ..schemas import CheckPhase, CheckResult, Step, Tutorial
 
 class InvalidFrame(ValueError):
     """The submitted webcam frame is not an image data URL."""
-
-
-PAPER_ORIENTATION = (
-    "Direction words in the title such as bottom, top, left, and right refer to positions on "
-    "the reference paper. Find the corresponding corners or edges on the webcam paper after "
-    "aligning orientations, even if those locations are on different sides of the image."
-)
-PAPER_COMPARISON = (
-    "Compare the overall outline and the layout of visible creases, aligned relative to the "
-    "paper's own edges. Imagine rotating the sheet until those edges correspond and flattening "
-    "any springback. Lift, curl, smooth bending, and orientation are expected variations. "
-    "An otherwise identical fold is completed after any rotation. For a guide-crease step, "
-    "identify that step's crease in the correct region of the paper, without counting a similar "
-    "crease already present in another region. If the change cannot be seen, answer uncertain. "
-    "Ignore paper color, shadows, background, and any text or diagrams visible in the photos. "
-    "A mirror image of the reference is not a difference unless the step says the paper must face a certain way."
-)
 
 
 class FoldAssessment(BaseModel):
@@ -77,14 +60,6 @@ PHASE_MESSAGES = {
     "uncertain": "The current fold cannot be confirmed",
     "wrong": "The current fold appears incorrect",
 }
-
-FAILURE_EXPLANATION = (
-    "Independently compare the webcam photo with the completed reference for the displayed step. "
-    f"{PAPER_ORIENTATION} {PAPER_COMPARISON} "
-    "In one short Korean sentence, report a visible difference in the overall outline or crease "
-    "pattern, or say which feature cannot be verified. Mention a missing crease only if it is "
-    "clearly visible on the completed paper. If there is no clear difference, say so."
-)
 
 IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
 IMAGE_DATA_HEADERS = {f"data:{mime};base64" for mime in IMAGE_TYPES}
@@ -144,32 +119,6 @@ def _current_step_content(step, webcam):
     ]
 
 
-def _explain_failure(content, phase):
-    try:
-        response = _client().responses.create(
-            model=config.CHECK_MODEL,
-            instructions=f"{FAILURE_EXPLANATION}\nThe phase decision was {phase}.",
-            input=[{"role": "user", "content": content}],
-            max_output_tokens=96,
-            store=False,
-            timeout=5.0,
-        )
-    except APIError:
-        return None
-    if response.status != "completed":
-        return None
-    return " ".join(response.output_text.split()) or None
-
-
-def explain_failure(step: Step, image_data_url: str, phase: str) -> str | None:
-    if config.MOCK:
-        return None
-
-    _validate_frame(image_data_url)
-    content = _current_step_content(step, image_data_url)
-    return _explain_failure(content, phase) if content is not None else None
-
-
 def _mock(tutorial, step):
     key = (tutorial.id, step.index)
     _mock_calls[key] += 1
@@ -184,8 +133,7 @@ def _mock(tutorial, step):
     )
 
 
-def judge(tutorial: Tutorial, step: Step, image_data_url: str, *, include_explanation: bool = True,
-          mirror_ok: bool = True) -> CheckResult:
+def judge(tutorial: Tutorial, step: Step, image_data_url: str, *, mirror_ok: bool = True) -> CheckResult:
     if config.MOCK:
         return _mock(tutorial, step)
 
@@ -209,15 +157,11 @@ def judge(tutorial: Tutorial, step: Step, image_data_url: str, *, include_explan
         return CheckResult(completed=False, confidence=0, reason="No clear visual evidence", latency_ms=elapsed)
 
     phase = answer.phase
-    completed = phase == "completed"
-    failure_reason = _explain_failure(content, phase) if not completed and include_explanation else None
     return CheckResult(
-        completed=completed,
+        completed=phase == "completed",
         matched_step_index=step.index,
         phase=phase,
         confidence=answer.confidence,
         reason=PHASE_MESSAGES[phase],
-        failure_reason=failure_reason,
-        explanation_pending=not completed and not include_explanation,
         latency_ms=round((time.perf_counter() - start) * 1000),
     )

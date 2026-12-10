@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 
 from .. import config
 from ..analyze import pipeline
-from ..schemas import CheckExplanation, CheckExplanationRequest, CheckRequest, CheckResult
+from ..schemas import CheckRequest, CheckResult
 from . import judge
 
 router = APIRouter(prefix="/api", tags=["check"])
@@ -26,21 +26,11 @@ def _load_step(req: CheckRequest):
 
 
 @router.post("/check", response_model=CheckResult)
-def check(req: CheckRequest, include_explanation: bool = True, mirror_ok: bool = True):
+def check(req: CheckRequest, mirror_ok: bool = True):
     t, step = _load_step(req)
     try:
-        return judge.judge(t, step, req.image, include_explanation=include_explanation, mirror_ok=mirror_ok)
+        return judge.judge(t, step, req.image, mirror_ok=mirror_ok)
     except judge.InvalidFrame as e:
         raise HTTPException(422, str(e)) from e
     except Exception as e:  # keep the loop alive on API hiccups
         raise HTTPException(502, "The vision model check failed. Retrying on the next frame.") from e
-
-
-@router.post("/check/explanation", response_model=CheckExplanation)
-def explain(req: CheckExplanationRequest):
-    _, step = _load_step(req)
-    try:
-        reason = judge.explain_failure(step, req.image, req.phase)
-    except judge.InvalidFrame as e:
-        raise HTTPException(422, str(e)) from e
-    return CheckExplanation(failure_reason=reason)

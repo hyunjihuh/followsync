@@ -71,8 +71,6 @@ Response
   "phase": "wrong",
   "confidence": 0.88,
   "reason": "The current fold appears incorrect",
-  "failure_reason": "오른쪽 모서리가 기준 사진처럼 중앙 접힌 선에 닿아 있지 않아요.",
-  "explanation_pending": false,
   "latency_ms": 430,
   "mock": false
 }
@@ -81,9 +79,8 @@ Response
 - GPT Instant compares the webcam photo and the completed reference. `phase` is `completed` when both the paper's overall outline and its visible crease pattern match, `wrong` for a visible mistake in the fold, and `uncertain` when the fold may still be in progress or the evidence is unclear.
 - `matched_step_index` is the requested step for each model decision. If the completion reference or model answer is unavailable, `phase` is `uncertain` and `matched_step_index` is `null`.
 - `confidence` is the model's estimate for the selected phase, displayed for diagnostics. `reason` is an app status message.
-- `failure_reason` is an optional visual explanation for a `wrong` or `uncertain` model decision.
-- The browser sends `include_explanation=false` and displays the step, phase, confidence, and latency in the check log.
-- `latency_ms` includes image preparation and the phase decision. It also includes the explanation when requested in the same call.
+- The check log displays the step, phase, confidence, and latency.
+- `latency_ms` includes image preparation and the phase decision.
 
 ## Sync rules (frontend/js/sync.js)
 

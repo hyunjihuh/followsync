@@ -78,7 +78,7 @@ def main():
                 im = grab(video, when)
                 thumb(im, out / f"{s.index}-{label}.jpg")
                 t1 = time.time()
-                r = judge(tut, s, data_url(im), include_explanation=False)
+                r = judge(tut, s, data_url(im))
                 row[label] = {"t": when, "phase": r.phase, "confidence": r.confidence, "secs": round(time.time() - t1, 1)}
             res["steps"].append(row)
             print(f"  {s.index}. {s.title}: start -> {row['start']['phase']} | done -> {row['done']['phase']} | end -> {row['end']['phase']}", flush=True)

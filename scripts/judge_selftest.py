@@ -49,7 +49,7 @@ def main():
             row = []
             for label, when, want in (("start", s.start + 1.0, False), ("end", s.end - 1.0, True)):
                 t0 = time.time()
-                r = judge(t, s, frame(video, when, t.mask), include_explanation=False)
+                r = judge(t, s, frame(video, when, t.mask))
                 good = r.completed == want
                 ok += good
                 row.append(f"{label} {when:.0f}s -> {r.phase} ({r.confidence:.2f}, {time.time() - t0:.1f}s){'' if good else ' X'}")

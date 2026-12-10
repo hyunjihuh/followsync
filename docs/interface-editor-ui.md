@@ -22,7 +22,7 @@ The original `frog.json` mock sample is unchanged. A portable eight-step example
 ## Files
 
 - `frontend/index.html`, `frontend/css/style.css`: editor structure, PNG icons extracted from the approved image, responsive visual styles.
-- `frontend/js/ui.js`: rendering; retains the existing `renderSteps`, `setStatus`, `addLog`, `setMode` exports.
+- `frontend/js/ui.js`: rendering, including Check Log entries from request through response.
 - `frontend/js/main.js`: connects the editor controls to existing modules; retains analysis-progress polling.
 - `frontend/js/player.js`: adds read-only playback state, duration, mute/rate helpers, timeout/error handling; custom transport replaces native controls.
 - `frontend/js/sync.js`: adds `opts.endBehavior` (`loop` by default, or `pause`), resumes after step navigation, and invalidates delayed results after stop/replay/navigation.

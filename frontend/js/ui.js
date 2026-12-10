@@ -214,6 +214,7 @@ export function setCamera(on) {
     : "Your camera is off. You can still explore the tutorial.";
 }
 const rows = [];
+let logEntries = new WeakMap();
 const logTimeFormat = new Intl.DateTimeFormat(undefined, {
   hour: "2-digit",
   minute: "2-digit",
@@ -222,6 +223,7 @@ const logTimeFormat = new Intl.DateTimeFormat(undefined, {
 });
 export function resetLog() {
   rows.length = 0;
+  logEntries = new WeakMap();
   $("stat").textContent = "";
   $("log").innerHTML =
     '<p class="empty-log">Progress checks will appear here during your session.</p>';
@@ -244,30 +246,55 @@ export function setWorkStatus(state) {
   element.hidden = state === "idle";
 }
 
-export function addLog({ result, step }) {
-  rows.unshift({
-    timestamp: new Date(),
-    step: step.index,
-    title: step.title,
-    ...result,
+export function addCheckRequest(request) {
+  const row = {
+    timestamp: new Date(request.requestedAt),
+    step: request.stepIndex,
+    title: request.stepTitle,
+    status: "pending",
+  };
+  logEntries.set(request, row);
+  rows.unshift(row);
+  renderCheckLog();
+}
+
+export function updateCheckResponse(request) {
+  const row = logEntries.get(request);
+  if (!row) return;
+  Object.assign(row, request.result, {
+    status: request.status,
+    latency: request.elapsedMs,
+    error: request.error,
   });
-  const n = rows.length,
-    avg = Math.round(rows.reduce((a, r) => a + (r.latency_ms || 0), 0) / n);
-  $("stat").textContent = `${n} checks · avg ${avg} ms`;
+  renderCheckLog();
+}
+
+function checkLabel(row) {
+  if (row.status === "pending") return "Checking…";
+  if (row.status === "error") return "Request failed";
+  const phase = phaseLabel[row.phase] || "No result";
+  const status = row.status === "discarded" ? " · Not applied" : "";
+  return `${phase}${row.mock ? " (mock)" : ""}${status}`;
+}
+
+function renderCheckLog() {
+  const replies = rows.filter((row) => row.latency !== undefined);
+  const avg = replies.length && Math.round(replies.reduce((total, row) => total + row.latency, 0) / replies.length);
+  $("stat").textContent = `${rows.length} requests${replies.length ? ` · avg ${avg} ms` : ""}`;
   $("log").innerHTML = rows
     .slice(0, 80)
     .map((r) => `
-      <details class="log-row ${r.completed ? "ok" : "no"}">
+      <details class="log-row ${r.completed && r.status === "applied" ? "ok" : "no"}">
         <summary>
-          <span class="check-mark">${r.completed ? icon("check") : "·"}</span>
+          <span class="check-mark">${r.completed && r.status === "applied" ? icon("check") : "·"}</span>
           <b>${String(r.step).padStart(2, "0")}</b>
-          <span class="log-result">${esc(r.title)} · ${phaseLabel[r.phase] || (r.completed ? "Complete" : "Not yet")}${r.mock ? " (mock)" : ""}</span>
+          <span class="log-result">${esc(r.title)} · ${checkLabel(r)}</span>
           <span class="log-timing">
             <time datetime="${r.timestamp.toISOString()}">${esc(logTimeFormat.format(r.timestamp))}</time>
-            <span>${Number(r.latency_ms || 0)} ms</span>
+            <span>${r.latency === undefined ? "—" : `${r.latency} ms`}</span>
           </span>
         </summary>
-        <p>${esc(r.reason)}<br>Confidence ${Number(r.confidence || 0).toFixed(2)}</p>
+        <p>${esc(r.error || r.reason || checkLabel(r))}${Number.isFinite(r.confidence) ? `<br>Confidence ${r.confidence.toFixed(2)}` : ""}</p>
       </details>
     `)
     .join("");

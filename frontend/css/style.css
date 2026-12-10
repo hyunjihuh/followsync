@@ -1193,7 +1193,7 @@ button.busy .icon {
     font-size: 11px;
     gap: 6px;
   }
-  .header-actions #start {
+  .header-actions :is(#start, #finishSession) {
     font-size: 11px;
     padding: 6px 8px;
     min-height: 31px;

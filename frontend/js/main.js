@@ -3,15 +3,22 @@ import { api } from "./api.js";
 import { Player } from "./player.js";
 import { Camera } from "./camera.js";
 import { bindPhonePairing } from "./phone-pairing.js";
-import { Sync } from "./sync.js?v=interaction-controls-1210";
+import { Sync } from "./sync.js?v=study-evidence";
 import { bindDevPanel } from "./dev-settings.js";
 import { setHandMoveLimit } from "./work-motion.js";
-import * as ui from "./ui.js?v=interaction-controls-1210";
+import { StudySession, downloadStudyReport } from "./study-session.js?v=study-evidence";
+import * as ui from "./ui.js?v=study-evidence";
 const $ = (id) => document.getElementById(id);
 const player = new Player("player");
 const camera = new Camera($("cam"), $("phonePreview"));
 // need: how many confirmed checks before moving on.
 const sync = new Sync(player, camera, { need: 1 });
+const study = new StudySession();
+let lastStudyReport = null;
+const trackAction = (action, run) => (value) => {
+  study.record(action);
+  return run(value);
+};
 const endPhonePairing = bindPhonePairing(camera, (on) => {
   sync.resetChecks();
   if (!on && sync.running && sync.opts.auto) sync.pause("Camera disconnected · Reconnect, then choose Resume.");
@@ -40,7 +47,7 @@ const controls = [
 ];
 const enable = (on) => controls.forEach((id) => ($(id).disabled = !on));
 const render = () => {
-  ui.renderSteps(tutorial, sync.cur, (i) => sync.goTo(i), completed, previewChecks());
+  ui.renderSteps(tutorial, sync.cur, trackAction("select_step", (i) => sync.goTo(i)), completed, previewChecks());
   ui.updateStepChecks(completed, previewChecks(), skipped);
 };
 sync
@@ -51,8 +58,12 @@ sync
   .on("restart", () => { completed.clear(); skipped.clear(); render(); })
   .on("segment-end", ({ step }) => markFinishedPlayback(step, player.time()))
   .on("motion", ui.setWorkStatus)
+  .on("check-request", (request) => {
+    study.recordCheck(request);
+    ui.addCheckRequest(request);
+  })
+  .on("check-response", ui.updateCheckResponse)
   .on("check", (data) => {
-    ui.addLog(data);
     if (data.hits >= sync.opts.need && !data.result.mock) {
       completed.add(data.step.index);
       render();
@@ -150,6 +161,7 @@ $("analyzeForm").onsubmit = async (e) => {
   const url = $("url").value.trim();
   if (!url || $("analyze").disabled) return;
   const version = ++loadVersion;
+  endStudy("new_analysis");
   sync.stop();
   enable(false);
   $("analyze").disabled = true;
@@ -187,26 +199,73 @@ $("analyzeForm").onsubmit = async (e) => {
     $("analyze").textContent = "Analyze";
   }
 };
-$("start").onclick = () => sync.start();
-$("back").onclick = () => sync.back();
-$("replay").onclick = () => sync.replay();
-$("next").onclick = () => sync.next();
-$("auto").onchange = (e) => sync.setAuto(e.target.checked);
-$("stayStep").onclick = () => sync.stay();
-$("undoAdvance").onclick = () => sync.undoAdvance();
-$("resumeGuide").onclick = () => sync.resumeGuide();
-$("playPause").onclick = () => sync.running ? sync.pause() : sync.start();
+function exportStudy(report) {
+  void downloadStudyReport(report).catch((error) => {
+    ui.setStatus("error", `Study download failed · ${error.message}`);
+  });
+}
+
+function endStudy(reason) {
+  const report = study.finish(reason);
+  if (!report) return;
+  lastStudyReport = report;
+  $("finishSession").hidden = true;
+  $("downloadStudyReport").hidden = false;
+  $("downloadStudyReport").textContent = report.checks.length
+    ? "Download last session ZIP"
+    : "Download last session CSV";
+  exportStudy(report);
+}
+
+function startOrResume() {
+  const restarting = sync.finished;
+  if (!sync.start()) return;
+  if (restarting) endStudy("restarted");
+  if (study.active) {
+    study.record("resume");
+    return;
+  }
+  ui.resetLog();
+  study.start({ participantId: $("participantId").value, tutorial });
+  $("finishSession").hidden = false;
+}
+
+$("start").onclick = startOrResume;
+$("finishSession").onclick = () => {
+  if (!study.active) return;
+  endStudy("observer_finished");
+  sync.finishSession();
+};
+$("downloadStudyReport").onclick = () => {
+  if (lastStudyReport) exportStudy(lastStudyReport);
+};
+$("back").onclick = trackAction("previous_step", () => sync.back());
+$("replay").onclick = trackAction("replay_step", () => sync.replay());
+$("next").onclick = trackAction("next_step", () => sync.next());
+$("auto").onchange = trackAction("toggle_auto_guide", (e) => sync.setAuto(e.target.checked));
+$("stayStep").onclick = trackAction("stay_on_step", () => sync.stay());
+$("undoAdvance").onclick = trackAction("undo_advance", () => sync.undoAdvance());
+$("resumeGuide").onclick = trackAction("resume_auto_guide", () => sync.resumeGuide());
+$("playPause").onclick = () => {
+  if (sync.running) {
+    study.record("pause");
+    sync.pause();
+  } else {
+    startOrResume();
+  }
+};
 $("seek").oninput = (e) => sync.seek((Number(e.target.value) / 100) * player.duration());
-$("rate").onchange = (e) => sync.setRate(Number(e.target.value));
-$("mute").onclick = () => {
+$("seek").onchange = () => study.record("seek");
+$("rate").onchange = trackAction("change_speed", (e) => sync.setRate(Number(e.target.value)));
+$("mute").onclick = trackAction("toggle_mute", () => {
   player.toggleMute();
   $("mute").setAttribute(
     "aria-label",
     player.isMuted() ? "Unmute video" : "Mute video",
   );
   $("mute").setAttribute("aria-pressed", String(player.isMuted()));
-};
-$("fullscreen").onclick = async () => {
+});
+$("fullscreen").onclick = trackAction("toggle_fullscreen", async () => {
   try {
     document.fullscreenElement
       ? await document.exitFullscreen()
@@ -214,7 +273,7 @@ $("fullscreen").onclick = async () => {
   } catch {
     ui.setStatus("idle", "Full screen is not available in this browser.");
   }
-};
+});
 async function listCameras() {
   if (!navigator.mediaDevices?.enumerateDevices) return;
   const selected =

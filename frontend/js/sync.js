@@ -7,7 +7,8 @@
 //
 // Events (sync.on(name, fn)):
 //   step         {index, step}            current step changed
-//   check        {result, hits, step}     a check came back
+//   check        {result, hits, step}     a response was used for guidance
+//   check-request / check-response       the sent frame and request lifecycle
 //   status       {state, text}            'idle' | 'running' | 'checking' | 'done' | 'error'
 //   motion       state                    work-area activity or active check for the camera panel
 //   segment-end  {step}                   playback reached the end of the current step
@@ -183,6 +184,12 @@ export class Sync {
     this.reviewLocked = false;
     if (this.cur >= this.tutorial.steps.length - 1) return this._finish("Guide finished");
     this._moveTo(this.cur + 1);
+  }
+
+  finishSession() {
+    this._lastAdvance = null;
+    this.reviewLocked = false;
+    this._finish("Session finished");
   }
 
   _finish(text) {
@@ -381,10 +388,24 @@ export class Sync {
     this._pendingCheckGeneration = generation;
     this._showWorkStatus();
     this.emit("status", { state: "checking", text: "Checking your paper…" });
+    let settle;
+    const request = {
+      image,
+      stepIndex: step.index,
+      stepTitle: step.title,
+      requestedAt: new Date().toISOString(),
+      status: "pending",
+      settled: new Promise((resolve) => { settle = resolve; }),
+    };
+    const sentAt = performance.now();
+    this.emit("check-request", request);
     try {
       const result = await api.check(tutorialId, step.index, image, { mirrorOk: this.opts.mirrorOk });
+      request.result = result;
+      request.status = "discarded";
       if (!this.running || !this.opts.auto || this.reviewLocked || generation !== this._checkGeneration || step !== this.step
           || !this.camera.on) return;
+      request.status = "applied";
       const confirmed =
         result.completed && result.phase === "completed" && result.matched_step_index === step.index;
       this.hits = confirmed ? this.hits + 1 : 0;
@@ -405,14 +426,20 @@ export class Sync {
       if (confirmed) text += ` (${this.hits}/${this.opts.need})`;
       this.emit("status", { state: "running", text });
     } catch (e) {
+      request.status = "error";
+      request.error = e.message;
       if (this.running && generation === this._checkGeneration) {
         this.hits = 0;
         this.pause("Check unavailable · Choose Resume to retry, or turn off Auto guide in Settings.");
         this.emit("status", { state: "error", text: "Check unavailable · Choose Resume to retry, or turn off Auto guide in Settings." });
       }
     } finally {
+      request.respondedAt = new Date().toISOString();
+      request.elapsedMs = Math.round(performance.now() - sentAt);
       this._pendingCheckGeneration = null;
       this._showWorkStatus();
+      settle();
+      this.emit("check-response", request);
     }
   }
 }

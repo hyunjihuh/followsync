@@ -89,6 +89,7 @@ const path = require("node:path");
   assert.equal(await page.locator("#loopMode, #holdMode, #railSettings").count(), 0);
   await page.locator("#settings").click();
   await page.locator("#auto").uncheck();
+  await page.locator("#participantId").fill("P-01");
   await page.getByRole("button", { name: "Close", exact: true }).click();
   await page.locator("#start").click();
   await page.waitForTimeout(300);
@@ -163,6 +164,49 @@ const path = require("node:path");
       .textContent.includes("Permission denied"),
   );
   assert.equal(await page.locator("#cameraEmpty").isVisible(), true);
+
+  const seek = await page.locator("#seek").boundingBox();
+  await page.mouse.move(seek.x + seek.width * 0.3, seek.y + seek.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(seek.x + seek.width * 0.65, seek.y + seek.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await page.locator("#back").click();
+  await page.locator("#replay").click();
+  await page.locator("#next").click();
+
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.locator("#finishSession").click(),
+  ]);
+  assert.match(download.suggestedFilename(), /^followsync-study-.*\.csv$/);
+  const savedCsv = fs.readFileSync(await download.path(), "utf8");
+  assert.equal(savedCsv.charCodeAt(0), 0xfeff);
+  const [header, values] = savedCsv.slice(1).trimEnd().split("\r\n");
+  const csv = Object.fromEntries(header.split(",").map((field, i) => [field, values.split(",")[i]]));
+  assert.equal(csv.participant_id, "P-01");
+  assert.equal(csv.tutorial_title, tutorial.source.title);
+  for (const field of ["started_at", "ended_at", "tutorial_id", "condition", "video_id"]) {
+    assert.equal(Object.hasOwn(csv, field), false, `CSV omits ${field}`);
+  }
+  assert.equal(csv.end_reason, "observer_finished");
+  assert.ok(Number(csv.elapsed_seconds) > 0);
+  assert.equal(csv.pause_count, "2");
+  assert.equal(csv.resume_count, "1");
+  assert.equal(csv.previous_step_count, "1");
+  assert.equal(csv.next_step_count, "1");
+  assert.equal(csv.replay_step_count, "1");
+  assert.equal(csv.seek_count, "1", "one drag counts as one seek");
+  assert.equal(csv.select_step_count, "0", "choosing a step before start is excluded");
+  assert.equal(csv.total_button_presses, "9");
+  assert.equal(await page.locator("#finishSession").isHidden(), true);
+  await page.locator("#settings").click();
+  const [retryDownload] = await Promise.all([
+    page.waitForEvent("download"),
+    page.locator("#downloadStudyReport").click(),
+  ]);
+  assert.equal(fs.readFileSync(await retryDownload.path(), "utf8"), savedCsv);
+  await page.getByRole("button", { name: "Close", exact: true }).click();
+
   const out = process.env.SCREENSHOT_DIR || "/tmp/followsync-ui-screenshots";
   fs.mkdirSync(out, { recursive: true });
   await page.screenshot({
@@ -221,8 +265,77 @@ const path = require("node:path");
     0,
     "paused selection never checks a segment",
   );
+
+  // Use real browser JPEG encoding but simulated camera activity and judge responses.
+  const sentImage = await page.evaluate(async () => {
+    const [{ Camera }, { WorkMotion }] = await Promise.all([
+      import("/js/camera.js"),
+      import("/js/work-motion.js"),
+    ]);
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+    context.fillStyle = "green";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    const image = canvas.toDataURL("image/jpeg");
+    Object.defineProperty(Camera.prototype, "on", { get: () => true });
+    Object.defineProperty(Camera.prototype, "frameTime", { get: () => performance.now() });
+    Camera.prototype.capture = () => image;
+    WorkMotion.prototype.sample = () => "paused";
+    return image;
+  });
+  const requests = [];
+  let finishCheck;
+  const heldCheck = new Promise((resolve) => { finishCheck = resolve; });
+  await page.route("**/api/check?**", async (route) => {
+    requests.push(route.request().postDataJSON());
+    if (requests.length === 1) {
+      await route.fulfill({ status: 502, json: { detail: "Model unavailable (test)" } });
+      return;
+    }
+    await heldCheck;
+    await route.fulfill({ json: { completed: true, phase: "completed", matched_step_index: 6 } });
+  });
+  await page.locator("#settings").click();
+  await page.locator("#auto").check();
+  await page.getByRole("button", { name: "Close", exact: true }).click();
+  await page.locator("#start").click();
+  await page.locator("#log .log-result").filter({ hasText: "Request failed" }).waitFor();
+  const retryRequest = page.waitForRequest((request) => request.url().includes("/api/check?"));
+  await page.locator("#playPause").click();
+  await retryRequest;
+  await page.locator("#log .log-result").filter({ hasText: "Checking…" }).waitFor();
+  const zipDownload = page.waitForEvent("download");
+  await page.locator("#finishSession").click();
+  finishCheck();
+  const studyZip = await zipDownload;
+  assert.match(studyZip.suggestedFilename(), /\.zip$/);
+  await page.locator("#log .log-result").filter({ hasText: "Complete · Not applied" }).waitFor();
+  const bytes = fs.readFileSync(await studyZip.path());
+  const entries = new Map();
+  for (let offset = 0; bytes.readUInt32LE(offset) === 0x04034b50;) {
+    const size = bytes.readUInt32LE(offset + 18);
+    const filenameLength = bytes.readUInt16LE(offset + 26);
+    const nameStart = offset + 30;
+    const nameEnd = nameStart + filenameLength;
+    const dataStart = nameEnd + bytes.readUInt16LE(offset + 28);
+    entries.set(bytes.toString("utf8", nameStart, nameEnd), bytes.subarray(dataStart, dataStart + size));
+    offset = dataStart + size;
+  }
+  assert.deepEqual(Array.from(entries.keys()), ["session.csv", "checks.csv", "photos/check-0001.jpg", "photos/check-0002.jpg"]);
+  assert.match(entries.get("session.csv").toString(), /total_button_presses/);
+  const checks = entries.get("checks.csv").toString();
+  assert.match(checks, /1,photos\/check-0001\.jpg,.*?,6,.*?,error,.*?Model unavailable \(test\)/);
+  assert.match(checks, /2,photos\/check-0002\.jpg,.*?,6,.*?,discarded,completed,/);
+  for (const [index, request] of requests.entries()) {
+    assert.equal(request.image, sentImage);
+    assert.deepEqual(entries.get(`photos/check-000${index + 1}.jpg`), Buffer.from(request.image.split(",")[1], "base64"));
+  }
+  await page.locator("#settings").click();
+  assert.equal(await page.locator("#downloadStudyReport").textContent(), "Download last session ZIP");
+  await page.getByRole("button", { name: "Close", exact: true }).click();
+  assert.deepEqual(errors, []);
   console.log(
-    "PASS: analysis, step navigation, manual playback, unified pause / resume, speed, mute, settings, camera error, failure recovery, responsive layout; no JS errors.",
+    "PASS: analysis, step navigation, manual playback, unified pause / resume, speed, mute, settings, camera error, study CSV, failure recovery, responsive layout; no JS errors.",
   );
   await browser.close();
 })().catch((error) => {

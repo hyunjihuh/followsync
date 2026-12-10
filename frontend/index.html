@@ -29,6 +29,13 @@
             aria-hidden="true"
           /><span>Start following</span></button
         ><button
+          id="finishSession"
+          class="outline"
+          type="button"
+          title="Finish and download the study records"
+          hidden
+        >Finish session</button
+        ><button
           id="settings"
           class="icon-button"
           aria-label="Settings"
@@ -381,8 +388,13 @@
         Auto guide uses the connected camera or phone. A check runs when
         your hands pause. Completion is announced before the next step. Pause stops both video and checks. Replay protects your review until you choose Resume auto guide. Skip step does not mark a fold complete.
       </p>
+      <label class="switch-label settings-mirror" for="participantId">
+        Participant ID
+        <input id="participantId" type="text" size="16" maxlength="40" placeholder="Optional" autocomplete="off" />
+      </label>
+      <button type="button" id="downloadStudyReport" class="text-button" hidden>Download last session records</button>
       <button type="button" id="openDev" class="text-button">Developer settings</button>
     </dialog>
-    <script type="module" src="js/main.js?v=interaction-controls-1210"></script>
+    <script type="module" src="js/main.js?v=study-evidence"></script>
   </body>
 </html>

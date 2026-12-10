@@ -46,6 +46,7 @@ export class Sync {
     this.reviewLocked = false;
     this._lastAdvance = null;
     this._manualRate = false;
+    this._userRate = null; // a speed the user picked; kept across steps for the whole tutorial
     this._rate = 1;
     this.handlers = {};
     this._loopTimer = null;
@@ -76,6 +77,7 @@ export class Sync {
 
   setTutorial(t) {
     this.stop();
+    this._userRate = null;
     this._resetPlayback();
     this.tutorial = t;
     this.cur = 0;
@@ -142,15 +144,18 @@ export class Sync {
     });
   }
 
+  // Steps are short (20-30 s), so a speed the user picked stays on the next step instead of
+  // going back to 1x; while it holds, automatic slowdowns stay off (the user's choice wins).
   _resetPlayback() {
     this.loops = 0;
-    if (this.slowed || this._manualRate) {
-      this.player.setRate(1);
-      this.emit("rate", 1);
+    const rate = this._userRate ?? 1;
+    if (this._rate !== rate || this.slowed) {
+      this.player.setRate(rate);
+      this.emit("rate", rate);
     }
     this.slowed = false;
-    this._manualRate = false;
-    this._rate = 1;
+    this._manualRate = this._userRate !== null;
+    this._rate = rate;
   }
 
   _moveTo(i) {
@@ -245,6 +250,7 @@ export class Sync {
 
   setRate(rate) {
     this._manualRate = true;
+    this._userRate = rate;
     this._rate = rate;
     this.player.setRate(rate);
     this.emit("rate", rate);

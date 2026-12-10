@@ -329,6 +329,28 @@ test("a tricky step starts at the slow rate; auto off or a user speed keeps 1x",
   assert.equal(manual.player.rate, 1);
 });
 
+test("a speed the user picks stays on the next step and keeps automatic slowdowns off", () => {
+  const tricky = { id: "t", steps: [{ index: 1, start: 0, end: 10 }, { index: 2, start: 10, end: 20, tricky: true }, { index: 3, start: 20, end: 30 }] };
+  const { player, sync } = fixture();
+  sync.setTutorial(tricky);
+  sync.start();
+  try {
+    sync.setRate(0.5);
+    sync.next();
+    assert.equal(player.rate, 0.5); // not 1x, not the tricky 0.75x
+    player.current = 21; sync._enforceLoop();
+    player.current = 21; sync._enforceLoop();
+    assert.equal(player.rate, 0.5);
+    sync.setRate(1.5);
+    sync.next();
+    assert.equal(player.rate, 1.5);
+  } finally {
+    sync.stop();
+  }
+  sync.setTutorial(tricky);
+  assert.equal(player.rate, 1); // a new tutorial starts from 1x
+});
+
 test("a completed step shows a notice and moves on after noticeSec; navigation cancels it", async () => {
   const original = api.check;
   api.check = async () => done(1);

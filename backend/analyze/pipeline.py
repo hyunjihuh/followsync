@@ -356,9 +356,11 @@ Use chapters, captions, on-screen text, instruction diagrams (dashed fold lines,
 description as hints for where actions are and what they are called, but trust the frames for exact times.
 Hints marked "(creator's step diagram, new step starts here)" are where the video's own corner diagram seems
 to change (found automatically from pixels: most are right, a few may be extra or missing). There the creator
-starts a new step, and the text says what that diagram tells the viewer to fold. Prefer starting a step at each
-of them (at the frame where the hands begin that fold) and use the diagram text to name the actions; split a
-creator's step further where the paper reaches another shape a photo can tell apart. Ignore ones in the intro
+starts a new step, and the text says what that diagram tells the viewer to fold. Start a step at each of them
+(at the frame where the hands begin that fold) and use the diagram text to name the actions. A creator's
+diagram is only the LEAST you split: one diagram often draws several folds at once (one arrow per fold, e.g.
+both corners, or a fold-and-unfold on each side). Our steps are finer than the creator's: apply the rules
+below inside each creator's step, so it usually becomes two or more of our steps. Ignore ones in the intro
 or outro.
 {motion_note}
 For each step, in order:
@@ -497,8 +499,8 @@ For each step return:
   Never pick a frame where the next fold has already started, or where on-screen text hides the paper.
   The chosen frame must look clearly different from the previous step's finished state: if only one of two
   sides is folded yet, pick a later frame. Prefer the paper lying on the table over paper held up in the air,
-  and a sharp frame over a blurred one. For a step that only leaves creases (folded and opened again), pick the
-  frame where the paper lies open and flat with the fewest hands on it, so the new creases show best.
+  and a sharp frame over a blurred one. For a guide-crease fold (rule 3), pick the moment it is still folded,
+  not after it is opened again: an opened crease does not show in a photo.
   When the video's own corner diagram changes (hints marked creator's step diagram), the frames just before
   and just after that change are the best candidates: creators lift their hands to show the result right as
   the diagram moves on.

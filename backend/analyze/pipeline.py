@@ -1422,11 +1422,12 @@ def segment_all(vid: str, d: Path, frames: List[Frame], meta: dict, duration: fl
     on_stage("Finding steps")
     rough, r_info = one_run()
     info.update(r_info)
-    rough = enforce_max_len(cut_at_unfolds(rough))
-    info["after_max_len"] = len(rough)
     on_stage("Checking hand motion without an action")
     rough, added = cover_motion(rough, motion, frames, captions)
     info["actions_added_from_motion"] = added
+    # After cover_motion, so actions it adds also count toward the cuts (12/12: a 31 s step ended with 7).
+    rough = enforce_max_len(cut_at_unfolds(rough))
+    info["after_max_len"] = len(rough)
     info["actions"] = sum(len(s.get("actions") or []) for s in rough)
     return rough, info
 

@@ -345,6 +345,27 @@ SEGMENT_SCHEMA = {
     },
 }
 
+STEP_RULES = """Step rules (the app loops each step's part of the video until the user's paper matches the step's
+finished photo, then moves on; so a step must end in a shape a photo can tell apart from the step before):
+1. Range: the first step starts at the first fold of the fresh, flat sheet. Before that is intro (showing the
+   finished model, the paper, its size, cutting, picking the paper up, turning it to start). After the model is
+   finished is outro. Neither has steps or actions.
+2. Guide creases: a fold that is opened again soon after (fold, press, unfold) leaves only a line that a photo
+   cannot show. So EACH such fold is its own step, finished while it is still folded (done_at = hands pressing
+   the folded paper), and the unfold is the FIRST action of the next step. Two guide creases in a row (e.g. one
+   diagonal, then the other; one corner, then the other) are two steps.
+3. A pair done back to back on the same end and kept folded (both top corners to the center, both flaps, the two
+   front legs) is ONE step: a photo halfway is not a place anyone stops.
+4. The same fold done again on the OTHER end or the other face (top corners, then bottom corners; front legs,
+   then back legs; after turning over) is a NEW step.
+5. A collapse, squash or "push the sides in" is one step even if it takes several hand moves.
+6. Turning over or rotating is never a step on its own: it is the first action of the next step.
+7. Pressing, flattening, sharpening, adjusting, checking, holding up to show: not actions, not steps.
+8. Length: steps are usually 6-25 s. A step over 30 s almost always hides a guide crease or a second end.
+9. List every action once, in order, with the second it starts. A fold that is redone or adjusted is still one
+   action. Never list the same action twice in a row."""
+
+
 LABEL_RULES = """Labels (the app shows them as buttons next to a small photo, so they must be short):
 - action text: start with a verb, 3-6 words, one move only. Good: "Fold one top corner over", "Unfold",
   "Turn over", "Fold the front legs out". Bad: "Fold the upper-left corner inward along the guide line so the
@@ -384,34 +405,11 @@ For each step, in order:
 - flip_only: true ONLY if nothing is folded, creased or unfolded in this step (only turned over, rotated, shown)
 - orientation_matters: true only if the video says or shows that the paper must face a certain way or that a
   particular side or colored edge must be in a particular place for the next steps. Otherwise false.
-- actions: every action in this step, in order: t = second it starts, text = one short instruction a beginner
-  can follow (e.g. "Crease one diagonal"). Include every fold, every
-  fold-and-unfold, every turn-over and rotation, every squash or collapse. One action per crease or move.
-  Keep each action short, like a button label: start with a verb, about 3-6 words (e.g. "Fold one front leg out",
-  "Crease the other diagonal"). Leave out long descriptions of where on the paper: the video shows it.
-  A short direction word is fine (up, down, in, out).
+- actions: every action in this step, in order: t = second it starts, text = a short label (see Labels).
+  Include every fold, every fold-and-unfold, every turn-over and rotation, every squash or collapse.
 
-Rules for steps (the app loops each step's part of the video until the user finishes it, so steps must be
-short enough to follow):
-1. Range: the first step starts at the first fold of a fresh, flat sheet. Everything before is intro: showing
-   or unfolding a finished model, materials, paper size, cutting or preparing the paper. Everything after the
-   model is finished is outro: showing it off, greetings. None of these are steps or actions.
-2. One step = one new shape the camera can tell apart from the previous step's shape.
-   Turning over or rotating the paper is never a step on its own: make it the first action of the next step
-   and set orientation_matters for that step if the side or direction matters.
-   Checking, pressing, flattening, sharpening creases and adjusting are not actions or steps; leave them out.
-3. Fold-and-unfold (guide creases): a crease cannot be seen in a photo once the paper is open again, so each
-   fold of a fold-and-unfold is its own step and done_at is the moment it is still folded (hands pressing the
-   crease). The unfold is the first action of the next step. The same goes for a shape that is folded and then
-   opened again (e.g. a kite shape): done_at shows the shape before opening.
-4. Length: a step is at most 30 s. Only a step that is a single action with nowhere to split may be longer.
-   Split longer steps at an action boundary, at every place where the paper reaches a new shape a photo can
-   tell apart (e.g. flaps folded to the center, then legs folded out). There is no limit on the number of steps:
-   prefer more, shorter steps over long ones.
-   The same fold repeated on the other end or the back is its own step (e.g. front legs / back legs).
-5. Never leave out an action because it was grouped: grouping only affects steps, every action is listed.
-- Steps must not overlap and must be in time order. Each step at least {min_step:.0f} s, usually 8-30 s."""
-SEGMENT_PROMPT += "\n" + LABEL_RULES
+- Steps must not overlap and must be in time order. Each step at least {min_step:.0f} s."""
+SEGMENT_PROMPT += "\n" + STEP_RULES + "\n" + LABEL_RULES
 
 SPLIT_PROMPT = """One step of a paper-folding tutorial was marked as a single step, but it is long ({length:.0f} s),
 so it may contain several shape changes. Frames from this part of the video are below, about {interval:.1f} s apart.
@@ -422,20 +420,13 @@ Paper at the start of this part: {prev_goal}
 Split it into sub-steps where the paper reaches a new stable shape worth checking from a photo. If it really is
 one shape, return exactly one sub-step covering the whole range. Each sub-step should be 30 s or shorter
 unless it is a single action. Make a new sub-step at every shape a photo can tell apart.
-Look hard for these, the first pass usually misses them:
-- Guide creases: a fold that is opened again a few seconds later (paper flat again, a new crease line). Each
-  such fold is its own sub-step, done_at while it is still folded; the unfold is the first action of the next.
-  Doing it on one corner/side and then the other = two sub-steps.
-- One side, then the other: when a photo halfway would show one side folded and the other not, that halfway
-  shape is a sub-step boundary (e.g. one leg out, then the other leg out = one sub-step each only if the
-  creator stops between them; both flaps folded together in one motion = one sub-step).
-- Opening a shape back up (e.g. unfolding to a diamond) after it was finished starts a new sub-step.
+Apply the step rules below; the first pass usually misses guide creases (rule 2) and second ends (rule 4).
 Whatever you decide about sub-steps, list every action the hands do (every fold, fold-and-unfold, turn-over,
 squash) in the sub-step it belongs to, with its start time. Checking, flattening and
 adjusting are not actions. Write goals that stay true if the paper is rotated, mirrored or turned over.
 Use the same fields as before (title, goal, start, end, done_at, flip_only, orientation_matters, actions).
 Times must stay within {start:.0f}-{end:.0f} s.
-""" + LABEL_RULES
+""" + STEP_RULES + "\n" + LABEL_RULES
 
 GAP_PROMPT = """Between two steps of a paper-folding tutorial there is a stretch ({start:.0f}s-{end:.0f}s) that was not
 assigned to any step. Frames from it are below, about {interval:.1f} s apart.
@@ -451,7 +442,7 @@ preparing the paper are intro, not folding: only folds of the fresh sheet that t
 Return the folding here as steps with the same fields as before (title, goal, start, end, done_at, flip_only,
 orientation_matters, actions), listing every action, times within {start:.0f}-{end:.0f} s.
 Return an empty list if nothing is folded here.
-""" + LABEL_RULES
+""" + STEP_RULES + "\n" + LABEL_RULES
 
 SCREEN_TEXT_SCHEMA = {
     "type": "object",
@@ -519,7 +510,7 @@ For each step return:
   Never pick a frame where the next fold has already started, or where on-screen text hides the paper.
   The chosen frame must look clearly different from the previous step's finished state: if only one of two
   sides is folded yet, pick a later frame. Prefer the paper lying on the table over paper held up in the air,
-  and a sharp frame over a blurred one. For a guide-crease fold (rule 3), pick the moment it is still folded,
+  and a sharp frame over a blurred one. For a guide-crease fold (a fold opened again soon after), pick the moment it is still folded,
   not after it is opened again: an opened crease does not show in a photo.
   When the video's own corner diagram changes (hints marked creator's step diagram), the frames just before
   and just after that change are the best candidates: creators lift their hands to show the result right as
@@ -566,8 +557,41 @@ def read_hints(out_dir: Path) -> dict:
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
 
 
+# A worked example for the model (12/12): the answer key of another tutorial, split by the same step rules,
+# with its finished photos. Never the video being analyzed.
+EXAMPLE_VIDEOS = ["Vlb2udqPx-M", "Ff52KRmW3SU"]
+
+
+def example_content(vid: str, with_photos: bool = True) -> list:
+    for ex in EXAMPLE_VIDEOS:
+        if ex == vid:
+            continue
+        p = config.SAMPLE_DIR / "analyzed" / ex / "tutorial.json"
+        if not p.exists():
+            continue
+        t = json.loads(p.read_text(encoding="utf-8"))
+        lines = []
+        for st in t["steps"]:
+            acts = "; ".join(f"{a['t']:.1f}s {a['text']}" for a in st.get("actions") or [])
+            lines.append(f"{st['index']}. [{st['start']:.1f}-{st['end']:.1f}s] {st['title']}  (actions: {acts})")
+        out = [{"type": "input_text", "text":
+                f"WORKED EXAMPLE (a different video, \"{t['source'].get('title', ex)}\", split by these rules; use it to "
+                "learn how fine the steps are and how short the labels are, not its content):\n" + "\n".join(lines)}]
+        if with_photos:
+            out.append({"type": "input_text", "text": "Its finished photo for each step, in order:"})
+            for st in t["steps"]:
+                img = config.SAMPLE_DIR / "analyzed" / ex / f"step-{st['index']:02d}-c.jpg"
+                if img.exists():
+                    out.append({"type": "input_text", "text": f"example step {st['index']}: {st['title']}"})
+                    out.append({"type": "input_image", "image_url": _data_url(img), "detail": "low"})
+        out.append({"type": "input_text", "text": "END OF EXAMPLE. The video to analyze follows."})
+        return out
+    return []
+
+
 def segment_steps(frames: List[Frame], meta: dict, captions: Optional[List[Tuple[float, str]]] = None,
-                  hints: Optional[dict] = None, motion: Optional[List[Tuple[float, float]]] = None) -> List[dict]:
+                  hints: Optional[dict] = None, motion: Optional[List[Tuple[float, float]]] = None,
+                  vid: str = "") -> List[dict]:
     """Pass 1: step boundaries and a checkable 'goal' per step from a sparse set of frames."""
     if not frames:
         raise ValueError("No frames to analyze")
@@ -583,6 +607,7 @@ def segment_steps(frames: List[Frame], meta: dict, captions: Optional[List[Tuple
     content = [{"type": "input_text", "text": SEGMENT_PROMPT.format(
         title=meta.get("title") or "unknown", duration=round(duration), interval=interval,
         hint_note=hint_note, min_step=MIN_STEP_SEC, motion_note=motion_note(motion))}]
+    content += example_content(vid or meta.get("id") or "")
     if hints.get("chapters"):
         content.append({"type": "input_text", "text": "Chapters:\n" + "\n".join(
             f"[{a or 0:.0f}s-{(str(round(b)) + 's') if b else 'end'}] {t}" for a, b, t in hints["chapters"])})
@@ -1408,7 +1433,7 @@ def segment_all(vid: str, d: Path, frames: List[Frame], meta: dict, duration: fl
             steps = clean_steps(merge_no_change(raw), duration)
             r["pass1"] = len(steps)
         else:
-            steps = segment_steps(frames, meta, captions, read_hints(d), motion)
+            steps = segment_steps(frames, meta, captions, read_hints(d), motion, vid=vid)
             r["pass1"] = len(steps)
             steps = split_long_steps(steps, frames, duration, captions)
             r["after_split"] = len(steps)

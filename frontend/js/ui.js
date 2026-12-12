@@ -64,6 +64,8 @@ export function renderSteps(
     )
     .join("");
   updateStepChecks(completed, previewPlayed);
+  // The step list can be redrawn mid-animation (moving on): pick the line drawing up where it was.
+  if (drawFx && performance.now() - drawFx.at < DRAW_MS) drawStepBorder(drawFx.index, drawFx.at);
   $("checkDisplayLabel").textContent = previewPlayed
     ? "Playback preview"
     : "Checkpoint checks";
@@ -449,9 +451,45 @@ export function celebrate(index, last) {
   void stage.offsetWidth; // restart the animation
   stage.classList.add("just-done");
   chime();
+  drawStepBorder(index, performance.now());
   clearTimeout(celebrate.timer);
   celebrate.timer = setTimeout(() => {
     stage.classList.remove("just-done");
     badge.hidden = true;
   }, 1800);
+}
+
+// Completion on the step card: a green line runs once around the card, then the check pops (game-style).
+const DRAW_MS = 900;
+let drawFx = null;
+function drawStepBorder(index, at) {
+  drawFx = { index, at };
+  const li = $("steps")?.querySelector(`.step-progress[data-step-index="${index}"]`)?.closest("li");
+  const button = li?.querySelector(".step-button");
+  if (!li || !button) return;
+  li.querySelector(".draw-border")?.remove();
+  const w = button.offsetWidth, h = button.offsetHeight;
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("class", "draw-border");
+  svg.setAttribute("width", w);
+  svg.setAttribute("height", h);
+  svg.setAttribute("aria-hidden", "true");
+  const rect = document.createElementNS(ns, "rect");
+  rect.setAttribute("x", 1.5); rect.setAttribute("y", 1.5);
+  rect.setAttribute("width", w - 3); rect.setAttribute("height", h - 3);
+  rect.setAttribute("rx", 4);
+  rect.setAttribute("pathLength", 100);
+  svg.append(rect);
+  const elapsed = performance.now() - at;
+  svg.style.setProperty("--draw-delay", `${-elapsed}ms`);
+  li.style.setProperty("--draw-delay", `${-elapsed}ms`);
+  li.classList.add("drawing");
+  li.append(svg);
+  clearTimeout(drawStepBorder.timer);
+  drawStepBorder.timer = setTimeout(() => {
+    li.classList.remove("drawing");
+    svg.remove();
+    drawFx = null;
+  }, Math.max(0, DRAW_MS - elapsed));
 }

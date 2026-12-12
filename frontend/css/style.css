@@ -1681,3 +1681,20 @@ body:not(.dev) .dev-only { display: none !important; }
 @keyframes badge-pop { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 /* A confirmed step card gets a green outline, not only the small check (Minju's suggestion, 12/12) */
 .steps li:has(.step-progress[data-check-state="confirmed"]) .step-button { outline: 2px solid #22a55b; outline-offset: -2px; }
+
+/* Completion: the outline is drawn once around the card, then stays (static outline above). */
+.steps li .draw-border { position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 2; }
+.steps li .draw-border rect {
+  fill: none; stroke: #22a55b; stroke-width: 3; stroke-linecap: round;
+  stroke-dasharray: 100; stroke-dashoffset: 100;
+  animation: draw-line .65s cubic-bezier(.6,0,.3,1) forwards; animation-delay: var(--draw-delay, 0ms);
+  filter: drop-shadow(0 0 3px rgba(34,165,91,.6));
+}
+.steps li.drawing .step-button { outline-color: transparent !important; }
+.steps li.drawing .step-progress { animation: check-pop .3s ease-out both; animation-delay: calc(var(--draw-delay, 0ms) + 600ms); }
+@keyframes draw-line { to { stroke-dashoffset: 0; } }
+@keyframes check-pop { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .steps li .draw-border rect { animation-duration: 1ms; }
+  .steps li.drawing .step-progress { animation: none; }
+}

@@ -46,7 +46,7 @@
      "text": "Crease one top diagonal"
     },
     {
-     "t": 54.0,
+     "t": 60.0,
      "text": "Crease the other top diagonal"
     }
    ],
@@ -70,7 +70,7 @@
      "text": "Crease one bottom diagonal"
     },
     {
-     "t": 82.5,
+     "t": 84.0,
      "text": "Crease the other bottom diagonal"
     }
    ],
@@ -102,8 +102,8 @@
   },
   {
    "index": 5,
-   "title": "Fold the triangle flaps up into a diamond",
-   "goal": "The triangle's two lower corners are folded up to its top point, making a small diamond on top of the rectangle.",
+   "title": "Collapse the bottom the same way",
+   "goal": "A diamond: both ends are collapsed into triangles that meet in the middle.",
    "completion_criteria": [],
    "start": 108.5,
    "end": 116.5,
@@ -115,7 +115,7 @@
    "actions": [
     {
      "t": 108.5,
-     "text": "Fold both corners up to the tip"
+     "text": "Collapse the bottom the same way"
     }
    ],
    "orientation_matters": false
@@ -170,8 +170,8 @@
   },
   {
    "index": 8,
-   "title": "Collapse and fold the bottom flaps",
-   "goal": "The other end is collapsed the same way and its side flaps are folded in to the center; the front legs are still out.",
+   "title": "Fold the bottom flaps the same way",
+   "goal": "Front legs stick out at the top; the bottom flaps are folded the same way as the top flaps were.",
    "completion_criteria": [],
    "start": 144.5,
    "end": 162.5,
@@ -182,12 +182,12 @@
    ],
    "actions": [
     {
-     "t": 144.5,
-     "text": "Collapse the bottom the same way"
+     "t": 145.0,
+     "text": "Fold one bottom flap"
     },
     {
      "t": 152.5,
-     "text": "Fold the bottom flaps in"
+     "text": "Fold the other bottom flap"
     }
    ],
    "orientation_matters": false

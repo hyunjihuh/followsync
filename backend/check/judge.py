@@ -32,9 +32,10 @@ STEP_PHASE_INSTRUCTIONS = (
     "Allow rotation, lift, and curl when the outline and creases can still be compared.\n"
     "Choose one phase:\n"
     "- completed: The paper's outline and visible crease pattern match Completed for this step.\n"
-    "- uncertain: There is too little visible detail to confirm either completion or a mistake.\n"
-    "- wrong: The paper still looks like Before or mid-fold, or a visible misplaced fold or "
-    "incorrect shape clearly shows a mistake in this step."
+    "- in_progress: The paper still looks like Before or is mid-fold: this step is not finished yet, "
+    "but nothing is folded in the wrong place.\n"
+    "- uncertain: Too little of the paper is visible (covered by hands, out of frame, blurred) to judge it.\n"
+    "- wrong: A visible misplaced fold or incorrect shape clearly shows a mistake in this step."
 )
 
 # A mirror image of the reference (the same fold made on the opposite side, or the sheet turned
@@ -59,6 +60,7 @@ def _phase_instructions(step: Step, mirror_ok: bool) -> str:
 
 PHASE_MESSAGES = {
     "completed": "The current step appears complete",
+    "in_progress": "This step is not finished yet",
     "uncertain": "The current fold cannot be confirmed",
     "wrong": "The current fold appears incorrect",
 }

@@ -62,7 +62,9 @@ class AnalyzeRequest(BaseModel):
 
 # ---------- Check (webcam frame -> matched step and folding state) ----------
 
-CheckPhase = Literal["completed", "uncertain", "wrong"]
+# in_progress: this step is not finished yet (still folding). Quiet in the app: the step just keeps looping.
+# uncertain: too little of the paper is visible to judge. wrong: a visible mistake.
+CheckPhase = Literal["completed", "in_progress", "uncertain", "wrong"]
 
 class CheckRequest(BaseModel):
     tutorial_id: str

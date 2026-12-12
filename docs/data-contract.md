@@ -76,7 +76,7 @@ Response
 }
 ```
 
-- GPT Instant compares the webcam photo and the completed reference. `phase` is `completed` when both the paper's overall outline and its visible crease pattern match, `wrong` for a visible mistake in the fold, and `uncertain` when the fold may still be in progress or the evidence is unclear.
+- GPT Instant compares the webcam photo and the completed reference. `phase` is `completed` when both the paper's overall outline and its visible crease pattern match, `in_progress` when the step is not finished yet (still folding, nothing misplaced), `uncertain` when too little of the paper is visible to judge, and `wrong` for a visible mistake in the fold.
 - `matched_step_index` is the requested step for each model decision. If the completion reference or model answer is unavailable, `phase` is `uncertain` and `matched_step_index` is `null`.
 - `confidence` is the model's estimate for the selected phase, displayed for diagnostics. `reason` is an app status message.
 - The check log displays the step, phase, confidence, and latency.
@@ -86,6 +86,6 @@ Response
 
 - Loop the current step: when playback passes `end`, seek to `start`
 - Monitor hands and movement across the full camera frame. After observed movement, send the full frame when the hands leave the frame or motion stops.
-- After an `uncertain` model decision, retry on a fresh frame once 750 ms have passed and the work area is still paused. Resumed motion cancels the scheduled retry, and the next pause triggers a new check. A `wrong` decision keeps the current step and waits for the next pause.
+- After an `uncertain` model decision, retry on a fresh frame once 750 ms have passed and the work area is still paused. Resumed motion cancels the scheduled retry, and the next pause triggers a new check. A `wrong` or `in_progress` decision keeps the current step and waits for the next pause. `in_progress` shows nothing to the user and does not change the count of `uncertain` decisions that opens the help box.
 - Accept the in-flight decision if movement resumes. Discard it if the camera or step changes. Advance after one confirmed completion for the current step (`need` defaults to 1).
 - Manual: Back, Replay, Next, click a step

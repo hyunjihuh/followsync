@@ -502,8 +502,9 @@ export class Sync {
       const confirmed =
         result.completed && result.phase === "completed" && result.matched_step_index === step.index;
       this.hits = confirmed ? this.hits + 1 : 0;
+      // Still folding says nothing about whether the paper is visible: leave the help count alone.
       if (result.phase === "uncertain") this._uncertainCount++;
-      else {
+      else if (result.phase !== "in_progress") {
         this._uncertainCount = 0;
         if (this._showCheckHelp) {
           this._showCheckHelp = false;
@@ -523,6 +524,7 @@ export class Sync {
           this._retryAt = performance.now() + UNCERTAIN_RETRY_MS;
         }
       }
+      if (result.phase === "in_progress") text = "";  // still folding: stay quiet, the step keeps looping
       if (result.phase === "wrong") text = "Fold not confirmed · Replaying this step";
       if (confirmed) text = `Step ${step.index} · Complete`;
       if (confirmed) text += ` (${this.hits}/${this.opts.need})`;

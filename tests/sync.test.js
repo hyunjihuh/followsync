@@ -559,3 +559,24 @@ test("tapping an action replays from it and keeps the auto guide on", () => {
     sync.stop();
   }
 });
+
+test("still folding is quiet and does not reset the help count", async (t) => {
+  const { sync } = fixture();
+  const results = [uncertain(), { ...wrong(), phase: "in_progress" }, uncertain()];
+  let n = 0;
+  t.mock.method(api, "check", async () => results[n++]);
+  const statuses = [];
+  sync.on("status", (s) => statuses.push(s));
+  sync.start();
+  try {
+    await pauseAndCheck(sync);
+    await pauseAndCheck(sync);
+    assert.equal(sync._uncertainCount, 1);
+    assert.equal(statuses.at(-1).text, "");
+    assert.equal(statuses.at(-1).onVideo, false);
+    await pauseAndCheck(sync);
+    assert.equal(sync._uncertainCount, 2);
+  } finally {
+    sync.stop();
+  }
+});

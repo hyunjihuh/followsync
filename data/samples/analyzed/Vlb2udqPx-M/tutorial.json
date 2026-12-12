@@ -30,11 +30,11 @@
   },
   {
    "index": 2,
-   "title": "Fold corner guides",
-   "goal": "A tall rectangle with two crossing diagonal creases at one end (folded and opened again).",
+   "title": "Fold one top corner over",
+   "goal": "A tall rectangle with one top corner folded over to the opposite edge, making a diagonal fold.",
    "completion_criteria": [],
    "start": 49.5,
-   "end": 72.5,
+   "end": 57.0,
    "ref_frames": [
     "/data/samples/analyzed/Vlb2udqPx-M/step-02-a.jpg",
     "/data/samples/analyzed/Vlb2udqPx-M/step-02-b.jpg",
@@ -43,22 +43,18 @@
    "actions": [
     {
      "t": 49.5,
-     "text": "Crease one top diagonal"
-    },
-    {
-     "t": 60.0,
-     "text": "Crease the other top diagonal"
+     "text": "Fold one top corner over"
     }
    ],
    "orientation_matters": false
   },
   {
    "index": 3,
-   "title": "Make the guide creases at the other end",
-   "goal": "A tall rectangle with crossing diagonal creases at both ends.",
+   "title": "Fold the other top corner over",
+   "goal": "A tall rectangle with the other top corner folded over to the opposite edge; the first diagonal crease is open again.",
    "completion_criteria": [],
-   "start": 72.5,
-   "end": 96.5,
+   "start": 57.0,
+   "end": 69.5,
    "ref_frames": [
     "/data/samples/analyzed/Vlb2udqPx-M/step-03-a.jpg",
     "/data/samples/analyzed/Vlb2udqPx-M/step-03-b.jpg",
@@ -66,29 +62,81 @@
    ],
    "actions": [
     {
-     "t": 72.5,
-     "text": "Crease one bottom diagonal"
+     "t": 57.0,
+     "text": "Unfold"
     },
     {
-     "t": 84.0,
-     "text": "Crease the other bottom diagonal"
+     "t": 60.5,
+     "text": "Fold the other top corner over"
     }
    ],
    "orientation_matters": false
   },
   {
    "index": 4,
-   "title": "Collapse the waterbomb base",
-   "goal": "A triangle point sits on top of a rectangle: one end is collapsed into a waterbomb base.",
+   "title": "Fold one bottom corner over",
+   "goal": "A tall rectangle with crossing creases at one end and one bottom corner folded over to the opposite edge.",
    "completion_criteria": [],
-   "start": 96.5,
-   "end": 108.5,
+   "start": 69.5,
+   "end": 83.0,
    "ref_frames": [
     "/data/samples/analyzed/Vlb2udqPx-M/step-04-a.jpg",
     "/data/samples/analyzed/Vlb2udqPx-M/step-04-b.jpg",
     "/data/samples/analyzed/Vlb2udqPx-M/step-04-c.jpg"
    ],
    "actions": [
+    {
+     "t": 69.5,
+     "text": "Unfold"
+    },
+    {
+     "t": 72.5,
+     "text": "Fold one bottom corner over"
+    }
+   ],
+   "orientation_matters": false
+  },
+  {
+   "index": 5,
+   "title": "Fold the other bottom corner over",
+   "goal": "A tall rectangle with crossing creases at one end and the other bottom corner folded over to the opposite edge.",
+   "completion_criteria": [],
+   "start": 83.0,
+   "end": 93.5,
+   "ref_frames": [
+    "/data/samples/analyzed/Vlb2udqPx-M/step-05-a.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-05-b.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-05-c.jpg"
+   ],
+   "actions": [
+    {
+     "t": 83.0,
+     "text": "Unfold"
+    },
+    {
+     "t": 84.5,
+     "text": "Fold the other bottom corner over"
+    }
+   ],
+   "orientation_matters": false
+  },
+  {
+   "index": 6,
+   "title": "Collapse the waterbomb base",
+   "goal": "A triangle point sits on top of a rectangle: one end is collapsed into a waterbomb base.",
+   "completion_criteria": [],
+   "start": 93.5,
+   "end": 108.5,
+   "ref_frames": [
+    "/data/samples/analyzed/Vlb2udqPx-M/step-06-a.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-06-b.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-06-c.jpg"
+   ],
+   "actions": [
+    {
+     "t": 93.5,
+     "text": "Unfold"
+    },
     {
      "t": 96.5,
      "text": "Collapse into a waterbomb base"
@@ -101,16 +149,16 @@
    "orientation_matters": false
   },
   {
-   "index": 5,
+   "index": 7,
    "title": "Collapse the bottom the same way",
    "goal": "A diamond: both ends are collapsed into triangles that meet in the middle.",
    "completion_criteria": [],
    "start": 108.5,
    "end": 116.5,
    "ref_frames": [
-    "/data/samples/analyzed/Vlb2udqPx-M/step-05-a.jpg",
-    "/data/samples/analyzed/Vlb2udqPx-M/step-05-b.jpg",
-    "/data/samples/analyzed/Vlb2udqPx-M/step-05-c.jpg"
+    "/data/samples/analyzed/Vlb2udqPx-M/step-07-a.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-07-b.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-07-c.jpg"
    ],
    "actions": [
     {
@@ -121,16 +169,16 @@
    "orientation_matters": false
   },
   {
-   "index": 6,
+   "index": 8,
    "title": "Fold the top flaps up",
    "goal": "The two side flaps of the top diamond are each folded up along the center line; no legs stick out yet.",
    "completion_criteria": [],
    "start": 116.5,
    "end": 127.5,
    "ref_frames": [
-    "/data/samples/analyzed/Vlb2udqPx-M/step-06-a.jpg",
-    "/data/samples/analyzed/Vlb2udqPx-M/step-06-b.jpg",
-    "/data/samples/analyzed/Vlb2udqPx-M/step-06-c.jpg"
+    "/data/samples/analyzed/Vlb2udqPx-M/step-08-a.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-08-b.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-08-c.jpg"
    ],
    "actions": [
     {
@@ -145,16 +193,16 @@
    "orientation_matters": false
   },
   {
-   "index": 7,
+   "index": 9,
    "title": "Fold the front legs out",
    "goal": "Two small points stick out at the top like front legs.",
    "completion_criteria": [],
    "start": 127.5,
    "end": 144.5,
    "ref_frames": [
-    "/data/samples/analyzed/Vlb2udqPx-M/step-07-a.jpg",
-    "/data/samples/analyzed/Vlb2udqPx-M/step-07-b.jpg",
-    "/data/samples/analyzed/Vlb2udqPx-M/step-07-c.jpg"
+    "/data/samples/analyzed/Vlb2udqPx-M/step-09-a.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-09-b.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-09-c.jpg"
    ],
    "actions": [
     {
@@ -169,16 +217,16 @@
    "orientation_matters": false
   },
   {
-   "index": 8,
+   "index": 10,
    "title": "Fold the bottom flaps the same way",
    "goal": "Front legs stick out at the top; the bottom flaps are folded the same way as the top flaps were.",
    "completion_criteria": [],
    "start": 144.5,
    "end": 156.75,
    "ref_frames": [
-    "/data/samples/analyzed/Vlb2udqPx-M/step-08-a.jpg",
-    "/data/samples/analyzed/Vlb2udqPx-M/step-08-b.jpg",
-    "/data/samples/analyzed/Vlb2udqPx-M/step-08-c.jpg"
+    "/data/samples/analyzed/Vlb2udqPx-M/step-10-a.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-10-b.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-10-c.jpg"
    ],
    "actions": [
     {
@@ -193,16 +241,16 @@
    "orientation_matters": false
   },
   {
-   "index": 9,
+   "index": 11,
    "title": "Fold the back legs out",
    "goal": "Points stick out at both ends: front legs at the top and back legs at the bottom.",
    "completion_criteria": [],
    "start": 156.75,
    "end": 169.5,
    "ref_frames": [
-    "/data/samples/analyzed/Vlb2udqPx-M/step-09-a.jpg",
-    "/data/samples/analyzed/Vlb2udqPx-M/step-09-b.jpg",
-    "/data/samples/analyzed/Vlb2udqPx-M/step-09-c.jpg"
+    "/data/samples/analyzed/Vlb2udqPx-M/step-11-a.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-11-b.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-11-c.jpg"
    ],
    "actions": [
     {
@@ -217,16 +265,16 @@
    "orientation_matters": false
   },
   {
-   "index": 10,
+   "index": 12,
    "title": "Turn over and fold the bottom point up",
    "goal": "Seen from the back: a plain diamond with the legs peeking out, its bottom point folded up.",
    "completion_criteria": [],
    "start": 169.5,
    "end": 185.0,
    "ref_frames": [
-    "/data/samples/analyzed/Vlb2udqPx-M/step-10-a.jpg",
-    "/data/samples/analyzed/Vlb2udqPx-M/step-10-b.jpg",
-    "/data/samples/analyzed/Vlb2udqPx-M/step-10-c.jpg"
+    "/data/samples/analyzed/Vlb2udqPx-M/step-12-a.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-12-b.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-12-c.jpg"
    ],
    "actions": [
     {
@@ -241,16 +289,16 @@
    "orientation_matters": true
   },
   {
-   "index": 11,
+   "index": 13,
    "title": "Fold the sides to the center",
    "goal": "A narrow body: both sides are folded to the center line, with the back legs sticking out at the bottom.",
    "completion_criteria": [],
    "start": 185.0,
    "end": 213.5,
    "ref_frames": [
-    "/data/samples/analyzed/Vlb2udqPx-M/step-11-a.jpg",
-    "/data/samples/analyzed/Vlb2udqPx-M/step-11-b.jpg",
-    "/data/samples/analyzed/Vlb2udqPx-M/step-11-c.jpg"
+    "/data/samples/analyzed/Vlb2udqPx-M/step-13-a.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-13-b.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-13-c.jpg"
    ],
    "actions": [
     {
@@ -265,16 +313,16 @@
    "orientation_matters": false
   },
   {
-   "index": 12,
+   "index": 14,
    "title": "Fold the zigzag to finish the frog",
    "goal": "A finished jumping frog: the back half is folded under in a zigzag so the frog sits up.",
    "completion_criteria": [],
    "start": 213.5,
    "end": 226.0,
    "ref_frames": [
-    "/data/samples/analyzed/Vlb2udqPx-M/step-12-a.jpg",
-    "/data/samples/analyzed/Vlb2udqPx-M/step-12-b.jpg",
-    "/data/samples/analyzed/Vlb2udqPx-M/step-12-c.jpg"
+    "/data/samples/analyzed/Vlb2udqPx-M/step-14-a.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-14-b.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-14-c.jpg"
    ],
    "actions": [
     {

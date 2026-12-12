@@ -22,6 +22,7 @@
    "done": 46.5,
    "title": "Fold in half",
    "check": "camera",
+   "crease_fold": false,
    "orientation_matters": false,
    "actions": [
     {
@@ -33,50 +34,93 @@
   {
    "n": 2,
    "start": 49.5,
-   "end": 72.5,
-   "done": 71.5,
-   "title": "Fold corner guides",
-   "check": "manual",
+   "end": 57.0,
+   "done": 55.5,
+   "title": "Fold one top corner over",
+   "check": "camera",
+   "crease_fold": true,
    "orientation_matters": false,
    "actions": [
     {
      "t": 49.5,
-     "text": "Crease one top diagonal"
-    },
-    {
-     "t": 60.0,
-     "text": "Crease the other top diagonal"
+     "text": "Fold one top corner over"
     }
    ]
   },
   {
    "n": 3,
-   "start": 72.5,
-   "end": 96.5,
-   "done": 95.5,
-   "title": "Make the guide creases at the other end",
-   "check": "manual",
+   "start": 57.0,
+   "end": 69.5,
+   "done": 67.5,
+   "title": "Fold the other top corner over",
+   "check": "camera",
+   "crease_fold": true,
    "orientation_matters": false,
    "actions": [
     {
-     "t": 72.5,
-     "text": "Crease one bottom diagonal"
+     "t": 57.0,
+     "text": "Unfold"
     },
     {
-     "t": 84.0,
-     "text": "Crease the other bottom diagonal"
+     "t": 60.5,
+     "text": "Fold the other top corner over"
     }
    ]
   },
   {
    "n": 4,
-   "start": 96.5,
+   "start": 69.5,
+   "end": 83.0,
+   "done": 80.5,
+   "title": "Fold one bottom corner over",
+   "check": "camera",
+   "crease_fold": true,
+   "orientation_matters": false,
+   "actions": [
+    {
+     "t": 69.5,
+     "text": "Unfold"
+    },
+    {
+     "t": 72.5,
+     "text": "Fold one bottom corner over"
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "start": 83.0,
+   "end": 93.5,
+   "done": 92.5,
+   "title": "Fold the other bottom corner over",
+   "check": "camera",
+   "crease_fold": true,
+   "orientation_matters": false,
+   "actions": [
+    {
+     "t": 83.0,
+     "text": "Unfold"
+    },
+    {
+     "t": 84.5,
+     "text": "Fold the other bottom corner over"
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "start": 93.5,
    "end": 108.5,
    "done": 107.5,
    "title": "Collapse the waterbomb base",
    "check": "camera",
+   "crease_fold": false,
    "orientation_matters": false,
    "actions": [
+    {
+     "t": 93.5,
+     "text": "Unfold"
+    },
     {
      "t": 96.5,
      "text": "Collapse into a waterbomb base"
@@ -88,12 +132,13 @@
    ]
   },
   {
-   "n": 5,
+   "n": 7,
    "start": 108.5,
    "end": 116.5,
    "done": 115.5,
    "title": "Collapse the bottom the same way",
    "check": "camera",
+   "crease_fold": false,
    "orientation_matters": false,
    "actions": [
     {
@@ -103,12 +148,13 @@
    ]
   },
   {
-   "n": 6,
+   "n": 8,
    "start": 116.5,
    "end": 127.5,
    "done": 126.75,
    "title": "Fold the top flaps up",
    "check": "camera",
+   "crease_fold": false,
    "orientation_matters": false,
    "actions": [
     {
@@ -122,12 +168,13 @@
    ]
   },
   {
-   "n": 7,
+   "n": 9,
    "start": 127.5,
    "end": 144.5,
    "done": 142.5,
    "title": "Fold the front legs out",
    "check": "camera",
+   "crease_fold": false,
    "orientation_matters": false,
    "actions": [
     {
@@ -141,12 +188,13 @@
    ]
   },
   {
-   "n": 8,
+   "n": 10,
    "start": 144.5,
    "end": 156.75,
    "done": 156.25,
    "title": "Fold the bottom flaps the same way",
    "check": "camera",
+   "crease_fold": false,
    "orientation_matters": false,
    "actions": [
     {
@@ -160,12 +208,13 @@
    ]
   },
   {
-   "n": 9,
+   "n": 11,
    "start": 156.75,
    "end": 169.5,
    "done": 166.5,
    "title": "Fold the back legs out",
    "check": "camera",
+   "crease_fold": false,
    "orientation_matters": false,
    "actions": [
     {
@@ -179,12 +228,13 @@
    ]
   },
   {
-   "n": 10,
+   "n": 12,
    "start": 169.5,
    "end": 185.0,
    "done": 183.5,
    "title": "Turn over and fold the bottom point up",
    "check": "camera",
+   "crease_fold": false,
    "orientation_matters": true,
    "actions": [
     {
@@ -198,12 +248,13 @@
    ]
   },
   {
-   "n": 11,
+   "n": 13,
    "start": 185.0,
    "end": 213.5,
    "done": 212.75,
    "title": "Fold the sides to the center",
    "check": "camera",
+   "crease_fold": false,
    "orientation_matters": false,
    "actions": [
     {
@@ -217,12 +268,13 @@
    ]
   },
   {
-   "n": 12,
+   "n": 14,
    "start": 213.5,
    "end": 226.0,
    "done": 225.5,
    "title": "Fold the zigzag to finish the frog",
    "check": "camera",
+   "crease_fold": false,
    "orientation_matters": false,
    "actions": [
     {

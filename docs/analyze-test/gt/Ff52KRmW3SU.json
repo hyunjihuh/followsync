@@ -18,31 +18,53 @@
   {
    "n": 1,
    "start": 38.0,
-   "end": 66.5,
-   "done": 65.5,
-   "title": "Make the diagonal creases",
-   "check": "manual",
+   "end": 49.5,
+   "done": 47.5,
+   "title": "Fold in half along one diagonal",
+   "check": "camera",
+   "crease_fold": true,
    "orientation_matters": false,
    "actions": [
     {
-     "t": 41.5,
-     "text": "Crease one diagonal"
-    },
-    {
-     "t": 53.5,
-     "text": "Crease the other diagonal"
+     "t": 40.5,
+     "text": "Fold in half along one diagonal"
     }
    ]
   },
   {
    "n": 2,
-   "start": 66.5,
+   "start": 49.5,
+   "end": 64.5,
+   "done": 61.5,
+   "title": "Fold along the other diagonal",
+   "check": "camera",
+   "crease_fold": true,
+   "orientation_matters": false,
+   "actions": [
+    {
+     "t": 49.5,
+     "text": "Unfold"
+    },
+    {
+     "t": 53.5,
+     "text": "Fold along the other diagonal"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "start": 64.5,
    "end": 84.5,
    "done": 83.5,
    "title": "Fold the four corners to the center",
    "check": "camera",
+   "crease_fold": false,
    "orientation_matters": false,
    "actions": [
+    {
+     "t": 64.5,
+     "text": "Unfold"
+    },
     {
      "t": 68.0,
      "text": "Fold one corner to the center"
@@ -54,12 +76,13 @@
    ]
   },
   {
-   "n": 3,
+   "n": 4,
    "start": 84.5,
    "end": 92.5,
    "done": 90.5,
    "title": "Unfold and turn over",
    "check": "camera",
+   "crease_fold": false,
    "orientation_matters": true,
    "actions": [
     {
@@ -73,33 +96,55 @@
    ]
   },
   {
-   "n": 4,
+   "n": 5,
    "start": 92.5,
-   "end": 121.0,
-   "done": 120.5,
-   "title": "Crease both edges",
-   "check": "manual",
+   "end": 105.0,
+   "done": 103.5,
+   "title": "Fold one edge to the nearest line",
+   "check": "camera",
+   "crease_fold": true,
    "orientation_matters": true,
    "actions": [
     {
      "t": 94.0,
-     "text": "Crease one edge to the nearest line"
-    },
-    {
-     "t": 108.0,
-     "text": "Crease the other edge the same way"
+     "text": "Fold one edge to the nearest line"
     }
    ]
   },
   {
-   "n": 5,
-   "start": 121.0,
+   "n": 6,
+   "start": 105.0,
+   "end": 118.5,
+   "done": 117.5,
+   "title": "Fold the other edge to the nearest line",
+   "check": "camera",
+   "crease_fold": true,
+   "orientation_matters": true,
+   "actions": [
+    {
+     "t": 105.0,
+     "text": "Unfold"
+    },
+    {
+     "t": 108.0,
+     "text": "Fold the other edge to the nearest line"
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "start": 118.5,
    "end": 138.0,
    "done": 136.5,
    "title": "Turn back over and push the sides in",
    "check": "camera",
+   "crease_fold": false,
    "orientation_matters": true,
    "actions": [
+    {
+     "t": 118.5,
+     "text": "Unfold"
+    },
     {
      "t": 122.0,
      "text": "Turn back over"
@@ -111,12 +156,13 @@
    ]
   },
   {
-   "n": 6,
+   "n": 8,
    "start": 138.0,
    "end": 156.0,
    "done": 145.5,
    "title": "Collapse into a narrow shape",
    "check": "camera",
+   "crease_fold": false,
    "orientation_matters": true,
    "actions": [
     {
@@ -130,12 +176,13 @@
    ]
   },
   {
-   "n": 7,
+   "n": 9,
    "start": 156.0,
    "end": 169.0,
    "done": 167.5,
    "title": "Fold the top of the center strip",
    "check": "camera",
+   "crease_fold": false,
    "orientation_matters": true,
    "actions": [
     {
@@ -145,12 +192,13 @@
    ]
   },
   {
-   "n": 8,
+   "n": 10,
    "start": 169.0,
    "end": 181.0,
    "done": 179.5,
    "title": "Fold the bottom of the center strip",
    "check": "camera",
+   "crease_fold": false,
    "orientation_matters": true,
    "actions": [
     {
@@ -160,12 +208,13 @@
    ]
   },
   {
-   "n": 9,
+   "n": 11,
    "start": 181.0,
    "end": 194.0,
    "done": 193.5,
    "title": "Open into a diamond",
    "check": "camera",
+   "crease_fold": false,
    "orientation_matters": false,
    "actions": [
     {
@@ -179,12 +228,13 @@
    ]
   },
   {
-   "n": 10,
+   "n": 12,
    "start": 194.0,
    "end": 216.5,
    "done": 215.5,
    "title": "Turn over and fold the sides in",
    "check": "camera",
+   "crease_fold": false,
    "orientation_matters": true,
    "actions": [
     {
@@ -202,12 +252,13 @@
    ]
   },
   {
-   "n": 11,
+   "n": 13,
    "start": 216.5,
    "end": 233.0,
    "done": 230.5,
    "title": "Fold the bottom up",
    "check": "camera",
+   "crease_fold": false,
    "orientation_matters": false,
    "actions": [
     {
@@ -217,12 +268,13 @@
    ]
   },
   {
-   "n": 12,
+   "n": 14,
    "start": 233.0,
    "end": 245.0,
    "done": 243.5,
    "title": "Fold the top flap down",
    "check": "camera",
+   "crease_fold": false,
    "orientation_matters": false,
    "actions": [
     {
@@ -232,12 +284,13 @@
    ]
   },
   {
-   "n": 13,
+   "n": 15,
    "start": 245.0,
    "end": 267.0,
    "done": 265.5,
    "title": "Fold the tip into a heart",
    "check": "camera",
+   "crease_fold": false,
    "orientation_matters": false,
    "actions": [
     {

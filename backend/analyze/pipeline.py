@@ -389,10 +389,10 @@ short enough to follow):
    Turning over or rotating the paper is never a step on its own: make it the first action of the next step
    and set orientation_matters for that step if the side or direction matters.
    Checking, pressing, flattening, sharpening creases and adjusting are not actions or steps; leave them out.
-3. Fold-and-unfold moves that only leave creases (guide creases) at the same end or side form one
-   "guide creases" step; guide creases at another end or side are a new step (the creator's diagram usually
-   changes there too). When a shape is folded and then unfolded again to come back (e.g. a kite shape
-   folded and opened), the unfold is the last action of that step and done_at shows the shape before opening.
+3. Fold-and-unfold (guide creases): a crease cannot be seen in a photo once the paper is open again, so each
+   fold of a fold-and-unfold is its own step and done_at is the moment it is still folded (hands pressing the
+   crease). The unfold is the first action of the next step. The same goes for a shape that is folded and then
+   opened again (e.g. a kite shape): done_at shows the shape before opening.
 4. Length: a step is at most 30 s. Only a step that is a single action with nowhere to split may be longer.
    Split longer steps at an action boundary, at every place where the paper reaches a new shape a photo can
    tell apart (e.g. flaps folded to the center, then legs folded out). There is no limit on the number of steps:

@@ -56,10 +56,10 @@
   {
    "n": 3,
    "start": 84.5,
-   "end": 121.0,
-   "done": 120.5,
-   "title": "Unfold, turn over and crease both edges",
-   "check": "manual",
+   "end": 92.5,
+   "done": 90.5,
+   "title": "Unfold and turn over",
+   "check": "camera",
    "orientation_matters": true,
    "actions": [
     {
@@ -69,7 +69,18 @@
     {
      "t": 88.0,
      "text": "Turn over"
-    },
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "start": 92.5,
+   "end": 121.0,
+   "done": 120.5,
+   "title": "Crease both edges",
+   "check": "manual",
+   "orientation_matters": true,
+   "actions": [
     {
      "t": 94.0,
      "text": "Crease one edge to the nearest line"
@@ -81,7 +92,7 @@
    ]
   },
   {
-   "n": 4,
+   "n": 5,
    "start": 121.0,
    "end": 138.0,
    "done": 136.5,
@@ -100,7 +111,7 @@
    ]
   },
   {
-   "n": 5,
+   "n": 6,
    "start": 138.0,
    "end": 156.0,
    "done": 145.5,
@@ -119,7 +130,7 @@
    ]
   },
   {
-   "n": 6,
+   "n": 7,
    "start": 156.0,
    "end": 169.0,
    "done": 167.5,
@@ -134,7 +145,7 @@
    ]
   },
   {
-   "n": 7,
+   "n": 8,
    "start": 169.0,
    "end": 181.0,
    "done": 179.5,
@@ -149,7 +160,7 @@
    ]
   },
   {
-   "n": 8,
+   "n": 9,
    "start": 181.0,
    "end": 194.0,
    "done": 189.5,
@@ -168,7 +179,7 @@
    ]
   },
   {
-   "n": 9,
+   "n": 10,
    "start": 194.0,
    "end": 216.5,
    "done": 215.5,
@@ -191,7 +202,7 @@
    ]
   },
   {
-   "n": 10,
+   "n": 11,
    "start": 216.5,
    "end": 233.0,
    "done": 230.5,
@@ -206,7 +217,7 @@
    ]
   },
   {
-   "n": 11,
+   "n": 12,
    "start": 233.0,
    "end": 245.0,
    "done": 243.5,
@@ -221,7 +232,7 @@
    ]
   },
   {
-   "n": 12,
+   "n": 13,
    "start": 245.0,
    "end": 267.0,
    "done": 265.5,

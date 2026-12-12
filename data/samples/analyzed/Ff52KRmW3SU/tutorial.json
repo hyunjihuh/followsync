@@ -58,11 +58,11 @@
   },
   {
    "index": 3,
-   "title": "Unfold, turn over and crease both edges",
-   "goal": "Back side up as a diamond, with creases parallel to the center line on both sides.",
+   "title": "Unfold and turn over",
+   "goal": "The square is open and flat again, back side up as a diamond, showing the creases from the steps before.",
    "completion_criteria": [],
    "start": 84.5,
-   "end": 121.0,
+   "end": 92.5,
    "ref_frames": [
     "/data/samples/analyzed/Ff52KRmW3SU/step-03-a.jpg",
     "/data/samples/analyzed/Ff52KRmW3SU/step-03-b.jpg",
@@ -76,7 +76,23 @@
     {
      "t": 88.0,
      "text": "Turn over"
-    },
+    }
+   ],
+   "orientation_matters": true
+  },
+  {
+   "index": 4,
+   "title": "Crease both edges",
+   "goal": "Back side up as a diamond, with creases parallel to the center line on both sides.",
+   "completion_criteria": [],
+   "start": 92.5,
+   "end": 121.0,
+   "ref_frames": [
+    "/data/samples/analyzed/Ff52KRmW3SU/step-04-a.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-04-b.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-04-c.jpg"
+   ],
+   "actions": [
     {
      "t": 94.0,
      "text": "Crease one edge to the nearest line"
@@ -89,16 +105,16 @@
    "orientation_matters": true
   },
   {
-   "index": 4,
+   "index": 5,
    "title": "Turn back over and push the sides in",
    "goal": "Front side up, the sides are pushed in along the creases so a pleat runs down the middle.",
    "completion_criteria": [],
    "start": 121.0,
    "end": 138.0,
    "ref_frames": [
-    "/data/samples/analyzed/Ff52KRmW3SU/step-04-a.jpg",
-    "/data/samples/analyzed/Ff52KRmW3SU/step-04-b.jpg",
-    "/data/samples/analyzed/Ff52KRmW3SU/step-04-c.jpg"
+    "/data/samples/analyzed/Ff52KRmW3SU/step-05-a.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-05-b.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-05-c.jpg"
    ],
    "actions": [
     {
@@ -113,16 +129,16 @@
    "orientation_matters": true
   },
   {
-   "index": 5,
+   "index": 6,
    "title": "Collapse into a narrow shape",
    "goal": "The paper is collapsed along the creases into a narrow shape with a small tab at each end.",
    "completion_criteria": [],
    "start": 138.0,
    "end": 156.0,
    "ref_frames": [
-    "/data/samples/analyzed/Ff52KRmW3SU/step-05-a.jpg",
-    "/data/samples/analyzed/Ff52KRmW3SU/step-05-b.jpg",
-    "/data/samples/analyzed/Ff52KRmW3SU/step-05-c.jpg"
+    "/data/samples/analyzed/Ff52KRmW3SU/step-06-a.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-06-b.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-06-c.jpg"
    ],
    "actions": [
     {
@@ -137,16 +153,16 @@
    "orientation_matters": true
   },
   {
-   "index": 6,
+   "index": 7,
    "title": "Fold the top of the center strip",
    "goal": "Back side up: a diamond with a narrow strip down the middle; the strip's top tip is folded down.",
    "completion_criteria": [],
    "start": 156.0,
    "end": 169.0,
    "ref_frames": [
-    "/data/samples/analyzed/Ff52KRmW3SU/step-06-a.jpg",
-    "/data/samples/analyzed/Ff52KRmW3SU/step-06-b.jpg",
-    "/data/samples/analyzed/Ff52KRmW3SU/step-06-c.jpg"
+    "/data/samples/analyzed/Ff52KRmW3SU/step-07-a.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-07-b.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-07-c.jpg"
    ],
    "actions": [
     {
@@ -157,16 +173,16 @@
    "orientation_matters": true
   },
   {
-   "index": 7,
+   "index": 8,
    "title": "Fold the bottom of the center strip",
    "goal": "Back side up: a diamond with a narrow strip down the middle, folded at both ends.",
    "completion_criteria": [],
    "start": 169.0,
    "end": 181.0,
    "ref_frames": [
-    "/data/samples/analyzed/Ff52KRmW3SU/step-07-a.jpg",
-    "/data/samples/analyzed/Ff52KRmW3SU/step-07-b.jpg",
-    "/data/samples/analyzed/Ff52KRmW3SU/step-07-c.jpg"
+    "/data/samples/analyzed/Ff52KRmW3SU/step-08-a.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-08-b.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-08-c.jpg"
    ],
    "actions": [
     {
@@ -177,16 +193,16 @@
    "orientation_matters": true
   },
   {
-   "index": 8,
+   "index": 9,
    "title": "Open into a diamond",
    "goal": "A flat diamond, back side up, with the center strip opened; small triangles of the front side show at the top and bottom.",
    "completion_criteria": [],
    "start": 181.0,
    "end": 194.0,
    "ref_frames": [
-    "/data/samples/analyzed/Ff52KRmW3SU/step-08-a.jpg",
-    "/data/samples/analyzed/Ff52KRmW3SU/step-08-b.jpg",
-    "/data/samples/analyzed/Ff52KRmW3SU/step-08-c.jpg"
+    "/data/samples/analyzed/Ff52KRmW3SU/step-09-a.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-09-b.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-09-c.jpg"
    ],
    "actions": [
     {
@@ -201,16 +217,16 @@
    "orientation_matters": false
   },
   {
-   "index": 9,
+   "index": 10,
    "title": "Turn over and fold the sides in",
    "goal": "Front side up, both side corners are folded in to the center line, making a tall shape.",
    "completion_criteria": [],
    "start": 194.0,
    "end": 216.5,
    "ref_frames": [
-    "/data/samples/analyzed/Ff52KRmW3SU/step-09-a.jpg",
-    "/data/samples/analyzed/Ff52KRmW3SU/step-09-b.jpg",
-    "/data/samples/analyzed/Ff52KRmW3SU/step-09-c.jpg"
+    "/data/samples/analyzed/Ff52KRmW3SU/step-10-a.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-10-b.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-10-c.jpg"
    ],
    "actions": [
     {
@@ -229,16 +245,16 @@
    "orientation_matters": true
   },
   {
-   "index": 10,
+   "index": 11,
    "title": "Fold the bottom up",
    "goal": "A tall rectangle, back side up; the bottom part is folded up and a small triangle of the front side shows in the middle.",
    "completion_criteria": [],
    "start": 216.5,
    "end": 233.0,
    "ref_frames": [
-    "/data/samples/analyzed/Ff52KRmW3SU/step-10-a.jpg",
-    "/data/samples/analyzed/Ff52KRmW3SU/step-10-b.jpg",
-    "/data/samples/analyzed/Ff52KRmW3SU/step-10-c.jpg"
+    "/data/samples/analyzed/Ff52KRmW3SU/step-11-a.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-11-b.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-11-c.jpg"
    ],
    "actions": [
     {
@@ -249,16 +265,16 @@
    "orientation_matters": false
   },
   {
-   "index": 11,
+   "index": 12,
    "title": "Fold the top flap down",
    "goal": "The top flap is folded down over the heart; the envelope is a small rectangle.",
    "completion_criteria": [],
    "start": 233.0,
    "end": 245.0,
    "ref_frames": [
-    "/data/samples/analyzed/Ff52KRmW3SU/step-11-a.jpg",
-    "/data/samples/analyzed/Ff52KRmW3SU/step-11-b.jpg",
-    "/data/samples/analyzed/Ff52KRmW3SU/step-11-c.jpg"
+    "/data/samples/analyzed/Ff52KRmW3SU/step-12-a.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-12-b.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-12-c.jpg"
    ],
    "actions": [
     {
@@ -269,16 +285,16 @@
    "orientation_matters": false
   },
   {
-   "index": 12,
+   "index": 13,
    "title": "Fold the tip into a heart",
    "goal": "A small closed envelope, back side up, with a heart of the front side in the middle.",
    "completion_criteria": [],
    "start": 245.0,
    "end": 267.0,
    "ref_frames": [
-    "/data/samples/analyzed/Ff52KRmW3SU/step-12-a.jpg",
-    "/data/samples/analyzed/Ff52KRmW3SU/step-12-b.jpg",
-    "/data/samples/analyzed/Ff52KRmW3SU/step-12-c.jpg"
+    "/data/samples/analyzed/Ff52KRmW3SU/step-13-a.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-13-b.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-13-c.jpg"
    ],
    "actions": [
     {

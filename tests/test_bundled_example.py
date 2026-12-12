@@ -40,4 +40,4 @@ if __name__ == '__main__':
 def test_tricky_steps_on_the_test_videos():
     from backend.analyze import pipeline as P
     marked = {v: [s.index for s in P.load_cached(v).steps if s.tricky] for v in ("Vlb2udqPx-M", "Ff52KRmW3SU")}
-    assert marked == {"Vlb2udqPx-M": [4, 5], "Ff52KRmW3SU": [5, 8]}
+    assert marked == {"Vlb2udqPx-M": [4, 5], "Ff52KRmW3SU": [6, 9]}

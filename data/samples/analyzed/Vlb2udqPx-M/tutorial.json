@@ -122,8 +122,8 @@
   },
   {
    "index": 6,
-   "title": "Fold the top flaps to the center",
-   "goal": "The two side flaps of the top diamond are folded in to the center line; no legs stick out yet.",
+   "title": "Fold the top flaps up",
+   "goal": "The two side flaps of the top diamond are each folded up along the center line; no legs stick out yet.",
    "completion_criteria": [],
    "start": 116.5,
    "end": 132.5,
@@ -135,11 +135,11 @@
    "actions": [
     {
      "t": 118.0,
-     "text": "Fold one side flap of the top diamond in to the center line"
+     "text": "Fold one side flap of the top diamond up along the center line"
     },
     {
      "t": 124.5,
-     "text": "Fold the other side flap in the same way"
+     "text": "Fold the other side flap up the same way"
     }
    ],
    "orientation_matters": false

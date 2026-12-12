@@ -499,6 +499,9 @@ For each step return:
   sides is folded yet, pick a later frame. Prefer the paper lying on the table over paper held up in the air,
   and a sharp frame over a blurred one. For a step that only leaves creases (folded and opened again), pick the
   frame where the paper lies open and flat with the fewest hands on it, so the new creases show best.
+  When the video's own corner diagram changes (hints marked creator's step diagram), the frames just before
+  and just after that change are the best candidates: creators lift their hands to show the result right as
+  the diagram moves on.
 - done_clear: true if the finished shape of this step can be recognized in that frame (hands holding or touching
   the paper are fine). false if hands, motion blur or on-screen text hide the part that defines this step.
 - adds_change: true if, at done_at, the paper has a new crease, fold, flap or outline compared with the previous

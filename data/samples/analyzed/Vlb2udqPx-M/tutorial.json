@@ -23,7 +23,8 @@
    "actions": [
     {
      "t": 37.0,
-     "text": "Fold in half"
+     "text": "Fold in half",
+     "image": "/data/samples/analyzed/Vlb2udqPx-M/act-01-1.jpg"
     }
    ],
    "orientation_matters": false
@@ -43,7 +44,8 @@
    "actions": [
     {
      "t": 49.5,
-     "text": "Fold one top corner over"
+     "text": "Fold one top corner over",
+     "image": "/data/samples/analyzed/Vlb2udqPx-M/act-02-1.jpg"
     }
    ],
    "orientation_matters": false
@@ -63,11 +65,13 @@
    "actions": [
     {
      "t": 57.0,
-     "text": "Unfold"
+     "text": "Unfold",
+     "image": "/data/samples/analyzed/Vlb2udqPx-M/act-03-1.jpg"
     },
     {
      "t": 60.5,
-     "text": "Fold the other top corner over"
+     "text": "Fold the other top corner over",
+     "image": "/data/samples/analyzed/Vlb2udqPx-M/act-03-2.jpg"
     }
    ],
    "orientation_matters": false
@@ -87,11 +91,13 @@
    "actions": [
     {
      "t": 69.5,
-     "text": "Unfold"
+     "text": "Unfold",
+     "image": "/data/samples/analyzed/Vlb2udqPx-M/act-04-1.jpg"
     },
     {
      "t": 72.5,
-     "text": "Fold one bottom corner over"
+     "text": "Fold one bottom corner over",
+     "image": "/data/samples/analyzed/Vlb2udqPx-M/act-04-2.jpg"
     }
    ],
    "orientation_matters": false
@@ -111,11 +117,13 @@
    "actions": [
     {
      "t": 83.0,
-     "text": "Unfold"
+     "text": "Unfold",
+     "image": "/data/samples/analyzed/Vlb2udqPx-M/act-05-1.jpg"
     },
     {
      "t": 84.5,
-     "text": "Fold the other bottom corner over"
+     "text": "Fold the other bottom corner over",
+     "image": "/data/samples/analyzed/Vlb2udqPx-M/act-05-2.jpg"
     }
    ],
    "orientation_matters": false
@@ -135,15 +143,18 @@
    "actions": [
     {
      "t": 93.5,
-     "text": "Unfold"
+     "text": "Unfold",
+     "image": "/data/samples/analyzed/Vlb2udqPx-M/act-06-1.jpg"
     },
     {
      "t": 96.5,
-     "text": "Collapse into a waterbomb base"
+     "text": "Collapse into a waterbomb base",
+     "image": "/data/samples/analyzed/Vlb2udqPx-M/act-06-2.jpg"
     },
     {
      "t": 102.0,
-     "text": "Flatten the triangle"
+     "text": "Flatten the triangle",
+     "image": "/data/samples/analyzed/Vlb2udqPx-M/act-06-3.jpg"
     }
    ],
    "orientation_matters": false
@@ -163,7 +174,8 @@
    "actions": [
     {
      "t": 108.5,
-     "text": "Collapse the bottom the same way"
+     "text": "Collapse the bottom the same way",
+     "image": "/data/samples/analyzed/Vlb2udqPx-M/act-07-1.jpg"
     }
    ],
    "orientation_matters": false
@@ -183,11 +195,13 @@
    "actions": [
     {
      "t": 118.0,
-     "text": "Fold one top flap up"
+     "text": "Fold one top flap up",
+     "image": "/data/samples/analyzed/Vlb2udqPx-M/act-08-1.jpg"
     },
     {
      "t": 124.5,
-     "text": "Fold the other flap up"
+     "text": "Fold the other flap up",
+     "image": "/data/samples/analyzed/Vlb2udqPx-M/act-08-2.jpg"
     }
    ],
    "orientation_matters": false
@@ -207,11 +221,13 @@
    "actions": [
     {
      "t": 128.0,
-     "text": "Fold one front leg out"
+     "text": "Fold one front leg out",
+     "image": "/data/samples/analyzed/Vlb2udqPx-M/act-09-1.jpg"
     },
     {
      "t": 138.5,
-     "text": "Fold the other front leg out"
+     "text": "Fold the other front leg out",
+     "image": "/data/samples/analyzed/Vlb2udqPx-M/act-09-2.jpg"
     }
    ],
    "orientation_matters": false
@@ -231,11 +247,13 @@
    "actions": [
     {
      "t": 145.0,
-     "text": "Fold one bottom flap"
+     "text": "Fold one bottom flap",
+     "image": "/data/samples/analyzed/Vlb2udqPx-M/act-10-1.jpg"
     },
     {
      "t": 152.5,
-     "text": "Fold the other bottom flap"
+     "text": "Fold the other bottom flap",
+     "image": "/data/samples/analyzed/Vlb2udqPx-M/act-10-2.jpg"
     }
    ],
    "orientation_matters": false
@@ -255,11 +273,13 @@
    "actions": [
     {
      "t": 157.0,
-     "text": "Fold one back leg out"
+     "text": "Fold one back leg out",
+     "image": "/data/samples/analyzed/Vlb2udqPx-M/act-11-1.jpg"
     },
     {
      "t": 162.5,
-     "text": "Fold the other back leg out"
+     "text": "Fold the other back leg out",
+     "image": "/data/samples/analyzed/Vlb2udqPx-M/act-11-2.jpg"
     }
    ],
    "orientation_matters": false
@@ -279,11 +299,13 @@
    "actions": [
     {
      "t": 169.5,
-     "text": "Turn over"
+     "text": "Turn over",
+     "image": "/data/samples/analyzed/Vlb2udqPx-M/act-12-1.jpg"
     },
     {
      "t": 172.0,
-     "text": "Fold the bottom point up"
+     "text": "Fold the bottom point up",
+     "image": "/data/samples/analyzed/Vlb2udqPx-M/act-12-2.jpg"
     }
    ],
    "orientation_matters": true
@@ -303,11 +325,13 @@
    "actions": [
     {
      "t": 185.0,
-     "text": "Fold one side to the center"
+     "text": "Fold one side to the center",
+     "image": "/data/samples/analyzed/Vlb2udqPx-M/act-13-1.jpg"
     },
     {
      "t": 192.0,
-     "text": "Fold the other side to the center"
+     "text": "Fold the other side to the center",
+     "image": "/data/samples/analyzed/Vlb2udqPx-M/act-13-2.jpg"
     }
    ],
    "orientation_matters": false
@@ -327,11 +351,13 @@
    "actions": [
     {
      "t": 214.0,
-     "text": "Mountain fold the middle"
+     "text": "Mountain fold the middle",
+     "image": "/data/samples/analyzed/Vlb2udqPx-M/act-14-1.jpg"
     },
     {
      "t": 217.0,
-     "text": "Valley fold to finish the zigzag"
+     "text": "Valley fold to finish the zigzag",
+     "image": "/data/samples/analyzed/Vlb2udqPx-M/act-14-2.jpg"
     }
    ],
    "orientation_matters": false

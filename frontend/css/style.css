@@ -1702,3 +1702,12 @@ body:not(.dev) .dev-only { display: none !important; }
 .steps li { display: flex; }
 .steps li > .step-button { height: 100%; }
 .step-button .step-time { margin-top: auto; }
+
+/* Actions with a frame from the video (12/12, 현지): picture left, time and short text right. */
+.action-list li.has-image { grid-template-columns: 128px 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; padding: 6px; border-radius: 10px; }
+.action-list li.has-image .action-image { grid-row: 1 / 3; width: 128px; height: 72px; object-fit: cover; border-radius: 8px; border: 2px solid transparent; background: #f0f1f3; }
+.action-list li.has-image .action-time { align-self: end; }
+.action-list li.has-image .action-text { align-self: start; line-height: 1.3; }
+.action-list li.has-image.on { background: #e6f4ec; }
+.action-list li.has-image.on .action-image { border-color: #22a55b; }
+.action-list:has(li.has-image) { max-height: none; -webkit-mask-image: none; mask-image: none; }

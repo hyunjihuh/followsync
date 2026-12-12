@@ -166,7 +166,7 @@ function renderActions(step) {
   shownActions = (step.actions || []).map((a) => a.t);
   $("currentActionsBox").hidden = !shownActions.length;
   $("currentActions").innerHTML = (step.actions || [])
-    .map((a, i) => `<li data-i="${i}" role="button" tabindex="0" title="Watch this action again"><span class="action-time">${fmt(a.t)}</span><span>${esc(a.text)}</span></li>`)
+    .map((a, i) => `<li data-i="${i}" role="button" tabindex="0" title="Watch this action again" class="${a.image ? "has-image" : ""}">${a.image ? `<img class="action-image" src="${esc(a.image)}" alt="" loading="lazy">` : ""}<span class="action-time">${fmt(a.t)}</span><span class="action-text">${esc(a.text)}</span></li>`)
     .join("");
   markedAction = null;
   $("currentActions").style.paddingBlock = "";

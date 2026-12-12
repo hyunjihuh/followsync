@@ -21,6 +21,7 @@ class Source(BaseModel):
 class Action(BaseModel):
     t: float = Field(..., description="Second in the video where this action starts")
     text: str = Field(..., description="One short instruction, e.g. 'Fold the right edge to the left edge and unfold'")
+    image: Optional[str] = Field(None, description="URL of a small frame showing this action (shown next to the text)")
 
 
 class Step(BaseModel):

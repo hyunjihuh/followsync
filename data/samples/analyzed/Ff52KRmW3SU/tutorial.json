@@ -23,7 +23,8 @@
    "actions": [
     {
      "t": 40.5,
-     "text": "Fold in half along one diagonal"
+     "text": "Fold in half along one diagonal",
+     "image": "/data/samples/analyzed/Ff52KRmW3SU/act-01-1.jpg"
     }
    ],
    "orientation_matters": false
@@ -43,11 +44,13 @@
    "actions": [
     {
      "t": 49.5,
-     "text": "Unfold"
+     "text": "Unfold",
+     "image": "/data/samples/analyzed/Ff52KRmW3SU/act-02-1.jpg"
     },
     {
      "t": 53.5,
-     "text": "Fold along the other diagonal"
+     "text": "Fold along the other diagonal",
+     "image": "/data/samples/analyzed/Ff52KRmW3SU/act-02-2.jpg"
     }
    ],
    "orientation_matters": false
@@ -67,15 +70,18 @@
    "actions": [
     {
      "t": 64.5,
-     "text": "Unfold"
+     "text": "Unfold",
+     "image": "/data/samples/analyzed/Ff52KRmW3SU/act-03-1.jpg"
     },
     {
      "t": 68.0,
-     "text": "Fold one corner to the center"
+     "text": "Fold one corner to the center",
+     "image": "/data/samples/analyzed/Ff52KRmW3SU/act-03-2.jpg"
     },
     {
      "t": 76.0,
-     "text": "Fold the other three corners in"
+     "text": "Fold the other three corners in",
+     "image": "/data/samples/analyzed/Ff52KRmW3SU/act-03-3.jpg"
     }
    ],
    "orientation_matters": false
@@ -95,11 +101,13 @@
    "actions": [
     {
      "t": 84.5,
-     "text": "Unfold the corners"
+     "text": "Unfold the corners",
+     "image": "/data/samples/analyzed/Ff52KRmW3SU/act-04-1.jpg"
     },
     {
      "t": 88.0,
-     "text": "Turn over"
+     "text": "Turn over",
+     "image": "/data/samples/analyzed/Ff52KRmW3SU/act-04-2.jpg"
     }
    ],
    "orientation_matters": true
@@ -119,10 +127,11 @@
    "actions": [
     {
      "t": 94.0,
-     "text": "Fold one edge to the nearest line"
+     "text": "Fold one edge to the nearest line",
+     "image": "/data/samples/analyzed/Ff52KRmW3SU/act-05-1.jpg"
     }
    ],
-   "orientation_matters": true
+   "orientation_matters": false
   },
   {
    "index": 6,
@@ -139,14 +148,16 @@
    "actions": [
     {
      "t": 105.0,
-     "text": "Unfold"
+     "text": "Unfold",
+     "image": "/data/samples/analyzed/Ff52KRmW3SU/act-06-1.jpg"
     },
     {
      "t": 108.0,
-     "text": "Fold the other edge to the nearest line"
+     "text": "Fold the other edge to the nearest line",
+     "image": "/data/samples/analyzed/Ff52KRmW3SU/act-06-2.jpg"
     }
    ],
-   "orientation_matters": true
+   "orientation_matters": false
   },
   {
    "index": 7,
@@ -163,15 +174,18 @@
    "actions": [
     {
      "t": 118.5,
-     "text": "Unfold"
+     "text": "Unfold",
+     "image": "/data/samples/analyzed/Ff52KRmW3SU/act-07-1.jpg"
     },
     {
      "t": 122.0,
-     "text": "Turn back over"
+     "text": "Turn back over",
+     "image": "/data/samples/analyzed/Ff52KRmW3SU/act-07-2.jpg"
     },
     {
      "t": 126.0,
-     "text": "Push both sides in"
+     "text": "Push both sides in",
+     "image": "/data/samples/analyzed/Ff52KRmW3SU/act-07-3.jpg"
     }
    ],
    "orientation_matters": true
@@ -191,11 +205,13 @@
    "actions": [
     {
      "t": 140.0,
-     "text": "Flatten with tabs at both ends"
+     "text": "Flatten with tabs at both ends",
+     "image": "/data/samples/analyzed/Ff52KRmW3SU/act-08-1.jpg"
     },
     {
      "t": 148.5,
-     "text": "Open flat, back side up"
+     "text": "Open flat, back side up",
+     "image": "/data/samples/analyzed/Ff52KRmW3SU/act-08-2.jpg"
     }
    ],
    "orientation_matters": true
@@ -215,7 +231,8 @@
    "actions": [
     {
      "t": 157.0,
-     "text": "Fold the top tip into a strip"
+     "text": "Fold the top tip into a strip",
+     "image": "/data/samples/analyzed/Ff52KRmW3SU/act-09-1.jpg"
     }
    ],
    "orientation_matters": true
@@ -235,7 +252,8 @@
    "actions": [
     {
      "t": 169.5,
-     "text": "Fold the bottom tip the same way"
+     "text": "Fold the bottom tip the same way",
+     "image": "/data/samples/analyzed/Ff52KRmW3SU/act-10-1.jpg"
     }
    ],
    "orientation_matters": true
@@ -255,11 +273,13 @@
    "actions": [
     {
      "t": 182.0,
-     "text": "Spread into a diamond"
+     "text": "Spread into a diamond",
+     "image": "/data/samples/analyzed/Ff52KRmW3SU/act-11-1.jpg"
     },
     {
      "t": 187.0,
-     "text": "Tuck the bottom tip in"
+     "text": "Tuck the bottom tip in",
+     "image": "/data/samples/analyzed/Ff52KRmW3SU/act-11-2.jpg"
     }
    ],
    "orientation_matters": false
@@ -279,15 +299,18 @@
    "actions": [
     {
      "t": 194.5,
-     "text": "Turn over"
+     "text": "Turn over",
+     "image": "/data/samples/analyzed/Ff52KRmW3SU/act-12-1.jpg"
     },
     {
      "t": 204.0,
-     "text": "Fold one side in"
+     "text": "Fold one side in",
+     "image": "/data/samples/analyzed/Ff52KRmW3SU/act-12-2.jpg"
     },
     {
      "t": 211.0,
-     "text": "Fold the other side in"
+     "text": "Fold the other side in",
+     "image": "/data/samples/analyzed/Ff52KRmW3SU/act-12-3.jpg"
     }
    ],
    "orientation_matters": true
@@ -307,7 +330,8 @@
    "actions": [
     {
      "t": 217.0,
-     "text": "Fold the bottom up"
+     "text": "Fold the bottom up",
+     "image": "/data/samples/analyzed/Ff52KRmW3SU/act-13-1.jpg"
     }
    ],
    "orientation_matters": false
@@ -327,7 +351,8 @@
    "actions": [
     {
      "t": 233.5,
-     "text": "Fold the top flap down"
+     "text": "Fold the top flap down",
+     "image": "/data/samples/analyzed/Ff52KRmW3SU/act-14-1.jpg"
     }
    ],
    "orientation_matters": false
@@ -347,7 +372,8 @@
    "actions": [
     {
      "t": 249.0,
-     "text": "Fold the tip down a little to make the heart"
+     "text": "Fold the tip down a little to make the heart",
+     "image": "/data/samples/analyzed/Ff52KRmW3SU/act-15-1.jpg"
     }
    ],
    "orientation_matters": false

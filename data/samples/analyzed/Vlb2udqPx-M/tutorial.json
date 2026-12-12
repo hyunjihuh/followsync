@@ -238,8 +238,8 @@
   },
   {
    "index": 11,
-   "title": "Fold the sides and the head",
-   "goal": "The left and right sides are folded in and the top is folded down, making the frog body and head.",
+   "title": "Fold the sides to the center",
+   "goal": "A narrow body: both sides are folded to the center line, with the back legs sticking out at the bottom.",
    "completion_criteria": [],
    "start": 177.5,
    "end": 200.5,
@@ -250,16 +250,12 @@
    ],
    "actions": [
     {
-     "t": 178.0,
-     "text": "Fold both corners in"
-    },
-    {
      "t": 185.0,
-     "text": "Fold both sides in"
+     "text": "Fold one side to the center"
     },
     {
      "t": 192.0,
-     "text": "Fold the head down"
+     "text": "Fold the other side to the center"
     }
    ],
    "orientation_matters": false

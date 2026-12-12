@@ -54,7 +54,7 @@ MAX_DONE_CANDIDATES = 10
 DONE_DETAIL = "high"    # done candidates at full 512 px so the model can see how much hands cover
 REFINE_CHUNK = 4
 # Pass 1.5: steps longer than this get a dense second look and are split if they hide several shapes.
-SPLIT_OVER_SEC = 40.0   # step rule: at most 40 s per step (docs/analyze-test/step-rules.md)
+SPLIT_OVER_SEC = 30.0   # step rule: at most 30 s per step (docs/analyze-test/step-rules.md, 12/12)
 SPLIT_MAX_FRAMES = 40
 # Gaps between steps longer than this get a dense look for skipped folds (often fold-and-unfold creases).
 GAP_OVER_SEC = 6.0
@@ -388,8 +388,9 @@ short enough to follow):
    Turning over or rotating the paper is never a step on its own: make it the first action of the next step
    and set orientation_matters for that step if the side or direction matters.
    Checking, pressing, flattening, sharpening creases and adjusting are not actions or steps; leave them out.
-3. Fold-and-unfold moves that only leave creases (guide creases) that come one after another form one
-   "guide creases" step. When a shape is folded and then unfolded again to come back (e.g. a kite shape
+3. Fold-and-unfold moves that only leave creases (guide creases) at the same end or side form one
+   "guide creases" step; guide creases at another end or side are a new step (the creator's diagram usually
+   changes there too). When a shape is folded and then unfolded again to come back (e.g. a kite shape
    folded and opened), the unfold is the last action of that step and done_at shows the shape before opening.
 4. Length: a step is at most 30 s. Only a step that is a single action with nowhere to split may be longer.
    Split longer steps at an action boundary, at every place where the paper reaches a new shape a photo can
@@ -500,7 +501,7 @@ For each step return:
 - done_clear: true if the finished shape of this step can be recognized in that frame (hands holding or touching
   the paper are fine). false if hands, motion blur or on-screen text hide the part that defines this step.
 - adds_change: true if, at done_at, the paper has a new crease, fold, flap or outline compared with the previous
-  step's finished state. false if the step only flattens, sharpens, adjusts, checks, shapes, turns over or moves
+  step's finished state. false if the step only flattens, sharpens, adjusts, checks, turns over or moves
   the paper, or unfolds a fold made in the previous step. Such steps get merged into their neighbour.
 - goal: rewrite the finished-state description so it matches exactly what the chosen done_at frame shows
   (outline shape, which edges or points meet, creases, flaps). 1-2 sentences, no hands, no actions.

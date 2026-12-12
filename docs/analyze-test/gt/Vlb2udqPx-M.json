@@ -1,206 +1,239 @@
 {
  "video_id": "Vlb2udqPx-M",
  "title": "ORIGAMI JUMPING FROG (Traditional model) - Jo Nakashima",
- "source": "Claude v3 (2026-12-09), built with docs/analyze-test/step-rules.md",
+ "source": "현지 + Claude 검토 (2026-12-12 밤): 영상 도안 바뀌는 시점 + 사진으로 구별되는 모양. data/samples/analyzed와 같음",
  "skip": [
   [
    0,
-   32,
-   "finished frog demo, 'turn captions on'"
+   36.5,
+   "intro, finished frog demo"
   ],
   [
-   225,
+   226,
    250,
-   "finished, outro"
+   "end card, outro"
   ]
  ],
  "steps": [
   {
    "n": 1,
-   "start": 32,
-   "done": 46,
-   "title": "반으로 접기",
+   "start": 36.5,
+   "end": 49.5,
+   "done": 46.5,
+   "title": "Fold in half",
    "check": "camera",
    "orientation_matters": false,
    "actions": [
     {
-     "t": 35,
-     "text": "흰 면이 위로 오게 뒤집기"
-    },
-    {
-     "t": 37,
-     "text": "세로로 반 접어 긴 직사각형 만들기"
+     "t": 37.0,
+     "text": "Fold in half"
     }
-   ],
-   "note": "자막 'Fold in half'"
+   ]
   },
   {
    "n": 2,
-   "start": 48,
-   "done": 70.5,
-   "title": "위쪽 기준선 만들기",
+   "start": 49.5,
+   "end": 72.5,
+   "done": 71.5,
+   "title": "Fold corner guides",
    "check": "manual",
    "orientation_matters": false,
    "actions": [
     {
-     "t": 49,
-     "text": "위 모서리를 반대 변까지 대각선으로 접었다 펴기"
+     "t": 49.5,
+     "text": "Crease one top diagonal"
     },
     {
-     "t": 56,
-     "text": "반대쪽 위 모서리도 접었다 펴기 (X)"
-    },
-    {
-     "t": 61,
-     "text": "위쪽 가로선 접었다 펴기"
+     "t": 60.0,
+     "text": "Crease the other top diagonal"
     }
-   ],
-   "note": "자막 'Fold and unfold'"
+   ]
   },
   {
    "n": 3,
-   "start": 71,
-   "done": 94.5,
-   "title": "아래쪽 기준선 만들기",
+   "start": 72.5,
+   "end": 96.5,
+   "done": 95.5,
+   "title": "Make the guide creases at the other end",
    "check": "manual",
    "orientation_matters": false,
    "actions": [
     {
-     "t": 71.5,
-     "text": "아래쪽도 대각선 두 개 접었다 펴기"
+     "t": 72.5,
+     "text": "Crease one bottom diagonal"
     },
     {
-     "t": 88,
-     "text": "아래쪽 가로선 접었다 펴기"
+     "t": 84.0,
+     "text": "Crease the other bottom diagonal"
     }
-   ],
-   "note": "자막 'Repeat on the bottom'"
+   ]
   },
   {
    "n": 4,
-   "start": 96,
-   "done": 117.5,
-   "title": "양끝을 물폭탄 기본형으로 모으기",
+   "start": 96.5,
+   "end": 108.5,
+   "done": 107.5,
+   "title": "Collapse the waterbomb base",
    "check": "camera",
    "orientation_matters": false,
    "actions": [
     {
-     "t": 96,
-     "text": "위쪽을 기준선대로 모아 삼각형 만들기"
+     "t": 96.5,
+     "text": "Collapse into a waterbomb base"
     },
     {
-     "t": 107.5,
-     "text": "아래쪽도 똑같이 모으기"
+     "t": 102.0,
+     "text": "Flatten the triangle"
     }
-   ],
-   "note": "자막 'Fold like a waterbomb base'. 위아래 합쳐 21초라 한 단계"
+   ]
   },
   {
    "n": 5,
-   "start": 118,
-   "done": 138,
-   "title": "앞다리 접기",
+   "start": 108.5,
+   "end": 116.5,
+   "done": 115.5,
+   "title": "Collapse the bottom the same way",
    "check": "camera",
    "orientation_matters": false,
    "actions": [
     {
-     "t": 118,
-     "text": "위 삼각형 오른쪽 날개를 꼭짓점까지 올려 접기"
-    },
-    {
-     "t": 121,
-     "text": "왼쪽 날개도 올려 접기"
-    },
-    {
-     "t": 129.5,
-     "text": "올린 날개 끝을 바깥으로 접기 (오른쪽)"
-    },
-    {
-     "t": 133,
-     "text": "왼쪽 날개 끝도 바깥으로 접기"
+     "t": 108.5,
+     "text": "Collapse the bottom the same way"
     }
-   ],
-   "note": "자막 'Valley-fold the flaps', 'Valley-fold'"
+   ]
   },
   {
    "n": 6,
-   "start": 139,
-   "done": 166,
-   "title": "뒷다리 접기",
+   "start": 116.5,
+   "end": 132.5,
+   "done": 131.5,
+   "title": "Fold the top flaps up",
    "check": "camera",
-   "orientation_matters": true,
+   "orientation_matters": false,
    "actions": [
     {
-     "t": 139,
-     "text": "모형을 180도 돌려 안 접은 삼각형을 위로"
+     "t": 118.0,
+     "text": "Fold one top flap up"
     },
     {
-     "t": 145,
-     "text": "날개 두 개를 꼭짓점까지 올려 접기"
-    },
-    {
-     "t": 152,
-     "text": "날개 끝을 바깥으로 접기"
+     "t": 124.5,
+     "text": "Fold the other flap up"
     }
-   ],
-   "note": "앞다리+뒷다리 45초라 따로"
+   ]
   },
   {
    "n": 7,
-   "start": 168,
-   "done": 177,
-   "title": "뒤집고 아래 꼭짓점 올리기",
+   "start": 132.5,
+   "end": 144.5,
+   "done": 142.5,
+   "title": "Fold the front legs out",
+   "check": "camera",
+   "orientation_matters": false,
+   "actions": [
+    {
+     "t": 133.0,
+     "text": "Fold one front leg out"
+    },
+    {
+     "t": 138.5,
+     "text": "Fold the other front leg out"
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "start": 144.5,
+   "end": 162.5,
+   "done": 161.5,
+   "title": "Fold the bottom flaps the same way",
+   "check": "camera",
+   "orientation_matters": false,
+   "actions": [
+    {
+     "t": 145.0,
+     "text": "Fold one bottom flap"
+    },
+    {
+     "t": 152.5,
+     "text": "Fold the other bottom flap"
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "start": 162.5,
+   "end": 169.5,
+   "done": 166.5,
+   "title": "Fold the back legs out",
+   "check": "camera",
+   "orientation_matters": false,
+   "actions": [
+    {
+     "t": 162.5,
+     "text": "Fold the back legs out"
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "start": 169.5,
+   "end": 177.5,
+   "done": 176.5,
+   "title": "Turn over and fold the bottom point up",
    "check": "camera",
    "orientation_matters": true,
    "actions": [
     {
-     "t": 168,
-     "text": "모형 뒤집기"
+     "t": 169.5,
+     "text": "Turn over"
     },
     {
-     "t": 171,
-     "text": "아래 꼭짓점을 위로 접어 올리기"
+     "t": 172.0,
+     "text": "Fold the bottom point up"
     }
-   ],
-   "note": "자막 'Turn over', 'Valley-fold the bottom corner'"
+   ]
   },
   {
-   "n": 8,
-   "start": 184,
-   "done": 200,
-   "title": "양옆을 가운데로 접기",
+   "n": 11,
+   "start": 177.5,
+   "end": 205.0,
+   "done": 204.5,
+   "title": "Fold the sides to the center",
    "check": "camera",
    "orientation_matters": false,
    "actions": [
     {
-     "t": 184,
-     "text": "오른쪽 변을 가운데 선까지 접기"
+     "t": 185.0,
+     "text": "Fold one side to the center"
     },
     {
-     "t": 193,
-     "text": "왼쪽 변도 가운데 선까지 접기"
+     "t": 192.0,
+     "text": "Fold the other side to the center"
     }
-   ],
-   "note": "자막 'Fold the left and right sides'"
+   ]
   },
   {
-   "n": 9,
-   "start": 201,
-   "done": 224.5,
-   "title": "몸통 접어 스프링 다리 만들기 (완성)",
+   "n": 12,
+   "start": 205.0,
+   "end": 226.0,
+   "done": 225.5,
+   "title": "Fold the zigzag to finish the frog",
    "check": "camera",
    "orientation_matters": false,
    "actions": [
     {
-     "t": 202,
-     "text": "아래 절반을 뒤로 산접기"
+     "t": 205.5,
+     "text": "Fold the bottom half up"
     },
     {
-     "t": 213,
-     "text": "다시 앞으로 계곡접기"
+     "t": 213.0,
+     "text": "Mountain fold the middle"
+    },
+    {
+     "t": 217.0,
+     "text": "Valley fold to finish the zigzag"
     }
-   ],
-   "note": "자막 'Mountain-fold', 3:43 'Frog finished!'"
+   ]
   }
  ]
 }

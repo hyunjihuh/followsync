@@ -1,206 +1,269 @@
 {
  "video_id": "Ff52KRmW3SU",
  "title": "Origami Heart Envelope (Jo Nakashima)",
- "source": "Claude v3 (2026-12-09), built with docs/analyze-test/step-rules.md from 1 fps frames; action times approximate",
+ "source": "현지 + Claude 검토 (2026-12-12 밤): 영상 도안 바뀌는 시점 + 사진으로 구별되는 모양. data/samples/analyzed와 같음",
  "skip": [
   [
    0,
    38,
-   "인트로, 완성품, 종이 크기 안내"
+   "intro"
   ],
   [
-   266,
+   267,
    290,
-   "완성 보여주기, 구독 안내"
+   "end card, outro"
   ]
  ],
  "steps": [
   {
    "n": 1,
-   "start": 38,
-   "done": 65,
-   "title": "대각선 기준선 만들기",
+   "start": 38.0,
+   "end": 66.5,
+   "done": 65.5,
+   "title": "Make the diagonal creases",
    "check": "manual",
    "orientation_matters": false,
    "actions": [
     {
-     "t": 42,
-     "text": "대각선으로 반 접었다 펴기"
+     "t": 41.5,
+     "text": "Crease one diagonal"
     },
     {
-     "t": 54,
-     "text": "반대 대각선으로도 접었다 펴기"
+     "t": 53.5,
+     "text": "Crease the other diagonal"
     }
-   ],
-   "note": "주름만 남음"
+   ]
   },
   {
    "n": 2,
-   "start": 66,
-   "done": 87,
-   "title": "네 모서리 가운데로 접었다 펴기",
-   "check": "manual",
+   "start": 66.5,
+   "end": 84.5,
+   "done": 83.5,
+   "title": "Fold the four corners to the center",
+   "check": "camera",
    "orientation_matters": false,
    "actions": [
     {
-     "t": 68,
-     "text": "모서리를 가운데 점까지 접기"
+     "t": 68.0,
+     "text": "Fold one corner to the center"
     },
     {
-     "t": 76,
-     "text": "나머지 모서리도 가운데로"
-    },
-    {
-     "t": 84,
-     "text": "모두 다시 펴기"
+     "t": 76.0,
+     "text": "Fold the other three corners in"
     }
-   ],
-   "note": "0:82 모서리 네 개가 가운데로 모인 모양 확인 후 폄"
+   ]
   },
   {
    "n": 3,
-   "start": 88,
-   "done": 121,
-   "title": "뒤집어서 기준선 더 만들기",
+   "start": 84.5,
+   "end": 107.0,
+   "done": 106.5,
+   "title": "Unfold, turn over and crease one edge",
    "check": "manual",
    "orientation_matters": true,
    "actions": [
     {
-     "t": 88,
-     "text": "종이 뒤집기 (분홍 면 위)"
+     "t": 84.5,
+     "text": "Unfold the corners"
     },
     {
-     "t": 94,
-     "text": "가장자리를 주름선에 맞춰 접었다 펴기"
+     "t": 88.0,
+     "text": "Turn over, pink side up"
     },
     {
-     "t": 108,
-     "text": "반대쪽도 접었다 펴기"
+     "t": 94.0,
+     "text": "Crease one edge to the nearest line"
     }
-   ],
-   "note": "주름만 남음"
+   ]
   },
   {
    "n": 4,
-   "start": 122,
-   "done": 155,
-   "title": "주름 따라 모아 길쭉한 모양 만들기",
-   "check": "camera",
+   "start": 107.0,
+   "end": 121.0,
+   "done": 120.5,
+   "title": "Crease the other edge",
+   "check": "manual",
    "orientation_matters": true,
    "actions": [
     {
-     "t": 122,
-     "text": "다시 뒤집기 (빨간 면 위)"
-    },
-    {
-     "t": 126,
-     "text": "주름 따라 양옆을 가운데로 모으기"
-    },
-    {
-     "t": 140,
-     "text": "위아래 끝이 뾰족하게 남도록 정리"
+     "t": 108.0,
+     "text": "Crease the other edge the same way"
     }
-   ],
-   "note": "2:34 길쭉한 모양"
+   ]
   },
   {
    "n": 5,
-   "start": 156,
-   "done": 180,
-   "title": "위쪽 띠 접기",
+   "start": 121.0,
+   "end": 138.0,
+   "done": 136.5,
+   "title": "Turn back over and push the sides in",
    "check": "camera",
    "orientation_matters": true,
    "actions": [
     {
-     "t": 156,
-     "text": "분홍 면이 위로 오게 펼쳐 놓기"
+     "t": 122.0,
+     "text": "Turn back over, red side up"
     },
     {
-     "t": 160,
-     "text": "위 꼭짓점을 좁게 접어 띠 만들기"
+     "t": 126.0,
+     "text": "Push both sides in"
     }
-   ],
-   "note": "3:00 위로 긴 띠"
+   ]
   },
   {
    "n": 6,
-   "start": 182,
-   "done": 193,
-   "title": "위 띠 정리하고 마름모로 펴기",
-   "check": "camera",
-   "orientation_matters": false,
-   "actions": [
-    {
-     "t": 182,
-     "text": "양옆을 펼쳐 마름모로"
-    },
-    {
-     "t": 188,
-     "text": "위 띠 끝을 작게 접어두기"
-    }
-   ],
-   "note": "3:12"
-  },
-  {
-   "n": 7,
-   "start": 194,
-   "done": 212,
-   "title": "뒤집고 양옆 접기",
+   "start": 138.0,
+   "end": 156.0,
+   "done": 145.5,
+   "title": "Collapse into a narrow shape",
    "check": "camera",
    "orientation_matters": true,
    "actions": [
     {
-     "t": 194,
-     "text": "뒤집기 (빨간 면 위)"
+     "t": 140.0,
+     "text": "Flatten with tabs at both ends"
     },
     {
-     "t": 198,
-     "text": "양옆을 가운데로 접기"
+     "t": 148.5,
+     "text": "Open flat, pink side up"
     }
-   ],
-   "note": "3:32 세로로 긴 모양"
+   ]
+  },
+  {
+   "n": 7,
+   "start": 156.0,
+   "end": 169.0,
+   "done": 167.5,
+   "title": "Fold the top of the center strip",
+   "check": "camera",
+   "orientation_matters": true,
+   "actions": [
+    {
+     "t": 157.0,
+     "text": "Fold the top tip into a strip"
+    }
+   ]
   },
   {
    "n": 8,
-   "start": 214,
-   "done": 232,
-   "title": "아래를 접어 올려 하트 만들기",
+   "start": 169.0,
+   "end": 181.0,
+   "done": 179.5,
+   "title": "Fold the bottom of the center strip",
    "check": "camera",
-   "orientation_matters": false,
+   "orientation_matters": true,
    "actions": [
     {
-     "t": 214,
-     "text": "아래 부분을 접어 올리기"
-    },
-    {
-     "t": 222,
-     "text": "가운데 작은 삼각을 하트 모양으로 접기"
+     "t": 169.5,
+     "text": "Fold the bottom tip the same way"
     }
-   ],
-   "note": "3:50 가운데 하트"
+   ]
   },
   {
    "n": 9,
-   "start": 234,
-   "done": 266,
-   "title": "위 덮개 접어 끼워 봉투 완성",
+   "start": 181.0,
+   "end": 194.0,
+   "done": 189.5,
+   "title": "Open into a diamond",
    "check": "camera",
    "orientation_matters": false,
    "actions": [
     {
-     "t": 234,
-     "text": "위 덮개를 접어 내리기"
+     "t": 182.0,
+     "text": "Spread into a diamond"
     },
     {
-     "t": 246,
-     "text": "하트 아래로 끼워 넣기"
-    },
-    {
-     "t": 258,
-     "text": "모양 다듬어 마무리"
+     "t": 188.0,
+     "text": "Tuck the top tip down"
     }
-   ],
-   "note": "4:26 완성. 손에 들고 접는 구간"
+   ]
+  },
+  {
+   "n": 10,
+   "start": 194.0,
+   "end": 216.5,
+   "done": 215.5,
+   "title": "Turn over and fold the sides in",
+   "check": "camera",
+   "orientation_matters": true,
+   "actions": [
+    {
+     "t": 194.5,
+     "text": "Turn over, red side up"
+    },
+    {
+     "t": 204.0,
+     "text": "Fold one side in"
+    },
+    {
+     "t": 211.0,
+     "text": "Fold the other side in"
+    }
+   ]
+  },
+  {
+   "n": 11,
+   "start": 216.5,
+   "end": 224.0,
+   "done": 222.5,
+   "title": "Fold the bottom up",
+   "check": "camera",
+   "orientation_matters": false,
+   "actions": [
+    {
+     "t": 217.0,
+     "text": "Fold the bottom up"
+    }
+   ]
+  },
+  {
+   "n": 12,
+   "start": 224.0,
+   "end": 233.0,
+   "done": 230.5,
+   "title": "Shape the heart",
+   "check": "camera",
+   "orientation_matters": false,
+   "actions": [
+    {
+     "t": 224.5,
+     "text": "Shape the heart"
+    }
+   ]
+  },
+  {
+   "n": 13,
+   "start": 233.0,
+   "end": 245.0,
+   "done": 243.5,
+   "title": "Fold the top flap down",
+   "check": "camera",
+   "orientation_matters": false,
+   "actions": [
+    {
+     "t": 233.5,
+     "text": "Fold the top flap down"
+    }
+   ]
+  },
+  {
+   "n": 14,
+   "start": 245.0,
+   "end": 267.0,
+   "done": 265.5,
+   "title": "Tuck the flap under the heart",
+   "check": "camera",
+   "orientation_matters": false,
+   "actions": [
+    {
+     "t": 246.0,
+     "text": "Tuck the flap under the heart"
+    },
+    {
+     "t": 258.0,
+     "text": "Press flat"
+    }
+   ]
   }
  ]
 }

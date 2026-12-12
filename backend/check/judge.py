@@ -96,8 +96,8 @@ def _reference_image(url):
     if not url.startswith("/data/"):
         return None
     path = (config.ROOT / url.lstrip("/")).resolve()
-    # The diagram mask is for people only: the model gets the unmasked copy when there is one
-    # (step-03-c.jpg -> step-03-c.raw.jpg), so it also sees paper behind the see-through diagram.
+    # An unmasked copy (step-03-c.raw.jpg) is used if a bundle has one. 12/12 현지: bundles ship
+    # without them for now, so the judge sees the same masked photo as people (no diagram to confuse it).
     raw = path.with_name(path.stem + ".raw" + path.suffix)
     if raw.exists():
         path = raw

@@ -1359,6 +1359,62 @@ def drop_intro(steps: List[dict], frames: List[Frame]) -> List[dict]:
     return steps[n:] if n < len(steps) else steps
 
 
+OUTRO_SCHEMA = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["steps"],
+    "properties": {
+        "steps": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["index", "new_fold", "outro"],
+                "properties": {"index": {"type": "integer"}, "new_fold": {"type": "boolean"},
+                               "outro": {"type": "boolean"}},
+            },
+        }
+    },
+}
+
+OUTRO_PROMPT = """These are the last steps found in a paper-folding tutorial, each with frames from its part of the video.
+For each step decide if it is outro rather than folding. Outro: the model is already finished and the hands only
+show it off, hold it up, turn it around to display it, play with it or test it (make a frog jump, flap wings, open a
+box to show inside), pull or bend it into its display pose, or the video shows an end card, credits or a subscribe
+screen. A step is NOT outro if the hands make a new fold or crease that stays in the finished model.
+new_fold: in this step's frames, does the paper get a new fold that is still there at the end of the step?
+Return index, new_fold and outro for every step given."""
+
+OUTRO_CHECK_STEPS = 2   # only the last steps can be outro
+
+
+def drop_outro(steps: List[dict], frames: List[Frame]) -> List[dict]:
+    """Step rule 1, the other end (12/13): the last step sometimes is the finished model being played with
+    (a frog made to jump). Ask once about the last steps and drop a trailing run of outro ones."""
+    if len(steps) <= OUTRO_CHECK_STEPS:
+        return steps
+    tail = steps[-OUTRO_CHECK_STEPS:]
+    content = [{"type": "input_text", "text": OUTRO_PROMPT}]
+    for i, s in enumerate(tail):
+        seg = _sample([f for f in frames if s["start"] <= f[0] <= s["end"]], 8)
+        acts = "; ".join(a["text"] for a in s.get("actions") or [])
+        content.append({"type": "input_text", "text": f"Step {i}: \"{s.get('title', '')}\" "
+                        f"({s['start']:.0f}s-{s['end']:.0f}s). Actions: {acts}"})
+        for t, p in seg:
+            content.append({"type": "input_text", "text": f"t={t:.1f}s"})
+            content.append({"type": "input_image", "image_url": _data_url(p), "detail": "low"})
+    try:
+        ans = _call_model(content, OUTRO_SCHEMA, "outro").get("steps", [])
+    except Exception as e:  # a failed check keeps the steps
+        print(f"[analyze] outro check failed: {e}")
+        return steps
+    outro = {a["index"] for a in ans if a.get("outro") and not a.get("new_fold")}
+    n = 0  # only a trailing run is dropped; folding never comes after the outro
+    while n < len(tail) and (len(tail) - 1 - n) in outro:
+        n += 1
+    return steps[:len(steps) - n] if n else steps
+
+
 MAX_STEP_SEC = 30.0     # step rule 4 (12/12: 40 s steps felt long in pilot tests)
 MAX_STEP_ACTIONS = 3    # a step with more actions is cut too (answer keys 12/12: 1-3 actions per step)
 
@@ -1509,7 +1565,8 @@ def segment_all(vid: str, d: Path, frames: List[Frame], meta: dict, duration: fl
             r["after_gaps"] = len(steps)
         before = len(steps)
         steps = drop_intro(steps, frames)
-        r["intro_dropped"] = before - len(steps)
+        steps = drop_outro(steps, frames)
+        r["intro_outro_dropped"] = before - len(steps)
         return steps, r
 
     on_stage("Finding steps")

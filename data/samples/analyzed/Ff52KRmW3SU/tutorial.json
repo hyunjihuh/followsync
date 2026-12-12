@@ -23,11 +23,11 @@
    "actions": [
     {
      "t": 41.5,
-     "text": "Fold the square in half along one diagonal and unfold"
+     "text": "Crease one diagonal"
     },
     {
      "t": 53.5,
-     "text": "Fold along the other diagonal and unfold"
+     "text": "Crease the other diagonal"
     }
    ],
    "orientation_matters": false
@@ -47,11 +47,11 @@
    "actions": [
     {
      "t": 68.0,
-     "text": "Fold one corner to the center point"
+     "text": "Fold one corner to the center"
     },
     {
      "t": 76.0,
-     "text": "Fold the other three corners to the center"
+     "text": "Fold the other three corners in"
     }
    ],
    "orientation_matters": false
@@ -71,15 +71,15 @@
    "actions": [
     {
      "t": 84.5,
-     "text": "Unfold all four corners"
+     "text": "Unfold the corners"
     },
     {
      "t": 88.0,
-     "text": "Turn the paper over so the pink side is up"
+     "text": "Turn over, pink side up"
     },
     {
      "t": 94.0,
-     "text": "Fold one edge to the nearest crease and unfold"
+     "text": "Crease one edge to the nearest line"
     }
    ],
    "orientation_matters": true
@@ -99,7 +99,7 @@
    "actions": [
     {
      "t": 108.0,
-     "text": "Fold the other edge to the nearest crease and unfold"
+     "text": "Crease the other edge the same way"
     }
    ],
    "orientation_matters": true
@@ -119,11 +119,11 @@
    "actions": [
     {
      "t": 122.0,
-     "text": "Turn the paper back over, red side up"
+     "text": "Turn back over, red side up"
     },
     {
      "t": 126.0,
-     "text": "Push both sides toward the center along the creases"
+     "text": "Push both sides in"
     }
    ],
    "orientation_matters": true
@@ -143,11 +143,11 @@
    "actions": [
     {
      "t": 140.0,
-     "text": "Flatten so a small tab sticks out at the top and bottom"
+     "text": "Flatten with tabs at both ends"
     },
     {
      "t": 148.5,
-     "text": "Open the model flat with the pink side up"
+     "text": "Open flat, pink side up"
     }
    ],
    "orientation_matters": true
@@ -167,7 +167,7 @@
    "actions": [
     {
      "t": 157.0,
-     "text": "Fold the top point down into a narrow strip along the center"
+     "text": "Fold the top tip into a strip"
     }
    ],
    "orientation_matters": true
@@ -187,7 +187,7 @@
    "actions": [
     {
      "t": 169.5,
-     "text": "Fold the bottom point of the strip the same way"
+     "text": "Fold the bottom tip the same way"
     }
    ],
    "orientation_matters": true
@@ -207,11 +207,11 @@
    "actions": [
     {
      "t": 182.0,
-     "text": "Spread the sides out into a diamond"
+     "text": "Spread into a diamond"
     },
     {
      "t": 188.0,
-     "text": "Tuck the tip of the top strip down"
+     "text": "Tuck the top tip down"
     }
    ],
    "orientation_matters": false
@@ -231,15 +231,15 @@
    "actions": [
     {
      "t": 194.5,
-     "text": "Turn the model over, red side up"
+     "text": "Turn over, red side up"
     },
     {
      "t": 198.0,
-     "text": "Fold one side corner to the center line"
+     "text": "Fold one side in"
     },
     {
      "t": 209.0,
-     "text": "Fold the other side corner the same way"
+     "text": "Fold the other side in"
     }
    ],
    "orientation_matters": true
@@ -259,7 +259,7 @@
    "actions": [
     {
      "t": 217.0,
-     "text": "Fold the bottom part up"
+     "text": "Fold the bottom up"
     }
    ],
    "orientation_matters": false
@@ -279,7 +279,7 @@
    "actions": [
     {
      "t": 224.5,
-     "text": "Shape the small center triangle into a heart"
+     "text": "Shape the heart"
     }
    ],
    "orientation_matters": false
@@ -323,7 +323,7 @@
     },
     {
      "t": 258.0,
-     "text": "Press the envelope flat"
+     "text": "Press flat"
     }
    ],
    "orientation_matters": false

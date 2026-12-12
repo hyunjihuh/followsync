@@ -375,6 +375,8 @@ For each step, in order:
 - actions: every action in this step, in order: t = second it starts, text = one short instruction a beginner
   can follow (e.g. "Fold the right edge to the left edge, crease, and unfold"). Include every fold, every
   fold-and-unfold, every turn-over and rotation, every squash or collapse. One action per crease or move.
+  Keep each action short, like a button label: start with a verb, about 3-6 words (e.g. "Fold one front leg out",
+  "Crease the other diagonal"). Leave out where on the paper: the video already shows it.
   Here direction words are fine (they help the user follow the video).
 
 Rules for steps (the app loops each step's part of the video until the user finishes it, so steps must be

@@ -23,7 +23,7 @@
    "actions": [
     {
      "t": 37.0,
-     "text": "Fold the paper in half along the center line, bringing one side over the other"
+     "text": "Fold in half"
     }
    ],
    "orientation_matters": false
@@ -43,11 +43,11 @@
    "actions": [
     {
      "t": 49.5,
-     "text": "Fold one top corner to the opposite edge to make a diagonal crease, then unfold"
+     "text": "Crease one top diagonal"
     },
     {
      "t": 54.0,
-     "text": "Fold the other top corner to the opposite edge the same way, then unfold"
+     "text": "Crease the other top diagonal"
     }
    ],
    "orientation_matters": false
@@ -67,11 +67,11 @@
    "actions": [
     {
      "t": 72.5,
-     "text": "Fold one bottom corner to the opposite edge to make a diagonal crease, then unfold"
+     "text": "Crease one bottom diagonal"
     },
     {
      "t": 82.5,
-     "text": "Fold the other bottom corner the same way, then unfold"
+     "text": "Crease the other bottom diagonal"
     }
    ],
    "orientation_matters": false
@@ -91,11 +91,11 @@
    "actions": [
     {
      "t": 96.5,
-     "text": "Bring the side creases together and collapse the top into a waterbomb base"
+     "text": "Collapse into a waterbomb base"
     },
     {
      "t": 102.0,
-     "text": "Flatten it into a clean triangle on top of the rectangle"
+     "text": "Flatten the triangle"
     }
    ],
    "orientation_matters": false
@@ -115,7 +115,7 @@
    "actions": [
     {
      "t": 108.5,
-     "text": "Fold the two lower corners of the triangle up to its top point to make a diamond"
+     "text": "Fold both corners up to the tip"
     }
    ],
    "orientation_matters": false
@@ -135,11 +135,11 @@
    "actions": [
     {
      "t": 118.0,
-     "text": "Fold one side flap of the top diamond up along the center line"
+     "text": "Fold one top flap up"
     },
     {
      "t": 124.5,
-     "text": "Fold the other side flap up the same way"
+     "text": "Fold the other flap up"
     }
    ],
    "orientation_matters": false
@@ -159,11 +159,11 @@
    "actions": [
     {
      "t": 133.0,
-     "text": "Fold one top point out to make a front leg"
+     "text": "Fold one front leg out"
     },
     {
      "t": 138.5,
-     "text": "Fold the other top point out the same way"
+     "text": "Fold the other front leg out"
     }
    ],
    "orientation_matters": false
@@ -183,11 +183,11 @@
    "actions": [
     {
      "t": 144.5,
-     "text": "Collapse the bottom end into a waterbomb base the same way as the top"
+     "text": "Collapse the bottom the same way"
     },
     {
      "t": 152.5,
-     "text": "Fold the bottom side flaps in to the center line"
+     "text": "Fold the bottom flaps in"
     }
    ],
    "orientation_matters": false
@@ -207,7 +207,7 @@
    "actions": [
     {
      "t": 162.5,
-     "text": "Fold the bottom points out to make the back legs"
+     "text": "Fold the back legs out"
     }
    ],
    "orientation_matters": false
@@ -227,11 +227,11 @@
    "actions": [
     {
      "t": 169.5,
-     "text": "Turn the model over"
+     "text": "Turn over"
     },
     {
      "t": 172.0,
-     "text": "Fold the bottom corner up along the crease"
+     "text": "Fold the bottom point up"
     }
    ],
    "orientation_matters": true
@@ -251,15 +251,15 @@
    "actions": [
     {
      "t": 178.0,
-     "text": "Fold both side corners in"
+     "text": "Fold both corners in"
     },
     {
      "t": 185.0,
-     "text": "Fold the left and right sides in along the lines"
+     "text": "Fold both sides in"
     },
     {
      "t": 192.0,
-     "text": "Fold the top section down to make the frog head"
+     "text": "Fold the head down"
     }
    ],
    "orientation_matters": false
@@ -279,15 +279,15 @@
    "actions": [
     {
      "t": 203.0,
-     "text": "Fold the bottom half of the body up"
+     "text": "Fold the bottom half up"
     },
     {
      "t": 213.0,
-     "text": "Make a mountain fold along the center of the body"
+     "text": "Mountain fold the middle"
     },
     {
      "t": 217.0,
-     "text": "Make a valley fold to finish the zigzag legs"
+     "text": "Valley fold to finish the zigzag"
     }
    ],
    "orientation_matters": false

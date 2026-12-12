@@ -92,6 +92,11 @@ def _reference_image(url):
     if not url.startswith("/data/"):
         return None
     path = (config.ROOT / url.lstrip("/")).resolve()
+    # The diagram mask is for people only: the model gets the unmasked copy when there is one
+    # (step-03-c.jpg -> step-03-c.raw.jpg), so it also sees paper behind the see-through diagram.
+    raw = path.with_name(path.stem + ".raw" + path.suffix)
+    if raw.exists():
+        path = raw
     mime = guess_type(path.name)[0]
     if not path.is_relative_to(config.DATA_DIR.resolve()) or mime not in IMAGE_TYPES:
         return None

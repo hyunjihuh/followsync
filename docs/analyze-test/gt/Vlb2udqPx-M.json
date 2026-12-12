@@ -181,8 +181,8 @@
   {
    "n": 10,
    "start": 169.5,
-   "end": 177.5,
-   "done": 176.5,
+   "end": 185.0,
+   "done": 183.5,
    "title": "Turn over and fold the bottom point up",
    "check": "camera",
    "orientation_matters": true,
@@ -199,9 +199,9 @@
   },
   {
    "n": 11,
-   "start": 177.5,
-   "end": 205.0,
-   "done": 204.5,
+   "start": 185.0,
+   "end": 213.5,
+   "done": 212.75,
    "title": "Fold the sides to the center",
    "check": "camera",
    "orientation_matters": false,
@@ -218,7 +218,7 @@
   },
   {
    "n": 12,
-   "start": 205.0,
+   "start": 213.5,
    "end": 226.0,
    "done": 225.5,
    "title": "Fold the zigzag to finish the frog",
@@ -226,11 +226,7 @@
    "orientation_matters": false,
    "actions": [
     {
-     "t": 205.5,
-     "text": "Fold the bottom half up"
-    },
-    {
-     "t": 213.0,
+     "t": 214.0,
      "text": "Mountain fold the middle"
     },
     {

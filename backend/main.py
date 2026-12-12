@@ -36,5 +36,14 @@ class FrontendFiles(StaticFiles):
         return response
 
 
-app.mount("/data", StaticFiles(directory=config.DATA_DIR), name="data")
+class DataFiles(StaticFiles):
+    async def get_response(self, path: str, scope: Scope) -> Response:
+        response = await super().get_response(path, scope)
+        # Reference photos keep their file names when they are re-extracted (12/13: a teammate's browser
+        # kept showing the old, uncovered step photos). Revalidate every time; unchanged files answer 304.
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
+app.mount("/data", DataFiles(directory=config.DATA_DIR), name="data")
 app.mount("/", FrontendFiles(directory=config.FRONTEND_DIR, html=True), name="frontend")

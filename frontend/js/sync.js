@@ -376,7 +376,11 @@ export class Sync {
 
   _enforceLoop() {
     if (!this.running || !this.opts.auto || !this.step) return;
-    if (!this._watched && this.player.time() >= this._watchPoint(this.step)) this._watched = true;
+    if (!this._watched && this.player.time() >= this._watchPoint(this.step)) {
+      this._watched = true;
+      // A fast folder may already be done and holding still: check a fresh photo now.
+      if (this._lastPhase === "completed") { this._checkedFrameTime = null; this._retryAt = 0; }
+    }
     if (this.player.time() >= this.step.end) {
       this._watched = true;
       this.emit("segment-end", { step: this.step });
@@ -525,13 +529,17 @@ export class Sync {
       let confirmed =
         result.completed && result.phase === "completed" && result.matched_step_index === step.index;
       if (confirmed && this.opts.watchFirst && !this._watched) {
-        // Too early: the user has not seen this step's folds yet, so the paper is the previous step's.
+        // Too early: the user has not seen this step's folds yet. Keep the AI's "completed" (someone may
+        // simply fold fast) but do not move on; a fresh photo is taken once the video reaches the last action.
         confirmed = false;
-        result = { ...result, phase: "in_progress", early: true };
-        request.status = "too_early";  // the log keeps the AI's answer and marks it as not applied
+        request.status = "too_early";
       }
       this.hits = confirmed ? this.hits + 1 : 0;
       this._lastPhase = result.phase;
+      if (request.status === "too_early") {
+        this.emit("check", { result, hits: this.hits, step });
+        return;
+      }
       // Still folding says nothing about whether the paper is visible: leave the help count alone.
       if (result.phase === "uncertain") this._uncertainCount++;
       else if (result.phase !== "in_progress") {

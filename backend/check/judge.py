@@ -29,8 +29,6 @@ STEP_PHASE_INSTRUCTIONS = (
     "Compare the webcam photo with the Completed reference. "
     "Use the Before reference, if provided, to identify what this step changes.\n"
     "Compare only the real paper's overall outline and visible crease pattern. "
-    "Ignore instructional diagrams, arrows, and guide lines in the tutorial references, "
-    "including graphics drawn over the paper. Ignore color and background. "
     "Allow rotation, lift, and curl when the outline and creases can still be compared.\n"
     "Choose one phase:\n"
     "- completed: The paper's outline and visible crease pattern match Completed for this step.\n"

@@ -204,8 +204,8 @@
   {
    "n": 11,
    "start": 216.5,
-   "end": 224.0,
-   "done": 222.5,
+   "end": 233.0,
+   "done": 230.5,
    "title": "Fold the bottom up",
    "check": "camera",
    "orientation_matters": false,
@@ -218,21 +218,6 @@
   },
   {
    "n": 12,
-   "start": 224.0,
-   "end": 233.0,
-   "done": 230.5,
-   "title": "Shape the heart",
-   "check": "camera",
-   "orientation_matters": false,
-   "actions": [
-    {
-     "t": 224.5,
-     "text": "Shape the heart"
-    }
-   ]
-  },
-  {
-   "n": 13,
    "start": 233.0,
    "end": 245.0,
    "done": 243.5,
@@ -247,21 +232,17 @@
    ]
   },
   {
-   "n": 14,
+   "n": 13,
    "start": 245.0,
    "end": 267.0,
    "done": 265.5,
-   "title": "Tuck the flap under the heart",
+   "title": "Fold the tip into a heart",
    "check": "camera",
    "orientation_matters": false,
    "actions": [
     {
-     "t": 246.0,
-     "text": "Tuck the flap under the heart"
-    },
-    {
-     "t": 258.0,
-     "text": "Press flat"
+     "t": 249.0,
+     "text": "Fold the tip down a little to make the heart"
     }
    ]
   }

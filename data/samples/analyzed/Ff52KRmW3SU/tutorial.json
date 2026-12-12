@@ -250,7 +250,7 @@
    "goal": "A tall rectangle, back side up; the bottom part is folded up and a small triangle of the front side shows in the middle.",
    "completion_criteria": [],
    "start": 216.5,
-   "end": 224.0,
+   "end": 233.0,
    "ref_frames": [
     "/data/samples/analyzed/Ff52KRmW3SU/step-11-a.jpg",
     "/data/samples/analyzed/Ff52KRmW3SU/step-11-b.jpg",
@@ -266,35 +266,15 @@
   },
   {
    "index": 12,
-   "title": "Shape the heart",
-   "goal": "A tall rectangle, back side up, with a small heart of the front side in the middle and a triangular flap of the front side at the top.",
-   "completion_criteria": [],
-   "start": 224.0,
-   "end": 233.0,
-   "ref_frames": [
-    "/data/samples/analyzed/Ff52KRmW3SU/step-12-a.jpg",
-    "/data/samples/analyzed/Ff52KRmW3SU/step-12-b.jpg",
-    "/data/samples/analyzed/Ff52KRmW3SU/step-12-c.jpg"
-   ],
-   "actions": [
-    {
-     "t": 224.5,
-     "text": "Shape the heart"
-    }
-   ],
-   "orientation_matters": false
-  },
-  {
-   "index": 13,
    "title": "Fold the top flap down",
    "goal": "The top flap is folded down over the heart; the envelope is a small rectangle.",
    "completion_criteria": [],
    "start": 233.0,
    "end": 245.0,
    "ref_frames": [
-    "/data/samples/analyzed/Ff52KRmW3SU/step-13-a.jpg",
-    "/data/samples/analyzed/Ff52KRmW3SU/step-13-b.jpg",
-    "/data/samples/analyzed/Ff52KRmW3SU/step-13-c.jpg"
+    "/data/samples/analyzed/Ff52KRmW3SU/step-12-a.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-12-b.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-12-c.jpg"
    ],
    "actions": [
     {
@@ -305,25 +285,21 @@
    "orientation_matters": false
   },
   {
-   "index": 14,
-   "title": "Tuck the flap under the heart",
-   "goal": "A finished envelope: a small rectangle with a heart of the front side at the center holding the flap closed.",
+   "index": 13,
+   "title": "Fold the tip into a heart",
+   "goal": "A small closed envelope, back side up, with a heart of the front side in the middle.",
    "completion_criteria": [],
    "start": 245.0,
    "end": 267.0,
    "ref_frames": [
-    "/data/samples/analyzed/Ff52KRmW3SU/step-14-a.jpg",
-    "/data/samples/analyzed/Ff52KRmW3SU/step-14-b.jpg",
-    "/data/samples/analyzed/Ff52KRmW3SU/step-14-c.jpg"
+    "/data/samples/analyzed/Ff52KRmW3SU/step-13-a.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-13-b.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-13-c.jpg"
    ],
    "actions": [
     {
-     "t": 246.0,
-     "text": "Tuck the flap under the heart"
-    },
-    {
-     "t": 258.0,
-     "text": "Press flat"
+     "t": 249.0,
+     "text": "Fold the tip down a little to make the heart"
     }
    ],
    "orientation_matters": false

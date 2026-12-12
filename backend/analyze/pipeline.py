@@ -21,6 +21,7 @@ MOCK mode (no API key) skips all of this and returns the sample tutorial.
 """
 import base64
 import json
+import os
 import math
 import re
 import shutil
@@ -563,6 +564,8 @@ EXAMPLE_VIDEOS = ["Vlb2udqPx-M", "Ff52KRmW3SU"]
 
 
 def example_content(vid: str, with_photos: bool = True) -> list:
+    if os.getenv("ANALYZE_EXAMPLE", "1") == "0":  # for A/B tests
+        return []
     for ex in EXAMPLE_VIDEOS:
         if ex == vid:
             continue

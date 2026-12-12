@@ -6,6 +6,7 @@
 Writes to out/<id>/ next to the repo root so a person can review it before copying it into data/samples.
 """
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -31,7 +32,7 @@ def main():
     mask = [float(v) for v in sys.argv[2:6]] if len(sys.argv) >= 6 else None
     url = f"https://www.youtube.com/watch?v={vid}"
     steps, frames, meta = P.build_steps(url, vid)
-    out = config.ROOT / "out" / vid
+    out = config.ROOT / os.getenv("BUNDLE_OUT", "out") / vid
     out.mkdir(parents=True, exist_ok=True)
     tsteps = []
     for i, s in enumerate(steps, 1):

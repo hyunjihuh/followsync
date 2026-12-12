@@ -68,7 +68,7 @@
     },
     {
      "t": 88.0,
-     "text": "Turn over, pink side up"
+     "text": "Turn over"
     },
     {
      "t": 94.0,
@@ -102,7 +102,7 @@
    "actions": [
     {
      "t": 122.0,
-     "text": "Turn back over, red side up"
+     "text": "Turn back over"
     },
     {
      "t": 126.0,
@@ -125,7 +125,7 @@
     },
     {
      "t": 148.5,
-     "text": "Open flat, pink side up"
+     "text": "Open flat, back side up"
     }
    ]
   },
@@ -189,7 +189,7 @@
    "actions": [
     {
      "t": 194.5,
-     "text": "Turn over, red side up"
+     "text": "Turn over"
     },
     {
      "t": 204.0,

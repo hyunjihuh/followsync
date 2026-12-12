@@ -366,7 +366,8 @@ For each step, in order:
 - goal: what the paper looks like when the step is finished, checkable from a photo of the user's paper.
   Write it so it stays true if the paper is rotated, mirrored left-right, or turned over: describe the outline,
   how many creases there are and how they meet, which edges or points touch, and the flaps, not "left", "right",
-  "top" or "bottom". Do not describe the action or the hands.
+  "top" or "bottom". Do not describe the action or the hands. Never name the paper's colors: users fold
+  with any color. Say "front side" / "back side" (the side up at the start is the front) instead.
 - start, end: seconds where the step begins and ends in the video
 - done_at: a moment inside [start, end] where the finished shape is clearly visible and hands cover it least
 - flip_only: true ONLY if nothing is folded, creased or unfolded in this step (only turned over, rotated, shown)

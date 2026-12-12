@@ -11,7 +11,7 @@
   {
    "index": 1,
    "title": "Make the diagonal creases",
-   "goal": "A flat red square as a diamond with both diagonal creases crossing in the center (folded and opened again).",
+   "goal": "A flat square as a diamond with both diagonal creases crossing in the center (folded and opened again).",
    "completion_criteria": [],
    "start": 38.0,
    "end": 66.5,
@@ -59,7 +59,7 @@
   {
    "index": 3,
    "title": "Unfold, turn over and crease one edge",
-   "goal": "The paper is open again, pink side up as a diamond, with one more crease parallel to the center line.",
+   "goal": "The paper is open again, back side up as a diamond, with one more crease parallel to the center line.",
    "completion_criteria": [],
    "start": 84.5,
    "end": 107.0,
@@ -75,7 +75,7 @@
     },
     {
      "t": 88.0,
-     "text": "Turn over, pink side up"
+     "text": "Turn over"
     },
     {
      "t": 94.0,
@@ -87,7 +87,7 @@
   {
    "index": 4,
    "title": "Crease the other edge",
-   "goal": "Pink side up as a diamond, with creases parallel to the center line on both sides.",
+   "goal": "Back side up as a diamond, with creases parallel to the center line on both sides.",
    "completion_criteria": [],
    "start": 107.0,
    "end": 121.0,
@@ -107,7 +107,7 @@
   {
    "index": 5,
    "title": "Turn back over and push the sides in",
-   "goal": "Red side up, the sides are pushed in along the creases so a pleat runs down the middle.",
+   "goal": "Front side up, the sides are pushed in along the creases so a pleat runs down the middle.",
    "completion_criteria": [],
    "start": 121.0,
    "end": 138.0,
@@ -119,7 +119,7 @@
    "actions": [
     {
      "t": 122.0,
-     "text": "Turn back over, red side up"
+     "text": "Turn back over"
     },
     {
      "t": 126.0,
@@ -147,7 +147,7 @@
     },
     {
      "t": 148.5,
-     "text": "Open flat, pink side up"
+     "text": "Open flat, back side up"
     }
    ],
    "orientation_matters": true
@@ -155,7 +155,7 @@
   {
    "index": 7,
    "title": "Fold the top of the center strip",
-   "goal": "Pink diamond with a narrow strip down the middle; the strip's top tip is folded down.",
+   "goal": "Back side up: a diamond with a narrow strip down the middle; the strip's top tip is folded down.",
    "completion_criteria": [],
    "start": 156.0,
    "end": 169.0,
@@ -175,7 +175,7 @@
   {
    "index": 8,
    "title": "Fold the bottom of the center strip",
-   "goal": "Pink diamond with a narrow strip down the middle, folded at both ends.",
+   "goal": "Back side up: a diamond with a narrow strip down the middle, folded at both ends.",
    "completion_criteria": [],
    "start": 169.0,
    "end": 181.0,
@@ -195,7 +195,7 @@
   {
    "index": 9,
    "title": "Open into a diamond",
-   "goal": "A flat pink diamond with the center strip opened; small red triangles show at the top and bottom.",
+   "goal": "A flat diamond, back side up, with the center strip opened; small triangles of the front side show at the top and bottom.",
    "completion_criteria": [],
    "start": 181.0,
    "end": 194.0,
@@ -219,7 +219,7 @@
   {
    "index": 10,
    "title": "Turn over and fold the sides in",
-   "goal": "Red side up, both side corners are folded in to the center line, making a tall shape.",
+   "goal": "Front side up, both side corners are folded in to the center line, making a tall shape.",
    "completion_criteria": [],
    "start": 194.0,
    "end": 216.5,
@@ -231,7 +231,7 @@
    "actions": [
     {
      "t": 194.5,
-     "text": "Turn over, red side up"
+     "text": "Turn over"
     },
     {
      "t": 204.0,
@@ -247,7 +247,7 @@
   {
    "index": 11,
    "title": "Fold the bottom up",
-   "goal": "A tall pink rectangle; the bottom part is folded up and a small red triangle shows in the middle.",
+   "goal": "A tall rectangle, back side up; the bottom part is folded up and a small triangle of the front side shows in the middle.",
    "completion_criteria": [],
    "start": 216.5,
    "end": 224.0,
@@ -267,7 +267,7 @@
   {
    "index": 12,
    "title": "Shape the heart",
-   "goal": "A tall pink rectangle with a small red heart in the middle and a red triangular flap at the top.",
+   "goal": "A tall rectangle, back side up, with a small heart of the front side in the middle and a triangular flap of the front side at the top.",
    "completion_criteria": [],
    "start": 224.0,
    "end": 233.0,
@@ -307,7 +307,7 @@
   {
    "index": 14,
    "title": "Tuck the flap under the heart",
-   "goal": "A finished pink envelope: a small rectangle with a red heart at the center holding the flap closed.",
+   "goal": "A finished envelope: a small rectangle with a heart of the front side at the center holding the flap closed.",
    "completion_criteria": [],
    "start": 245.0,
    "end": 267.0,

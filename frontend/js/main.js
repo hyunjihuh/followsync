@@ -61,7 +61,7 @@ const stepAt = (time) => {
 };
 const render = () => {
   const shown = !sync.started && previewIndex !== null ? previewIndex : sync.cur;
-  ui.renderSteps(tutorial, shown, trackAction("select_step", (i) => sync.goTo(i)), completed, previewChecks());
+  ui.renderSteps(tutorial, shown, trackAction("select_step", (i) => sync.selectStep(i)), completed, previewChecks());
   ui.updateStepChecks(completed, previewChecks(), skipped);
 };
 sync
@@ -70,6 +70,7 @@ sync
     render();
   })
   .on("controls", ui.setControls)
+  .on("complete", ({ index, last }) => ui.celebrate(index, last))
   .on("skip", ({ index, auto, completionPending }) => {
     if (auto && !completionPending) study.recordStepOutcome(index, "manual_next");
     if (!completed.has(index)) skipped.add(index);

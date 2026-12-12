@@ -48,27 +48,27 @@
         {
           "t": 54.0,
           "text": "Fold the other top corner to the opposite side to make the second diagonal guide, then unfold"
-        },
-        {
-          "t": 71.0,
-          "text": "Repeat the same pair of diagonal guide folds on the other end"
         }
       ],
       "orientation_matters": false
     },
     {
       "index": 3,
-      "title": "Fold bottom corner up to form the lower diagonal flap",
-      "goal": "A lower triangular flap is folded up across the rectangle along the diagonal guide, creating a matching diagonal crease pattern near the lower end. The upper part of the rectangle remains in place above it.",
+      "title": "Make the guide creases at the other end",
+      "goal": "A tall rectangle with an X of diagonal creases at both ends.",
       "completion_criteria": [],
       "start": 72.5,
-      "end": 92.5,
+      "end": 96.5,
       "ref_frames": [
         "/data/samples/analyzed/Vlb2udqPx-M/step-03-a.jpg",
         "/data/samples/analyzed/Vlb2udqPx-M/step-03-b.jpg",
         "/data/samples/analyzed/Vlb2udqPx-M/step-03-c.jpg"
       ],
       "actions": [
+        {
+          "t": 71.0,
+          "text": "Repeat the same pair of diagonal guide folds on the other end"
+        },
         {
           "t": 71.5,
           "text": "Begin folding the bottom section upward along the diagonal line, bringing the lower-right edge toward the center."
@@ -90,10 +90,10 @@
     },
     {
       "index": 4,
-      "title": "Collapse waterbomb base",
-      "goal": "The paper is collapsed into a compact, symmetric diamond-like waterbomb base with layered flaps. It has pointed ends and visible diagonal crease lines across the face.",
+      "title": "Collapse the waterbomb base",
+      "goal": "One end is collapsed into a triangle on top of the rest of the rectangle, like a house shape, with a horizontal crease where they meet.",
       "completion_criteria": [],
-      "start": 92.5,
+      "start": 96.5,
       "end": 108.5,
       "ref_frames": [
         "/data/samples/analyzed/Vlb2udqPx-M/step-04-a.jpg",
@@ -114,11 +114,11 @@
     },
     {
       "index": 5,
-      "title": "Fold top flaps",
-      "goal": "The model is a narrow shape with a pointed top and a straight horizontal crease running across the upper section. The upper layers are folded inward neatly, creating a house-like top profile.",
+      "title": "Fold the triangle flaps up into a diamond",
+      "goal": "The triangle end has become a diamond: its side flaps are folded up to the top point, with a horizontal crease across the middle.",
       "completion_criteria": [],
       "start": 108.5,
-      "end": 144.5,
+      "end": 116.5,
       "ref_frames": [
         "/data/samples/analyzed/Vlb2udqPx-M/step-05-a.jpg",
         "/data/samples/analyzed/Vlb2udqPx-M/step-05-b.jpg",
@@ -128,7 +128,23 @@
         {
           "t": 103.5,
           "text": "Fold the top flap down along the crease."
-        },
+        }
+      ],
+      "orientation_matters": false
+    },
+    {
+      "index": 6,
+      "title": "Fold the flaps into front legs",
+      "goal": "Two small points stick up at the top like front legs, above a diamond-shaped lower part.",
+      "completion_criteria": [],
+      "start": 116.5,
+      "end": 144.5,
+      "ref_frames": [
+        "/data/samples/analyzed/Vlb2udqPx-M/step-06-a.jpg",
+        "/data/samples/analyzed/Vlb2udqPx-M/step-06-b.jpg",
+        "/data/samples/analyzed/Vlb2udqPx-M/step-06-c.jpg"
+      ],
+      "actions": [
         {
           "t": 118.0,
           "text": "Fold the upper side flap inward along the indicated line"
@@ -141,16 +157,16 @@
       "orientation_matters": false
     },
     {
-      "index": 6,
+      "index": 7,
       "title": "Repeat on the bottom",
       "goal": "The model has a matching folded point on the bottom, so it reads as a compact diamond-like shape with pointed top and bottom. A central horizontal crease separates the upper and lower halves.",
       "completion_criteria": [],
       "start": 144.5,
       "end": 169.5,
       "ref_frames": [
-        "/data/samples/analyzed/Vlb2udqPx-M/step-06-a.jpg",
-        "/data/samples/analyzed/Vlb2udqPx-M/step-06-b.jpg",
-        "/data/samples/analyzed/Vlb2udqPx-M/step-06-c.jpg"
+        "/data/samples/analyzed/Vlb2udqPx-M/step-07-a.jpg",
+        "/data/samples/analyzed/Vlb2udqPx-M/step-07-b.jpg",
+        "/data/samples/analyzed/Vlb2udqPx-M/step-07-c.jpg"
       ],
       "actions": [
         {
@@ -169,16 +185,16 @@
       "orientation_matters": false
     },
     {
-      "index": 7,
-      "title": "Turn and fold corner",
-      "goal": "The model is turned over and shows a long body with a pointed lower section. The lower tip is folded up into a smaller layered point beneath the main body.",
+      "index": 8,
+      "title": "Turn over and fold the body and head",
+      "goal": "Turned over, the model is a frog body: the sides are folded in to the centre and the top is folded down into a pointed head, with legs sticking out below.",
       "completion_criteria": [],
       "start": 169.5,
-      "end": 176.5,
+      "end": 200.5,
       "ref_frames": [
-        "/data/samples/analyzed/Vlb2udqPx-M/step-07-a.jpg",
-        "/data/samples/analyzed/Vlb2udqPx-M/step-07-b.jpg",
-        "/data/samples/analyzed/Vlb2udqPx-M/step-07-c.jpg"
+        "/data/samples/analyzed/Vlb2udqPx-M/step-08-a.jpg",
+        "/data/samples/analyzed/Vlb2udqPx-M/step-08-b.jpg",
+        "/data/samples/analyzed/Vlb2udqPx-M/step-08-c.jpg"
       ],
       "actions": [
         {
@@ -188,23 +204,7 @@
         {
           "t": 172.0,
           "text": "Fold the bottom corner upward along the indicated crease"
-        }
-      ],
-      "orientation_matters": false
-    },
-    {
-      "index": 8,
-      "title": "Fold the sides and the head",
-      "goal": "A compact frog body: both side corners and both sides are folded in toward the centre line, and the top is folded down into a pointed head.",
-      "completion_criteria": [],
-      "start": 176.5,
-      "end": 200.5,
-      "ref_frames": [
-        "/data/samples/analyzed/Vlb2udqPx-M/step-08-a.jpg",
-        "/data/samples/analyzed/Vlb2udqPx-M/step-08-b.jpg",
-        "/data/samples/analyzed/Vlb2udqPx-M/step-08-c.jpg"
-      ],
-      "actions": [
+        },
         {
           "t": 175.5,
           "text": "Fold both side corners inward."

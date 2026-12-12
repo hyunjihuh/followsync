@@ -625,3 +625,15 @@ test("watchFirst: a completed answer before the step's last action has played do
     sync.stop();
   }
 });
+
+test("choosing a step card keeps the auto guide on", () => {
+  const { sync } = fixture();
+  sync.start();
+  try {
+    sync.selectStep(1);
+    assert.equal(sync.cur, 1);
+    assert.equal(sync.reviewLocked, false);
+  } finally {
+    sync.stop();
+  }
+});

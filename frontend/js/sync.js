@@ -197,6 +197,14 @@ export class Sync {
   }
 
   // User navigation is review, never evidence that a physical fold is complete.
+  // Choosing a step card keeps the auto guide on (12/12): the step loops and checks as usual.
+  selectStep(i) {
+    this.reviewLocked = false;
+    this.finished = false;
+    this._lastAdvance = null;
+    this._moveTo(i);
+  }
+
   goTo(i) {
     this.reviewLocked = this.started && this.opts.auto;
     this.finished = false;
@@ -449,6 +457,7 @@ export class Sync {
   _complete() {
     const done = this.step.index;
     const last = this.cur >= this.tutorial.steps.length - 1;
+    this.emit("complete", { index: done, last });
     if (!this.opts.noticeSec) return this._advance();
     this.emit("auto", { type: "move_on_notice", step: done });
     this.emit("status", { state: "running", text: last ? "Final step complete · Finishing" : `Step ${done} complete · Moving to step ${done + 1}`, onVideo: true });

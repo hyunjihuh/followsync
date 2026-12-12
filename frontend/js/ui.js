@@ -415,3 +415,43 @@ export function setMode(health) {
     ? "Mock checks and sample steps; not real AI evaluation."
     : "AI checks: " + health.check_model;
 }
+
+// Completion moment (12/12): the whole video glows green, a big check sits in the middle and a short
+// chime plays, so a finished step is felt without reading the small check on its card.
+let chimeCtx = null;
+function chime() {
+  try {
+    chimeCtx ??= new (window.AudioContext || window.webkitAudioContext)();
+    const now = chimeCtx.currentTime;
+    [[880, 0], [1318.5, 0.12]].forEach(([freq, at]) => {
+      const osc = chimeCtx.createOscillator();
+      const gain = chimeCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, now + at);
+      gain.gain.exponentialRampToValueAtTime(0.25, now + at + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + at + 0.5);
+      osc.connect(gain).connect(chimeCtx.destination);
+      osc.start(now + at);
+      osc.stop(now + at + 0.55);
+    });
+  } catch {
+    /* Sound is optional. */
+  }
+}
+export function celebrate(index, last) {
+  const stage = $("videoStage");
+  const badge = $("completeBadge");
+  if (!stage || !badge) return;
+  $("completeBadgeText").textContent = last ? "All steps complete" : `Step ${index} complete`;
+  stage.classList.remove("just-done");
+  badge.hidden = false;
+  void stage.offsetWidth; // restart the animation
+  stage.classList.add("just-done");
+  chime();
+  clearTimeout(celebrate.timer);
+  celebrate.timer = setTimeout(() => {
+    stage.classList.remove("just-done");
+    badge.hidden = true;
+  }, 1800);
+}

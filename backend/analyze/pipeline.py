@@ -24,6 +24,7 @@ import json
 import math
 import re
 import shutil
+import statistics
 import subprocess
 import threading
 import time
@@ -353,6 +354,12 @@ Duration: {duration} seconds
 You get frames sampled every {interval:.1f} s, each labeled with its timestamp{hint_note}.
 Use chapters, captions, on-screen text, instruction diagrams (dashed fold lines, arrows), speech and the
 description as hints for where actions are and what they are called, but trust the frames for exact times.
+Hints marked "(creator's step diagram, new step starts here)" are where the video's own corner diagram seems
+to change (found automatically from pixels: most are right, a few may be extra or missing). There the creator
+starts a new step, and the text says what that diagram tells the viewer to fold. Prefer starting a step at each
+of them (at the frame where the hands begin that fold) and use the diagram text to name the actions; split a
+creator's step further where the paper reaches another shape a photo can tell apart. Ignore ones in the intro
+or outro.
 {motion_note}
 For each step, in order:
 - title: short label for the checkpoint, max 8 words, starting with a verb
@@ -484,6 +491,10 @@ For each step return:
   and fully in view, even if it is a few seconds later, as long as the next fold has not started yet.
   Never pick an end card, subscribe screen or a shot of the finished model being shown off away from the table.
   Never pick a frame where the next fold has already started, or where on-screen text hides the paper.
+  The chosen frame must look clearly different from the previous step's finished state: if only one of two
+  sides is folded yet, pick a later frame. Prefer the paper lying on the table over paper held up in the air,
+  and a sharp frame over a blurred one. For a step that only leaves creases (folded and opened again), pick the
+  frame where the paper lies open and flat with the fewest hands on it, so the new creases show best.
 - done_clear: true if the finished shape of this step can be recognized in that frame (hands holding or touching
   the paper are fine). false if hands, motion blur or on-screen text hide the part that defines this step.
 - adds_change: true if, at done_at, the paper has a new crease, fold, flap or outline compared with the previous
@@ -698,6 +709,104 @@ def read_screen_text(frames: List[Frame], out_dir: Path) -> List[Tuple[float, st
     for t, txt in found:
         if not out or out[-1][1] != txt:
             out.append((round(t, 1), txt))
+    cache.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+    return out
+
+
+# ---- The tutorial's own step diagrams (12/12, 현지) -------------------------------------------
+# Many origami videos (e.g. Jo Nakashima) show a small diagram in a corner that changes at each of the
+# creator's steps and draws the fold with arrows and dashed lines. A change of that diagram is the creator's
+# own step boundary, and the diagram says what the hands do. Found from pixels (no model), then each new
+# diagram is described once by the model from a full-resolution crop.
+DIAGRAM_MIN_SIM = 0.35   # a corner whose drawn lines stay this similar frame to frame holds a diagram
+DIAGRAM_CHANGE_SIM = 0.55
+
+
+def _line_map(im):
+    from PIL import ImageChops, ImageFilter
+    g = im.convert("L")
+    # thin dark lines on a lighter panel; hands behind a see-through panel stay soft
+    return ImageChops.subtract(g.filter(ImageFilter.MaxFilter(5)), g).point(lambda v: 255 if v > 28 else 0)
+
+
+def _count(m) -> float:
+    from PIL import ImageStat
+    return ImageStat.Stat(m).sum[0] / 255
+
+
+def _line_sim(a, b) -> float:
+    from PIL import ImageChops, ImageFilter
+    na, nb = _count(a), _count(b)
+    if na < 20 or nb < 20:
+        return 0.0
+    near_a, near_b = a.filter(ImageFilter.MaxFilter(3)), b.filter(ImageFilter.MaxFilter(3))
+    return min(_count(ImageChops.darker(a, near_b)) / na, _count(ImageChops.darker(b, near_a)) / nb)
+
+
+def diagram_changes(frames: List[Frame]) -> Tuple[Optional[Tuple[float, float, float, float]], List[float]]:
+    """(corner box as fractions x0,y0,x1,y1, times the diagram changes) or (None, []) when there is none."""
+    if len(frames) < 10:
+        return None, []
+    from PIL import Image
+    W, H = Image.open(frames[0][1]).size
+    corners = {"tr": (0.70, 0.0, 1.0, 0.6), "tl": (0.0, 0.0, 0.30, 0.6),
+               "br": (0.70, 0.4, 1.0, 1.0), "bl": (0.0, 0.4, 0.30, 1.0)}
+    best = None
+    for box in corners.values():
+        px = (int(box[0] * W), int(box[1] * H), int(box[2] * W), int(box[3] * H))
+        L = [_line_map(Image.open(f).crop(px)) for _, f in frames]
+        sims = [_line_sim(a, b) for a, b in zip(L, L[1:])]
+        med = float(statistics.median(sims))
+        if best is None or med > best[0]:
+            best = (med, box, L)
+    med, box, L = best
+    if med < DIAGRAM_MIN_SIM:
+        return None, []
+    out, tmpl, low = [], L[0], 0
+    for i in range(1, len(L)):
+        sim = _line_sim(L[i], tmpl)
+        if sim < DIAGRAM_CHANGE_SIM:
+            low += 1
+            # the new drawing must hold still for 3 frames (hands moving behind the panel do not)
+            if low >= 3 and _line_sim(L[i], L[i - 1]) > DIAGRAM_CHANGE_SIM and _line_sim(L[i - 1], L[i - 2]) > DIAGRAM_CHANGE_SIM:
+                out.append(frames[i - 2][0])
+                tmpl, low = L[i], 0
+        else:
+            low = 0
+            if sim > 0.8:
+                tmpl = L[i]
+    return box, out
+
+
+DIAGRAM_PROMPT = """These are crops of the small instruction diagram a paper-folding tutorial shows in a corner of the video.
+The diagram changes at each of the creator's own steps. For each crop (labeled with the time it appears), say in one
+short sentence what fold it tells the viewer to do: read the arrows (direction of a fold, turn over, rotate), dashed
+lines (valley folds), dash-dot lines (mountain folds) and the outline of the paper. If it only shows the result of
+the previous fold with no arrow, say "shows the result: <shape>". Do not describe hands or the video around it."""
+
+
+def describe_diagrams(out_dir: Path, box, times: List[float]) -> List[Tuple[float, str]]:
+    """One sentence per diagram, read from full-resolution crops. Cached in diagrams.json."""
+    cache = out_dir / "diagrams.json"
+    if cache.exists():
+        return [tuple(x) for x in json.loads(cache.read_text(encoding="utf-8"))]
+    videos = [p for p in out_dir.glob("video.*") if p.suffix in (".mp4", ".webm", ".mkv")]
+    if not videos or not times:
+        return []
+    crops = out_dir / "diagram_crops"
+    crops.mkdir(exist_ok=True)
+    x0, y0, x1, y1 = box
+    content = [{"type": "input_text", "text": DIAGRAM_PROMPT}]
+    for t in times:
+        f = crops / f"d_{t:.1f}.jpg"
+        if not f.exists():
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t + 1.5:.2f}", "-i", str(videos[0]), "-frames:v", "1",
+                            "-vf", f"crop=iw*{x1 - x0:.3f}:ih*{y1 - y0:.3f}:iw*{x0:.3f}:ih*{y0:.3f}", str(f)], check=False)
+        if f.exists():
+            content.append({"type": "input_text", "text": f"t={t:.1f}s"})
+            content.append({"type": "input_image", "image_url": _data_url(f), "detail": "high"})
+    res = _call_model(content, SCREEN_TEXT_SCHEMA, "diagrams").get("texts", [])
+    out = sorted((round(float(x["t"]), 1), x["text"].strip()) for x in res if x.get("text", "").strip())
     cache.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
     return out
 
@@ -1200,8 +1309,19 @@ def segment_all(vid: str, d: Path, frames: List[Frame], meta: dict, duration: fl
         speech = []
     raw_caps = read_captions(d)
     captions = merge_hints(raw_caps, screen, speech)
+    on_stage("Reading the tutorial's step diagrams")
+    diagrams: List[Tuple[float, str]] = []
+    try:
+        box, changes = diagram_changes(frames)
+        if box:
+            described = dict(describe_diagrams(d, box, changes))
+            diagrams = [(t, f"(creator's step diagram, new step starts here) {described.get(round(t, 1), '')}".strip())
+                        for t in changes]
+            captions = sorted(captions + diagrams)
+    except Exception as e:  # diagrams are only a hint
+        print(f"[analyze] diagram reading failed: {e}")
     info = {"captions": len(useful_captions(raw_caps)), "screen_text": len(screen), "speech": len(useful_speech(speech)),
-            "audio": bool(audio_file(d))}
+            "audio": bool(audio_file(d)), "diagram_steps": len(diagrams)}
     on_stage("Finding hand motion")
     try:
         motion = motion_bursts(frames, d)

@@ -54,7 +54,8 @@ MAX_DONE_CANDIDATES = 10
 DONE_DETAIL = "high"    # done candidates at full 512 px so the model can see how much hands cover
 REFINE_CHUNK = 4
 # Pass 1.5: steps longer than this get a dense second look and are split if they hide several shapes.
-SPLIT_OVER_SEC = 30.0   # step rule: at most 30 s per step (docs/analyze-test/step-rules.md, 12/12)
+SPLIT_OVER_SEC = 12.0   # steps longer than this get a second, denser look (rule itself is 30 s max; 12/12: the
+                        # first pass lumps pairs of folds such as both corners into 15-25 s steps)
 SPLIT_MAX_FRAMES = 40
 # Gaps between steps longer than this get a dense look for skipped folds (often fold-and-unfold creases).
 GAP_OVER_SEC = 6.0
@@ -412,6 +413,14 @@ Paper at the start of this part: {prev_goal}
 Split it into sub-steps where the paper reaches a new stable shape worth checking from a photo. If it really is
 one shape, return exactly one sub-step covering the whole range. Each sub-step should be 30 s or shorter
 unless it is a single action. Make a new sub-step at every shape a photo can tell apart.
+Look hard for these, the first pass usually misses them:
+- Guide creases: a fold that is opened again a few seconds later (paper flat again, a new crease line). Each
+  such fold is its own sub-step, done_at while it is still folded; the unfold is the first action of the next.
+  Doing it on one corner/side and then the other = two sub-steps.
+- One side, then the other: when a photo halfway would show one side folded and the other not, that halfway
+  shape is a sub-step boundary (e.g. one leg out, then the other leg out = one sub-step each only if the
+  creator stops between them; both flaps folded together in one motion = one sub-step).
+- Opening a shape back up (e.g. unfolding to a diamond) after it was finished starts a new sub-step.
 Whatever you decide about sub-steps, list every action the hands do (every fold, fold-and-unfold, turn-over,
 squash) in the sub-step it belongs to, with its start time, as described before. Checking, flattening and
 adjusting are not actions. Write goals that stay true if the paper is rotated, mirrored or turned over.

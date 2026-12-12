@@ -1241,10 +1241,47 @@ def normalize(steps: List[dict], duration: float) -> List[dict]:
             steps[i + 1]["start"] = s["end"]
     # Short labels in code (12/12): the prompt asks for 3-6 word actions but runs still gave whole sentences.
     for s in steps:
-        s["title"] = short_title(s.get("title", ""), 6)
+        acts = []
         for a in s.get("actions") or []:
-            a["text"] = short_title(a.get("text", ""), 6)
+            a["text"] = short_title(drop_colors(a.get("text", "")), 6)
+            # the same action listed twice in a row is one action (12/13: "Fold top points down" x2)
+            if acts and acts[-1]["text"].lower() == a["text"].lower():
+                continue
+            acts.append(a)
+        s["actions"] = acts
+        title = short_title(drop_colors(s.get("title", "")), 6)
+        if len(title.split()) < 2 and acts:  # "Fold" alone says nothing: use the step's main action
+            title = next((a["text"] for a in acts if not TURN_RE.match(a["text"])), acts[0]["text"])
+        s["title"] = title
     return [s for s in steps if s["end"] - s["start"] >= 1.0]
+
+
+# Users fold with any paper, so labels never name colors (rule since 12/12; models still wrote
+# "Fold yellow tips up" when the creator's paper was colored, 12/13).
+COLOR_RE = re.compile(r"\b(?:(?:light|dark|pale|bright)[- ])?(?:yellow|green|red|blue|white|black|pink|orange|purple|"
+                      r"brown|gr[ae]y|gold|silver|colou?red|light|dark)\b[- ]?", re.I)
+TURN_RE = re.compile(r"^\s*(?:turn|flip|rotate)\b", re.I)
+
+
+def drop_colors(text: str) -> str:
+    out = re.sub(r"\s{2,}", " ", COLOR_RE.sub("", text)).strip()
+    return out or text
+
+
+def merge_turn_only(steps: List[dict]) -> List[dict]:
+    """Rule 6 in code: a step whose actions are only turning over or rotating joins the next step."""
+    out: List[dict] = []
+    carry = None
+    for s in steps:
+        acts = s.get("actions") or []
+        if acts and all(TURN_RE.match(a["text"]) for a in acts) and s is not steps[-1]:
+            carry = (carry or []) + [s]
+            continue
+        if carry:
+            s = dict(s, start=carry[0]["start"], actions=[a for c in carry for a in c.get("actions") or []] + list(acts))
+            carry = None
+        out.append(s)
+    return out
 
 
 def pick_ref_frames(step: dict, frames: List[Frame], video_id: str) -> List[str]:
@@ -1312,7 +1349,9 @@ def drop_intro(steps: List[dict], frames: List[Frame]) -> List[dict]:
         return steps
     # Tutorials begin from a flat sheet, so an opening step that starts on a folded model is the finished
     # model being shown or opened: a direct visual check, steadier than the intro judgment alone.
-    intro = {a["index"] for a in ans if a.get("intro") or a.get("starts_folded")}
+    # starts_folded only counts for the first step: since 12/12 a guide-crease step ends folded, so the next
+    # step starts folded by design (12/13: a frog video lost its first 48 s of creases this way).
+    intro = {a["index"] for a in ans if a.get("intro") or (a.get("starts_folded") and a["index"] == 0)}
     # only a leading run of intro steps is dropped; folding never comes before the intro
     n = 0
     while n < len(head) and n in intro:
@@ -1480,7 +1519,7 @@ def segment_all(vid: str, d: Path, frames: List[Frame], meta: dict, duration: fl
     rough, added = cover_motion(rough, motion, frames, captions)
     info["actions_added_from_motion"] = added
     # After cover_motion, so actions it adds also count toward the cuts (12/12: a 31 s step ended with 7).
-    rough = merge_same_title(enforce_max_len(cut_at_unfolds(rough)))
+    rough = merge_turn_only(merge_same_title(enforce_max_len(cut_at_unfolds(rough))))
     info["after_max_len"] = len(rough)
     info["actions"] = sum(len(s.get("actions") or []) for s in rough)
     return rough, info

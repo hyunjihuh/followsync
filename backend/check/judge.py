@@ -30,10 +30,6 @@ STEP_PHASE_INSTRUCTIONS = (
     "Use the Before reference, if provided, to identify what this step changes.\n"
     "Compare only the real paper's overall outline and visible crease pattern. "
     "Allow rotation, lift, and curl when the outline and creases can still be compared.\n"
-    "The user's paper may be any color, often with a white back: never judge by color. Where the "
-    "reference shows its front and back sides, compare which side is up by the contrast between the "
-    "two sides, not by the colors themselves. A small instruction diagram drawn over a reference is not "
-    "paper and may show another step: ignore it and judge only the real paper.\n"
     "Choose one phase:\n"
     "- completed: The paper's outline and visible crease pattern match Completed for this step.\n"
     "- in_progress: The paper still looks like Before or is mid-fold: this step is not finished yet, "
@@ -96,11 +92,6 @@ def _reference_image(url):
     if not url.startswith("/data/"):
         return None
     path = (config.ROOT / url.lstrip("/")).resolve()
-    # An unmasked copy (step-03-c.raw.jpg) is used if a bundle has one. 12/12 현지: bundles ship
-    # without them for now, so the judge sees the same masked photo as people (no diagram to confuse it).
-    raw = path.with_name(path.stem + ".raw" + path.suffix)
-    if raw.exists():
-        path = raw
     mime = guess_type(path.name)[0]
     if not path.is_relative_to(config.DATA_DIR.resolve()) or mime not in IMAGE_TYPES:
         return None

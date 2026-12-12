@@ -373,11 +373,11 @@ For each step, in order:
 - orientation_matters: true only if the video says or shows that the paper must face a certain way or that a
   particular side or colored edge must be in a particular place for the next steps. Otherwise false.
 - actions: every action in this step, in order: t = second it starts, text = one short instruction a beginner
-  can follow (e.g. "Fold the right edge to the left edge, crease, and unfold"). Include every fold, every
+  can follow (e.g. "Crease one diagonal"). Include every fold, every
   fold-and-unfold, every turn-over and rotation, every squash or collapse. One action per crease or move.
   Keep each action short, like a button label: start with a verb, about 3-6 words (e.g. "Fold one front leg out",
-  "Crease the other diagonal"). Leave out where on the paper: the video already shows it.
-  Here direction words are fine (they help the user follow the video).
+  "Crease the other diagonal"). Leave out long descriptions of where on the paper: the video shows it.
+  A short direction word is fine (up, down, in, out).
 
 Rules for steps (the app loops each step's part of the video until the user finishes it, so steps must be
 short enough to follow):

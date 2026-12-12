@@ -836,7 +836,11 @@ DIAGRAM_PROMPT = """These are crops of the small instruction diagram a paper-fol
 The diagram changes at each of the creator's own steps. For each crop (labeled with the time it appears), say in one
 short sentence what fold it tells the viewer to do: read the arrows (direction of a fold, turn over, rotate), dashed
 lines (valley folds), dash-dot lines (mountain folds) and the outline of the paper. If it only shows the result of
-the previous fold with no arrow, say "shows the result: <shape>". Do not describe hands or the video around it."""
+the previous fold with no arrow, say "shows the result: <shape>". Do not describe hands or the video around it.
+Fold arrows are drawn as curves: a curved arrow means "fold this part over", the fold line itself is the straight
+dashed line. Count the arrows: two arrows = two folds (say both, e.g. "fold both top corners to the center line").
+An arrow that goes over and comes back means fold and unfold (a guide crease). Keep it to what is drawn; if a crop
+is unclear or shows no diagram, say "unclear"."""
 
 
 def describe_diagrams(out_dir: Path, box, times: List[float]) -> List[Tuple[float, str]]:

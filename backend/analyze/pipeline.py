@@ -539,13 +539,13 @@ def _data_url(p: Path) -> str:
     return "data:image/jpeg;base64," + base64.b64encode(p.read_bytes()).decode()
 
 
-def _call_model(content: list, schema: dict = SEGMENT_SCHEMA, name: str = "steps") -> dict:
+def _call_model(content: list, schema: dict = SEGMENT_SCHEMA, name: str = "steps", model: Optional[str] = None) -> dict:
     """One structured-output call. Separate so tests can replace it."""
     from openai import OpenAI
 
     client = OpenAI(api_key=config.OPENAI_API_KEY)
     res = client.responses.create(
-        model=config.ANALYZE_MODEL,
+        model=model or config.ANALYZE_MODEL,
         input=[{"role": "user", "content": content}],
         text={"format": {"type": "json_schema", "name": name, "strict": True, "schema": schema}},
     )
@@ -620,7 +620,7 @@ def segment_steps(frames: List[Frame], meta: dict, captions: Optional[List[Tuple
         content.append({"type": "input_text", "text": f"t={t:.1f}s"})
         content.append({"type": "input_image", "image_url": _data_url(p), "detail": "low"})
 
-    raw = _call_model(content, SEGMENT_SCHEMA, "steps").get("steps", [])
+    raw = _call_model(content, SEGMENT_SCHEMA, "steps", config.SEGMENT_MODEL).get("steps", [])
     return clean_steps(merge_no_change(raw), duration)
 
 
@@ -706,7 +706,7 @@ def _split_one(s: dict, prev_goal: str, frames: List[Frame], captions) -> List[d
     for t, p in picked:
         content.append({"type": "input_text", "text": f"t={t:.1f}s"})
         content.append({"type": "input_image", "image_url": _data_url(p), "detail": "low"})
-    subs = _call_model(content, SEGMENT_SCHEMA, "split").get("steps", [])
+    subs = _call_model(content, SEGMENT_SCHEMA, "split", config.SEGMENT_MODEL).get("steps", [])
     subs = [x for x in subs if s["start"] - 1 <= x["start"] < s["end"]]
     if len(subs) <= 1:
         return [s]
@@ -863,7 +863,7 @@ def describe_diagrams(out_dir: Path, box, times: List[float]) -> List[Tuple[floa
         if f.exists():
             content.append({"type": "input_text", "text": f"t={t:.1f}s"})
             content.append({"type": "input_image", "image_url": _data_url(f), "detail": "high"})
-    res = _call_model(content, SCREEN_TEXT_SCHEMA, "diagrams").get("texts", [])
+    res = _call_model(content, SCREEN_TEXT_SCHEMA, "diagrams", config.SEGMENT_MODEL).get("texts", [])
     out = sorted((round(float(x["t"]), 1), x["text"].strip()) for x in res if x.get("text", "").strip())
     cache.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
     return out
@@ -894,7 +894,7 @@ def _fill_one(lo: float, hi: float, prev_goal: str, next_title: str, frames: Lis
     for t, p in picked:
         content.append({"type": "input_text", "text": f"t={t:.1f}s"})
         content.append({"type": "input_image", "image_url": _data_url(p), "detail": "low"})
-    subs = _call_model(content, SEGMENT_SCHEMA, "gap").get("steps", [])
+    subs = _call_model(content, SEGMENT_SCHEMA, "gap", config.SEGMENT_MODEL).get("steps", [])
     subs = [x for x in subs if lo - 1 <= x["start"] < hi and not x.get("flip_only")]
     for x in subs:
         x["start"], x["end"] = max(lo, float(x["start"])), min(hi, float(x["end"]))
@@ -1351,6 +1351,28 @@ def cut_at_unfolds(steps: List[dict]) -> List[dict]:
     return out
 
 
+def merge_same_title(steps: List[dict]) -> List[dict]:
+    """Neighbouring steps with the same title are one fold seen twice (12/12: "Fold top flap down" three
+    times in a row on the heart). Keep one, with all actions and the later finish."""
+    out: List[dict] = []
+    key = lambda s: re.sub(r"[^a-z ]", "", (s.get("title") or "").lower()).strip()
+    for s in steps:
+        if out and key(s) and key(s) == key(out[-1]) and s["end"] - out[-1]["start"] <= MAX_STEP_SEC:
+            prev = out[-1]
+            seen = set()
+            acts = []
+            for a in (prev.get("actions") or []) + (s.get("actions") or []):
+                k = (a["text"].lower(), round(a["t"]))
+                if k not in seen:
+                    seen.add(k)
+                    acts.append(a)
+            out[-1] = dict(prev, end=s["end"], done_at=s.get("done_at", s["end"]), goal=s.get("goal", prev.get("goal")),
+                           actions=acts)
+        else:
+            out.append(s)
+    return out
+
+
 def enforce_max_len(steps: List[dict]) -> List[dict]:
     """Step rule 4 in code: a step longer than MAX_STEP_SEC with two or more actions is cut at action times,
     into as few parts as possible. A single-action step has nowhere to cut and stays. The earlier parts get a
@@ -1455,7 +1477,7 @@ def segment_all(vid: str, d: Path, frames: List[Frame], meta: dict, duration: fl
     rough, added = cover_motion(rough, motion, frames, captions)
     info["actions_added_from_motion"] = added
     # After cover_motion, so actions it adds also count toward the cuts (12/12: a 31 s step ended with 7).
-    rough = enforce_max_len(cut_at_unfolds(rough))
+    rough = merge_same_title(enforce_max_len(cut_at_unfolds(rough)))
     info["after_max_len"] = len(rough)
     info["actions"] = sum(len(s.get("actions") or []) for s in rough)
     return rough, info

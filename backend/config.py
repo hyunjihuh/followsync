@@ -15,6 +15,9 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 
 # Models
 ANALYZE_MODEL = os.getenv("ANALYZE_MODEL", "gpt-5.4-mini")
+# Calls where understanding the folds matters (finding steps, re-splitting, reading the creator's diagram).
+# 12/12 test: gpt-5.4 found every guide crease of the frog (score 0.79 vs 0.43 with mini on the same prompt).
+SEGMENT_MODEL = os.getenv("SEGMENT_MODEL", "gpt-5.4")
 TRANSCRIBE_MODEL = os.getenv("TRANSCRIBE_MODEL", "whisper-1")
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "")

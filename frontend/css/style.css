@@ -1555,7 +1555,9 @@ body:not(.dev) .dev-only { display: none !important; }
   -webkit-mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 14px), transparent);
           mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 14px), transparent);
 }
-.action-list li { transition: opacity .25s, background-color .25s; }
+.action-list li { transition: opacity .25s, background-color .25s; cursor: pointer; }
+.action-list li:hover { background: #f3f5f4; opacity: 1; }
+.action-list li.on:hover { background: #e3f0e8; }
 .action-list li.past { opacity: .5; }
 
 /* Link field lives in the header (no separate row), and the title gets the room it needs */

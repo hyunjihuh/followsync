@@ -302,6 +302,10 @@ $("playPause").onclick = () => {
     startOrResume();
   }
 };
+ui.onActionClick(trackAction("select_action", (t) => {
+  if (sync.started) sync.replayAction(t);
+  else player.seek(t);
+}));
 $("seek").oninput = (e) => sync.seek((Number(e.target.value) / 100) * player.duration());
 $("seek").onchange = () => {
   study.record("seek");

@@ -194,11 +194,11 @@
     },
     {
       "index": 8,
-      "title": "Fold front sides",
-      "goal": "The model is a compact square-like body with four small protruding corners. The upper section is folded down and the lower section shows layered points, beginning to resemble a frog body.",
+      "title": "Fold the sides and the head",
+      "goal": "A compact frog body: both side corners and both sides are folded in toward the centre line, and the top is folded down into a pointed head.",
       "completion_criteria": [],
       "start": 176.5,
-      "end": 250,
+      "end": 200.5,
       "ref_frames": [
         "/data/samples/analyzed/Vlb2udqPx-M/step-08-a.jpg",
         "/data/samples/analyzed/Vlb2udqPx-M/step-08-b.jpg",
@@ -220,7 +220,23 @@
         {
           "t": 195.5,
           "text": "Fold the upper section down to make the frog head."
-        },
+        }
+      ],
+      "orientation_matters": false
+    },
+    {
+      "index": 9,
+      "title": "Fold the legs to finish the frog",
+      "goal": "The finished jumping frog: a pointed head, front legs to the sides, and the body folded in a pleat underneath so it can spring.",
+      "completion_criteria": [],
+      "start": 200.5,
+      "end": 228.0,
+      "ref_frames": [
+        "/data/samples/analyzed/Vlb2udqPx-M/step-09-a.jpg",
+        "/data/samples/analyzed/Vlb2udqPx-M/step-09-b.jpg",
+        "/data/samples/analyzed/Vlb2udqPx-M/step-09-c.jpg"
+      ],
+      "actions": [
         {
           "t": 203.0,
           "text": "Fold the small top layer down again to sharpen the head"

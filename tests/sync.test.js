@@ -542,3 +542,20 @@ test("study export includes each step and preserves failures after a retry", () 
     ["success", "auto_advance"],
   ]);
 });
+
+test("tapping an action replays from it and keeps the auto guide on", () => {
+  const { player, sync } = fixture();
+  sync.start();
+  try {
+    player.current = 7;
+    sync.replayAction(3);
+    assert.equal(player.current, 3);
+    assert.equal(sync.reviewLocked, false);
+    assert.equal(sync.cur, 0);
+    // An action time before the step start (seen in the frog data) stays inside the step.
+    sync.replayAction(-1);
+    assert.equal(player.current, 0);
+  } finally {
+    sync.stop();
+  }
+});

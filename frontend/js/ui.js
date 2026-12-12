@@ -164,11 +164,25 @@ function renderActions(step) {
   shownActions = (step.actions || []).map((a) => a.t);
   $("currentActionsBox").hidden = !shownActions.length;
   $("currentActions").innerHTML = (step.actions || [])
-    .map((a) => `<li><span class="action-time">${fmt(a.t)}</span><span>${esc(a.text)}</span></li>`)
+    .map((a, i) => `<li data-i="${i}" role="button" tabindex="0" title="Watch this action again"><span class="action-time">${fmt(a.t)}</span><span>${esc(a.text)}</span></li>`)
     .join("");
   markedAction = null;
   $("currentActions").style.paddingBlock = "";
   $("currentActions").scrollTop = 0;
+}
+// Tapping an action plays the video from that action (pilot 12/12: people wanted to re-watch
+// only the part they missed). The step loop is unchanged.
+let actionHandler = null;
+export function onActionClick(fn) {
+  actionHandler = fn;
+  const list = $("currentActions");
+  const fire = (e) => {
+    const li = e.target.closest("li[data-i]");
+    if (!li || !actionHandler) return;
+    actionHandler(shownActions[Number(li.dataset.i)], Number(li.dataset.i));
+  };
+  list.onclick = fire;
+  list.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fire(e); } };
 }
 let markedAction = null;
 let actionScrollHoldUntil = 0;

@@ -8,6 +8,7 @@ const MANUAL_ACTIONS = [
   "replay_step",
   "seek",
   "select_step",
+  "select_action",
   "stay_on_step",
   "undo_advance",
   "resume_auto_guide",

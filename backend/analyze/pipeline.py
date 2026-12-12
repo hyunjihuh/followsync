@@ -479,9 +479,11 @@ For each step return:
 - index: the step number given
 - start: the S timestamp where the paper still looks like the previous step's finished state and this step's
   folding is about to begin (pick the last such frame)
-- done_at: the D timestamp that best shows THIS step's finished shape: the fold is complete, the paper is still,
-  and hands, fingers and shadows cover it least. Prefer a frame where the hands have moved away from the paper,
-  even if it is a few seconds later, as long as the next fold has not started yet.
+- done_at: the D timestamp that best shows THIS step's finished shape: EVERY action listed for the step is done
+  (if the step folds both sides or both corners, both must be folded), the paper is still, and hands, fingers and
+  shadows cover it least. Prefer a frame where the hands have moved away from the paper and the paper is large
+  and fully in view, even if it is a few seconds later, as long as the next fold has not started yet.
+  Never pick an end card, subscribe screen or a shot of the finished model being shown off away from the table.
   Never pick a frame where the next fold has already started, or where on-screen text hides the paper.
 - done_clear: true if the finished shape of this step can be recognized in that frame (hands holding or touching
   the paper are fine). false if hands, motion blur or on-screen text hide the part that defines this step.
@@ -909,8 +911,14 @@ def _candidates(steps: List[dict], frames: List[Frame], duration: float) -> List
         prev_done = steps[i - 1]["done_at"] if i else 0.0
         next_start = steps[i + 1]["start"] if i + 1 < len(steps) else duration
         S = _window(frames, max(prev_done, s["start"] + START_WINDOW[0]), min(s["done_at"] - 1, s["start"] + START_WINDOW[1]))
-        D = _window(frames, max(s["start"] + 1, s["done_at"] + DONE_WINDOW[0]),
-                    min(next_start + 2, s["done_at"] + DONE_WINDOW[1]), MAX_DONE_CANDIDATES)
+        acts = [a["t"] for a in s.get("actions") or [] if isinstance(a.get("t"), (int, float))]
+        # Done candidates start after the step's last action, so a frame from the middle of the step
+        # (one corner folded of a "both corners" step, seen 12/12) cannot be picked as finished.
+        lo = max(s["start"] + 1, s["done_at"] + DONE_WINDOW[0], (max(acts) + ACTION_TAIL_SEC) if acts else 0)
+        if i + 1 == len(steps) and acts:
+            next_start = min(next_start, max(acts) + LAST_STEP_TAIL_SEC)
+        hi = min(next_start + 2, max(s["done_at"], lo) + DONE_WINDOW[1])
+        D = _window(frames, min(lo, hi - 1), hi, MAX_DONE_CANDIDATES)
         out.append({"S": S, "D": D})
     return out
 
@@ -920,7 +928,8 @@ def _refine_chunk(chunk: List[Tuple[int, dict, Optional[dict], dict]]) -> Dict[i
     for idx, s, prev, cand in chunk:
         content.append({"type": "input_text", "text":
             f"\n=== Step {idx}: {s['title']}\nFinished state: {s['goal']}\n"
-            f"Previous step finished state: {prev['goal'] if prev else 'flat unfolded paper'}"})
+            f"Previous step finished state: {prev['goal'] if prev else 'flat unfolded paper'}\n"
+            f"Actions in this step: " + "; ".join(f"{a['t']:.0f}s {a['text']}" for a in s.get("actions") or [])})
         for tag in ("S", "D"):
             for t, p in cand[tag]:
                 content.append({"type": "input_text", "text": f"step {idx} {tag} t={t:.1f}s"})
@@ -1009,6 +1018,7 @@ def merge_filler(steps: List[dict]) -> List[dict]:
 
 DONE_TAIL_SEC = 0.5   # a segment ends this long after its done frame (1 s already shows the next fold starting)
 ACTION_TAIL_SEC = 1.0  # the done frame is at least this long after the step's last action starts
+LAST_STEP_TAIL_SEC = 8.0  # the last done frame is at most this long after the last action starts
 MAX_GAP_SEC = 3.0      # a longer stretch between two steps is folded into the next step instead of being skipped
 
 
@@ -1037,6 +1047,13 @@ def normalize(steps: List[dict], duration: float) -> List[dict]:
         if acts and s["done_at"] < max(acts):
             limit = steps[i + 1]["start"] if i + 1 < len(steps) else duration
             s["done_at"] = max(s["done_at"], min(max(acts) + ACTION_TAIL_SEC, limit))
+    # The last step ends at the finished model, not at the video's end card (seen 12/11: the frog's
+    # last step ran into "Subscribe!", so the loop showed the outro and the done frame was the outro).
+    if steps:
+        last = steps[-1]
+        acts = [a["t"] for a in last.get("actions") or [] if isinstance(a.get("t"), (int, float))]
+        if acts:
+            last["done_at"] = min(last["done_at"], max(acts) + LAST_STEP_TAIL_SEC)
     for i, s in enumerate(steps):
         if i and s["start"] < steps[i - 1]["done_at"]:
             s["start"] = steps[i - 1]["done_at"]
@@ -1128,7 +1145,8 @@ def drop_intro(steps: List[dict], frames: List[Frame]) -> List[dict]:
     return steps[n:] if n < len(steps) else steps
 
 
-MAX_STEP_SEC = 40.0     # step rule 4
+MAX_STEP_SEC = 30.0     # step rule 4 (12/12: 40 s steps felt long in pilot tests)
+MAX_STEP_ACTIONS = 4    # a step with more actions is cut too (frog step 8 had 7)
 
 def enforce_max_len(steps: List[dict]) -> List[dict]:
     """Step rule 4 in code: a step longer than MAX_STEP_SEC with two or more actions is cut at action times,
@@ -1139,10 +1157,10 @@ def enforce_max_len(steps: List[dict]) -> List[dict]:
         length = s["end"] - s["start"]
         acts = sorted(s.get("actions") or [], key=lambda a: a["t"])
         cuts_at = [a["t"] for a in acts[1:] if s["start"] + MIN_STEP_SEC < a["t"] < s["end"] - MIN_STEP_SEC]
-        if length <= MAX_STEP_SEC or not cuts_at:
+        if (length <= MAX_STEP_SEC and len(acts) <= MAX_STEP_ACTIONS) or not cuts_at:
             out.append(s)
             continue
-        k = math.ceil(length / MAX_STEP_SEC)
+        k = max(math.ceil(length / MAX_STEP_SEC), math.ceil(len(acts) / MAX_STEP_ACTIONS))
         cuts = []
         for i in range(1, k):
             target = s["start"] + i * length / k

@@ -292,6 +292,19 @@ export class Sync {
     this.emit("rate", rate);
   }
 
+  // Re-watch one action of the current step (tapped in the action list). Unlike seek() this keeps
+  // the auto guide on: the user is still working on this step, only rewinding to the part they missed.
+  replayAction(time) {
+    const step = this.step;
+    if (!step) return;
+    const t = Math.min(Math.max(time, step.start), step.end - 0.5);
+    this._cancelNotice();
+    this.resetChecks();
+    this.player.seek(t);
+    if (this.running) this.player.play();
+    this._showPlaybackStatus();
+  }
+
   seek(time) {
     this._cancelNotice();
     this.resetChecks();

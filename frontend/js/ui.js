@@ -258,8 +258,7 @@ export function setControls(state) {
   setPlaying(state.running);
   const showTools = state.auto && state.started && !state.finished;
   $("guideState").textContent = !state.auto ? "Manual playback"
-    : state.reviewing ? "Auto advance paused"
-    : showTools && !state.running ? "Auto guide paused" : "Auto guide on";
+    : (state.reviewing || (showTools && !state.running)) ? "Auto guide paused" : "Auto guide on";
   // One "I'm not done yet" button: during the move-on notice it keeps the step,
   // right after moving on it goes back. (Stay on this step was merged into it on 12/11.)
   $("stayStep").hidden = true;
@@ -269,7 +268,7 @@ export function setControls(state) {
   $("pauseGuide").hidden = !(showTools && state.running && !state.reviewing);
   $("interactionActions").hidden = !(state.notice || state.canUndo);
   notDoneMode = state.notice ? "stay" : "undo";
-  $("interactionHint").textContent = state.reviewing ? "Reviewing · Auto advance paused"
+  $("interactionHint").textContent = state.reviewing ? "Reviewing · Auto guide paused"
     : !state.running ? "Playback paused"
     : state.checkingAfterReplay ? "Replaying this step before the next check"
     : state.loops ? `Repeating current step · Replay ${state.loops}` : "Following current step";

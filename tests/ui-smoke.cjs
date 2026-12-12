@@ -361,7 +361,7 @@ function readStudyZip(bytes) {
   assert.equal(await page.locator("#resumeGuide").isVisible(), false);
   assert.match(await page.locator("#interactionHint").textContent(), /Replaying this step/);
   await page.locator("#pauseGuide").click();
-  assert.equal(await page.locator("#guideState").textContent(), "Auto advance paused");
+  assert.equal(await page.locator("#guideState").textContent(), "Auto guide paused");
   assert.equal(await page.locator("#videoStage #resumeGuide").count(), 0);
   await page.locator("#resumeGuide").click();
   assert.equal(await page.locator("#guideState").textContent(), "Auto guide on");

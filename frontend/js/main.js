@@ -3,12 +3,12 @@ import { api } from "./api.js";
 import { Player } from "./player.js?v=two-layer";
 import { Camera } from "./camera.js";
 import { bindPhonePairing } from "./phone-pairing.js";
-import { Sync } from "./sync.js?v=1212h";
+import { Sync } from "./sync.js?v=1212i";
 import { bindDevPanel } from "./dev-settings.js";
 import { setHandMoveLimit } from "./work-motion.js";
-import { StudySession, downloadStudyReport } from "./study-session.js?v=1212h";
+import { StudySession, downloadStudyReport } from "./study-session.js?v=1212i";
 import { StudyEvents } from "./study-events.js?v=two-layer";
-import * as ui from "./ui.js?v=1212h";
+import * as ui from "./ui.js?v=1212i";
 const $ = (id) => document.getElementById(id);
 const player = new Player("player");
 const camera = new Camera($("cam"), $("phonePreview"));
@@ -144,6 +144,7 @@ function placeMask() {
     top: `${top + m[1] * h}px`,
     width: `${m[2] * w}px`,
     height: `${m[3] * h}px`,
+    background: tutorial?.mask_color || "",
   });
   el.hidden = false;
 }

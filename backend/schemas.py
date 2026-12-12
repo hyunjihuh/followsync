@@ -54,6 +54,8 @@ class Tutorial(BaseModel):
     # Part of the video frame to cover, as fractions [x, y, w, h]. Used to hide an on-screen
     # folding diagram so test participants follow the video instead of the diagram.
     mask: Optional[List[float]] = None
+    # Fill color of that cover, matched by hand to the video's background (test videos only).
+    mask_color: Optional[str] = None
 
 
 class AnalyzeRequest(BaseModel):

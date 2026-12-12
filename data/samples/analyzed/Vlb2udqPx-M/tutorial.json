@@ -174,7 +174,7 @@
    "goal": "Front legs stick out at the top; the bottom flaps are folded the same way as the top flaps were.",
    "completion_criteria": [],
    "start": 144.5,
-   "end": 162.5,
+   "end": 156.75,
    "ref_frames": [
     "/data/samples/analyzed/Vlb2udqPx-M/step-08-a.jpg",
     "/data/samples/analyzed/Vlb2udqPx-M/step-08-b.jpg",
@@ -197,7 +197,7 @@
    "title": "Fold the back legs out",
    "goal": "Points stick out at both ends: front legs at the top and back legs at the bottom.",
    "completion_criteria": [],
-   "start": 162.5,
+   "start": 156.75,
    "end": 169.5,
    "ref_frames": [
     "/data/samples/analyzed/Vlb2udqPx-M/step-09-a.jpg",
@@ -206,8 +206,12 @@
    ],
    "actions": [
     {
+     "t": 157.0,
+     "text": "Fold one back leg out"
+    },
+    {
      "t": 162.5,
-     "text": "Fold the back legs out"
+     "text": "Fold the other back leg out"
     }
    ],
    "orientation_matters": false

@@ -11,6 +11,7 @@ const MANUAL_ACTIONS = [
   "stay_on_step",
   "undo_advance",
   "resume_auto_guide",
+  "pause_auto_guide",
   "change_speed",
   "toggle_mute",
   "toggle_fullscreen",

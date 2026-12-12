@@ -1583,7 +1583,7 @@ body:not(.dev) .dev-only { display: none !important; }
 .video-stage.controls-idle .transport { opacity: 0; }
 .video-stage.controls-idle .transport:hover { opacity: 1; }
 
-.video-stage .interaction-actions:has(#interactionHint:empty) { padding-left: 8px; }
+.video-stage .interaction-actions { padding-left: 8px; }
 #interactionHint:empty { display: none; }
 
 /* Link field folds into "Change video" once a video is loaded */
@@ -1628,3 +1628,13 @@ body:not(.dev) .dev-only { display: none !important; }
 /* Clear layer over the YouTube frame: video clicks go through our tracked Pause / Resume */
 .video-click { position: absolute; inset: 0; z-index: 1; cursor: pointer; }
 .video-stage .transport { z-index: 2; }
+
+.guide-tools { padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.guide-tools-row { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; }
+.guide-tools p { margin: 0; font-size: 13px; }
+.guide-tools .guide-resume { background: #202126; color: #fff; border-color: #202126; }
+.guide-tools .guide-resume:hover { background: #34363d; }
+.check-help { margin-top: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
+.check-help .interaction-buttons { flex-wrap: wrap; margin-top: 8px; }
+.check-help figure { margin: 8px 0 0; }
+.check-help img { display: block; max-width: 100%; max-height: 200px; object-fit: contain; }

@@ -3,12 +3,12 @@ import { api } from "./api.js";
 import { Player } from "./player.js?v=two-layer";
 import { Camera } from "./camera.js";
 import { bindPhonePairing } from "./phone-pairing.js";
-import { Sync } from "./sync.js?v=two-layer";
+import { Sync } from "./sync.js?v=guide-recovery";
 import { bindDevPanel } from "./dev-settings.js";
 import { setHandMoveLimit } from "./work-motion.js";
-import { StudySession, downloadStudyReport } from "./study-session.js?v=two-layer";
+import { StudySession, downloadStudyReport } from "./study-session.js?v=guide-recovery";
 import { StudyEvents } from "./study-events.js?v=two-layer";
-import * as ui from "./ui.js?v=two-layer";
+import * as ui from "./ui.js?v=guide-recovery";
 const $ = (id) => document.getElementById(id);
 const player = new Player("player");
 const camera = new Camera($("cam"), $("phonePreview"));
@@ -65,7 +65,10 @@ const render = () => {
   ui.updateStepChecks(completed, previewChecks(), skipped);
 };
 sync
-  .on("step", render)
+  .on("step", ({ step }) => {
+    ui.setGuideExample(step);
+    render();
+  })
   .on("controls", ui.setControls)
   .on("skip", ({ index, auto, completionPending }) => {
     if (auto && !completionPending) study.recordStepOutcome(index, "manual_next");
@@ -287,6 +290,9 @@ const stayAction = trackAction("stay_on_step", () => sync.stay());
 const undoAction = trackAction("undo_advance", () => sync.undoAdvance());
 $("undoAdvance").onclick = (e) => (ui.notDoneAction() === "stay" ? stayAction(e) : undoAction(e));
 $("resumeGuide").onclick = trackAction("resume_auto_guide", () => sync.resumeGuide());
+$("pauseGuide").onclick = trackAction("pause_auto_guide", () => sync.pauseGuide());
+$("skipFromHelp").onclick = $("next").onclick;
+$("showGuideExample").onclick = () => ui.setGuideExampleOpen($("guideExample").hidden);
 $("playPause").onclick = () => {
   if (sync.running) {
     study.record("pause");

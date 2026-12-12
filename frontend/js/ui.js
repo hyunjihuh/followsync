@@ -256,17 +256,37 @@ export function setControls(state) {
   $("start").innerHTML = `${icon("play")}<span>${state.finished ? "Start again" : "Start following"}</span>`;
   $("playPause").hidden = !state.started || state.finished;
   setPlaying(state.running);
-  $("guideState").textContent = state.auto ? "Auto guide on" : "Manual playback";
+  const showTools = state.auto && state.started && !state.finished;
+  $("guideState").textContent = !state.auto ? "Manual playback"
+    : state.reviewing ? "Auto advance paused"
+    : showTools && !state.running ? "Auto guide paused" : "Auto guide on";
   // One "I'm not done yet" button: during the move-on notice it keeps the step,
   // right after moving on it goes back. (Stay on this step was merged into it on 12/11.)
   $("stayStep").hidden = true;
   $("undoAdvance").hidden = !(state.notice || state.canUndo);
-  $("resumeGuide").hidden = !(state.auto && state.reviewing);
-  $("interactionActions").hidden = !(state.notice || state.canUndo || (state.auto && state.reviewing));
+  $("guideTools").hidden = !showTools;
+  $("resumeGuide").hidden = !(showTools && state.reviewing);
+  $("pauseGuide").hidden = !(showTools && state.running && !state.reviewing);
+  $("interactionActions").hidden = !(state.notice || state.canUndo);
   notDoneMode = state.notice ? "stay" : "undo";
-  // During the move-on notice the video notice already says what happens; no extra hint.
-  $("interactionHint").textContent = !state.notice && state.auto && state.reviewing ? "Review at your own pace · Auto advance is paused" : "";
+  $("interactionHint").textContent = state.reviewing ? "Reviewing · Auto advance paused"
+    : !state.running ? "Playback paused"
+    : state.checkingAfterReplay ? "Replaying this step before the next check"
+    : state.loops ? `Repeating current step · Replay ${state.loops}` : "Following current step";
+  $("checkHelp").hidden = !(showTools && state.running && !state.reviewing && state.showCheckHelp);
+  if ($("checkHelp").hidden) setGuideExampleOpen(false);
   videoToast();
+}
+export function setGuideExample(step) {
+  setGuideExampleOpen(false);
+  const src = reference(step);
+  $("showGuideExample").hidden = !src;
+  if (src) $("guideExampleImage").src = src;
+  else $("guideExampleImage").removeAttribute("src");
+}
+export function setGuideExampleOpen(open) {
+  $("guideExample").hidden = !open;
+  $("showGuideExample").setAttribute("aria-expanded", String(open));
 }
 export function setCamera(on) {
   $("cameraEmpty").hidden = on;

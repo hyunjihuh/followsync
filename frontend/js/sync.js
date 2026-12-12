@@ -18,6 +18,7 @@ import { WorkMotion } from "./work-motion.js";
 
 const MOTION_INTERVAL_MS = 125;
 const UNCERTAIN_RETRY_MS = 750;
+const UNCERTAIN_HELP_COUNT = 2;
 
 export class Sync {
   constructor(player, camera, opts = {}) {
@@ -47,6 +48,9 @@ export class Sync {
     this.finished = false;
     this.reviewLocked = false;
     this._lastAdvance = null;
+    this._replayBeforeCheck = false;
+    this._uncertainCount = 0;
+    this._showCheckHelp = false;
     this._manualRate = false;
     this._userRate = null; // a speed the user picked; kept across steps for the whole tutorial
     this._rate = 1;
@@ -98,6 +102,7 @@ export class Sync {
       this.started = false;
       this.cur = 0;
       this.reviewLocked = false;
+      this._replayBeforeCheck = false;
       this._lastAdvance = null;
       this._resetPlayback();
       this.emit("restart", {});
@@ -135,6 +140,7 @@ export class Sync {
     this.finished = false;
     this.reviewLocked = false;
     this._lastAdvance = null;
+    this._replayBeforeCheck = false;
     this._controls();
   }
 
@@ -143,6 +149,8 @@ export class Sync {
       started: this.started, running: this.running, finished: this.finished,
       auto: this.opts.auto, reviewing: this.reviewLocked,
       notice: this._noticeTimer !== null, canUndo: !!this._lastAdvance,
+      loops: this.loops, checkingAfterReplay: this._replayBeforeCheck,
+      showCheckHelp: this._showCheckHelp,
     });
   }
 
@@ -160,12 +168,13 @@ export class Sync {
     this._rate = rate;
   }
 
-  _moveTo(i) {
+  _moveTo(i, { replayBeforeCheck = false } = {}) {
     if (!this.tutorial?.steps.length) return;
     this._cancelNotice();
     if (i !== this.cur) this._resetPlayback();
     else this.loops = 0;
     this.cur = Math.max(0, Math.min(i, this.tutorial.steps.length - 1));
+    this._replayBeforeCheck = replayBeforeCheck;
     this._trickySlow();
     this.resetChecks();
     this.player.seek(this.step.start);
@@ -236,6 +245,15 @@ export class Sync {
     this._controls();
   }
 
+  pauseGuide() {
+    if (!this.running || !this.opts.auto || this.reviewLocked) return;
+    this.reviewLocked = true;
+    this._cancelNotice();
+    this.resetChecks();
+    this._showPlaybackStatus();
+    this._controls();
+  }
+
   resumeGuide() {
     if (!this.opts.auto || !this.camera.on) return;
     this.reviewLocked = false;
@@ -249,9 +267,9 @@ export class Sync {
     if (!previous) return;
     this._lastAdvance = null;
     this.finished = false;
-    this.reviewLocked = true;
+    this.reviewLocked = false;
     this.emit("revoke", { index: this.tutorial.steps[previous.index].index });
-    this._moveTo(previous.index);
+    this._moveTo(previous.index, { replayBeforeCheck: this.opts.auto });
     this._rate = previous.rate;
     this.player.setRate(previous.rate);
     this._manualRate = true;
@@ -276,6 +294,7 @@ export class Sync {
     const steps = this.tutorial?.steps || [];
     const i = steps.findLastIndex(step => time >= step.start);
     this.cur = Math.max(0, i);
+    this._replayBeforeCheck = false;
     this.loops = 0;
     this.player.seek(time);
     this.emit("step", { index: this.cur, step: this.step });
@@ -285,6 +304,8 @@ export class Sync {
 
   resetChecks() {
     this.hits = 0;
+    this._uncertainCount = 0;
+    this._showCheckHelp = false;
     this._checkGeneration++;
     this._checkedFrameTime = null;
     this._retryAt = 0;
@@ -297,6 +318,7 @@ export class Sync {
     this._cancelNotice();
     this.opts.auto = enabled;
     this.reviewLocked = false;
+    this._replayBeforeCheck = false;
     this.resetChecks();
     this.loops = 0;
     if (enabled && this.step) this.player.seek(this.step.start);
@@ -325,7 +347,15 @@ export class Sync {
         this.player.pause();
       } else {
         this.player.seek(this.step.start);
+        if (this._replayBeforeCheck && !this.reviewLocked) {
+          this._replayBeforeCheck = false;
+          this.resetChecks();
+        }
         this._countLoop();
+        if (!this.reviewLocked && this._uncertainCount >= UNCERTAIN_HELP_COUNT) {
+          this._showCheckHelp = true;
+        }
+        this._controls();
       }
     }
   }
@@ -415,7 +445,7 @@ export class Sync {
   }
 
   async _check() {
-    if (!this.running || !this.opts.auto || this.reviewLocked || !this.camera.on || this._workState !== "paused" || this.busy || this._noticeTimer) return;
+    if (!this.running || !this.opts.auto || this.reviewLocked || this._replayBeforeCheck || !this.camera.on || this._workState !== "paused" || this.busy || this._noticeTimer) return;
     const frameTime = this.camera.frameTime;
     if (this._checkedFrameTime !== null && (
       !this._retryAt || performance.now() < this._retryAt || frameTime === this._checkedFrameTime
@@ -451,15 +481,24 @@ export class Sync {
       const confirmed =
         result.completed && result.phase === "completed" && result.matched_step_index === step.index;
       this.hits = confirmed ? this.hits + 1 : 0;
+      if (result.phase === "uncertain") this._uncertainCount++;
+      else {
+        this._uncertainCount = 0;
+        if (this._showCheckHelp) {
+          this._showCheckHelp = false;
+          this._controls();
+        }
+      }
       this.emit("check", { result, hits: this.hits, step });
       if (this.hits >= this.opts.need) {
         this._complete();
         return;
       }
       let text = result.reason || "Waiting for a clear match";
-      if (result.phase === "uncertain" && result.matched_step_index === step.index) {
-        text = "Cannot confirm the fold · Keep the paper visible";
-        if (this._workState === "paused" && this._checkedFrameTime !== null) {
+      if (result.phase === "uncertain") {
+        // Routine uncertainty stays quiet. Offer help at a replay boundary instead.
+        text = "";
+        if (result.matched_step_index === step.index && this._workState === "paused" && this._checkedFrameTime !== null) {
           this._retryAt = performance.now() + UNCERTAIN_RETRY_MS;
         }
       }

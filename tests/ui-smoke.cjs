@@ -70,7 +70,11 @@ function readStudyZip(bytes) {
   await page.route("**/api/tutorials/*", (route) =>
     route.fulfill({ status: 404, json: { detail: "No cached fixture" } }),
   );
-  await page.goto(base, { waitUntil: "domcontentloaded" });
+  const testPage = new URL(base);
+  testPage.searchParams.set("dev", "");
+  await page.goto(testPage.href, { waitUntil: "domcontentloaded" });
+  await page.locator("#devDialog[open]").waitFor();
+  await page.keyboard.press("Escape");
   await page.getByText("Demo mode", { exact: true }).waitFor();
   assert.equal(await page.locator("#start").isDisabled(), true);
   assert.equal(
@@ -257,6 +261,7 @@ function readStudyZip(bytes) {
   assert.deepEqual(errors, []);
   // A failed analysis must restore controls and surface its error.
   await page.setViewportSize({ width: 1584, height: 1000 });
+  await page.locator("#changeVideo").click();
   await page.route("**/api/analyze", (route) =>
     route.fulfill({
       status: 502,
@@ -266,7 +271,7 @@ function readStudyZip(bytes) {
   await page.locator("#analyze").click();
   await page.waitForFunction(() =>
     document
-      .getElementById("statusText")
+      .getElementById("analyzeNote")
       .textContent.includes("Analysis unavailable"),
   );
   assert.equal(await page.locator("#start").isDisabled(), false);
@@ -344,6 +349,23 @@ function readStudyZip(bytes) {
   await page.locator("#settings").click();
   assert.equal(await page.locator("#downloadStudyReport").textContent(), "Download last session ZIP");
   await page.getByRole("button", { name: "Close", exact: true }).click();
+  // Complete a step, return to it, and verify optional review controls below the video.
+  await page.route("**/api/check?**", (route) => route.fulfill({
+    json: { completed: true, phase: "completed", matched_step_index: 1 },
+  }));
+  await page.locator("#start").click();
+  await page.locator('.step-button[data-i="1"][aria-current="step"]').waitFor();
+  await page.locator("#undoAdvance").click();
+  await page.locator('.step-button[data-i="0"][aria-current="step"]').waitFor();
+  assert.equal(await page.locator("#guideState").textContent(), "Auto guide on");
+  assert.equal(await page.locator("#resumeGuide").isVisible(), false);
+  assert.match(await page.locator("#interactionHint").textContent(), /Replaying this step/);
+  await page.locator("#pauseGuide").click();
+  assert.equal(await page.locator("#guideState").textContent(), "Auto advance paused");
+  assert.equal(await page.locator("#videoStage #resumeGuide").count(), 0);
+  await page.locator("#resumeGuide").click();
+  assert.equal(await page.locator("#guideState").textContent(), "Auto guide on");
+
   assert.deepEqual(errors, []);
   console.log(
     "PASS: analysis, step navigation, manual playback, unified pause / resume, speed, mute, settings, camera error, study CSV, failure recovery, responsive layout; no JS errors.",

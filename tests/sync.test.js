@@ -415,7 +415,7 @@ test("review and Stay reject checks until explicit guide resumption", async (t) 
   } finally { sync.stop(); }
 });
 
-test("undo restores the automatically completed step and rate without immediately advancing again", async (t) => {
+test("undo replays the previous step with auto guide on, then checks a fresh frame", async (t) => {
   const { player, sync } = fixture();
   let revoked;
   sync.on("revoke", data => revoked = data.index);
@@ -429,9 +429,45 @@ test("undo restores the automatically completed step and rate without immediatel
     assert.equal(sync.cur, 0);
     assert.equal(player.rate, 0.75);
     assert.equal(revoked, 1);
-    assert.equal(sync.reviewLocked, true);
+    assert.equal(sync.opts.auto, true);
+    assert.equal(sync.reviewLocked, false);
     await pauseAndCheck(sync);
     assert.equal(sync.cur, 0);
+    player.current = 10;
+    sync._enforceLoop();
+    await pauseAndCheck(sync);
+    assert.equal(sync.cur, 1);
+  } finally { sync.stop(); }
+});
+
+test("uncertain checks stay quiet until repeated uncertainty reaches a step boundary", async (t) => {
+  const { player, sync } = fixture();
+  let controls;
+  const statuses = [];
+  sync.on("controls", (state) => { controls = state; });
+  sync.on("status", ({ text }) => statuses.push(text));
+  t.mock.method(api, "check", async () => uncertain());
+  sync.start();
+  try {
+    await pauseAndCheck(sync);
+    player.current = 10;
+    sync._enforceLoop();
+    assert.equal(controls.showCheckHelp, false);
+    await pauseAndCheck(sync);
+    assert.equal(controls.showCheckHelp, false);
+    assert.equal(statuses.at(-1), "");
+    player.current = 10;
+    sync._enforceLoop();
+    assert.equal(controls.showCheckHelp, true);
+    sync.pauseGuide();
+    assert.equal(sync.reviewLocked, true);
+    assert.equal(sync.opts.auto, true);
+    assert.equal(player.playing, true);
+    assert.equal(controls.showCheckHelp, false);
+    sync.resumeGuide();
+    assert.equal(sync.reviewLocked, false);
+    sync.next();
+    assert.equal(controls.showCheckHelp, false);
   } finally { sync.stop(); }
 });
 

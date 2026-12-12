@@ -1415,6 +1415,29 @@ def drop_outro(steps: List[dict], frames: List[Frame]) -> List[dict]:
     return steps[:len(steps) - n] if n else steps
 
 
+CUT_RE = re.compile(r"\b(cut|cutting|scissors|trim|tear (?:off|away)|excess)\b", re.I)
+
+
+def drop_paper_prep(steps: List[dict]) -> List[dict]:
+    """Rule 1 in code (12/13, crane video): making a square from A4 (fold a triangle, cut the strip off, open)
+    is preparing the paper, not folding. Everything up to the last early cut step goes, plus an unfold right
+    after it; the tutorial starts on the fresh square."""
+    head = steps[:6]
+    last = -1
+    for i, s in enumerate(head):
+        text = " ".join([s.get("title", "")] + [a["text"] for a in s.get("actions") or []])
+        if CUT_RE.search(text):
+            last = i
+    if last < 0:
+        return steps
+    n = last + 1
+    if n < len(steps):
+        acts = steps[n].get("actions") or []
+        if acts and all(UNFOLD_RE.match(a["text"]) or TURN_RE.match(a["text"]) for a in acts):
+            n += 1
+    return steps[n:] if n < len(steps) else steps
+
+
 MAX_STEP_SEC = 30.0     # step rule 4 (12/12: 40 s steps felt long in pilot tests)
 MAX_STEP_ACTIONS = 3    # a step with more actions is cut too (answer keys 12/12: 1-3 actions per step)
 
@@ -1565,6 +1588,7 @@ def segment_all(vid: str, d: Path, frames: List[Frame], meta: dict, duration: fl
             r["after_gaps"] = len(steps)
         before = len(steps)
         steps = drop_intro(steps, frames)
+        steps = drop_paper_prep(steps)
         steps = drop_outro(steps, frames)
         r["intro_outro_dropped"] = before - len(steps)
         return steps, r

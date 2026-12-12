@@ -33,9 +33,13 @@ export class Sync {
       // Tricky pre-slowdown is off by default (12/11, future work): the loop already waits, and slowing
       // every tricky step adds viewing time to both measures. Slowing after 2 unfinished loops stays on.
       trickySlow: false,
+      // watchFirst: a step cannot be completed before its video has played up to its last action once
+      // (pilot 12/12: right after moving on, the unchanged paper was judged done within 1-5 s).
+      watchFirst: true,
       ...opts,
     };
     this.loops = 0; // loops of the current step since it started
+    this._watched = false; // the current step's video has played up to its last action once
     this.slowed = false;
     this._noticeTimer = null;
     this._holdingForNotice = false;
@@ -179,6 +183,7 @@ export class Sync {
     this._cancelNotice();
     if (i !== this.cur) this._resetPlayback();
     else this.loops = 0;
+    this._watched = false;
     this.cur = Math.max(0, Math.min(i, this.tutorial.steps.length - 1));
     this.recovering = recovering;
     this._replayBeforeCheck = recovering && this.opts.auto;
@@ -363,9 +368,17 @@ export class Sync {
     this.emit("status", { state: this.running ? "running" : "idle", text: "" });
   }
 
+  // Where "has watched this step" starts: just after the step's last action, or near its end.
+  _watchPoint(step) {
+    const acts = (step.actions || []).map((a) => a.t).filter((t) => t >= step.start && t < step.end);
+    return acts.length ? Math.min(Math.max(...acts) + 1, step.end - 0.25) : step.end - 0.25;
+  }
+
   _enforceLoop() {
     if (!this.running || !this.opts.auto || !this.step) return;
+    if (!this._watched && this.player.time() >= this._watchPoint(this.step)) this._watched = true;
     if (this.player.time() >= this.step.end) {
+      this._watched = true;
       this.emit("segment-end", { step: this.step });
       if (this._noticeTimer) {
         this.player.seek(this.step.end);
@@ -503,14 +516,20 @@ export class Sync {
     const sentAt = performance.now();
     this.emit("check-request", request);
     try {
-      const result = await api.check(tutorialId, step.index, image, { mirrorOk: this.opts.mirrorOk });
+      let result = await api.check(tutorialId, step.index, image, { mirrorOk: this.opts.mirrorOk });
       request.result = result;
       request.status = "discarded";
       if (!this.running || !this.opts.auto || this.reviewLocked || generation !== this._checkGeneration || step !== this.step
           || !this.camera.on) return;
       request.status = "applied";
-      const confirmed =
+      let confirmed =
         result.completed && result.phase === "completed" && result.matched_step_index === step.index;
+      if (confirmed && this.opts.watchFirst && !this._watched) {
+        // Too early: the user has not seen this step's folds yet, so the paper is the previous step's.
+        confirmed = false;
+        result = { ...result, phase: "in_progress", early: true };
+        request.status = "too_early";  // the log keeps the AI's answer and marks it as not applied
+      }
       this.hits = confirmed ? this.hits + 1 : 0;
       this._lastPhase = result.phase;
       // Still folding says nothing about whether the paper is visible: leave the help count alone.

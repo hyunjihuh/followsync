@@ -45,7 +45,8 @@ function fixture(opts = {}) {
   };
   const camera = { on: true, frameTime: 1, capture: () => "data:image/jpeg;base64,fixture" };
   // noticeSec: 0 keeps the older tests about moving on immediately; the notice has its own test.
-  const sync = new Sync(player, camera, { workMotion: stillHands, noticeSec: 0, undoSec: 0, ...opts });
+  // watchFirst: false keeps the older tests, which complete before the video plays; it has its own test.
+  const sync = new Sync(player, camera, { workMotion: stillHands, noticeSec: 0, undoSec: 0, watchFirst: false, ...opts });
   sync.setTutorial(tutorial);
   return { player, sync };
 }
@@ -600,6 +601,27 @@ test("help splits: still folding after repeats offers the completed fold, unseen
     sync._enforceLoop();
     assert.equal(state.showCheckHelp, true);
   } finally {
+    sync.stop();
+  }
+});
+
+test("watchFirst: a completed answer before the step's last action has played does not advance", async (t) => {
+  const { player, sync } = fixture({ watchFirst: true });
+  sync.tutorial.steps[0].actions = [{ t: 2, text: "fold" }, { t: 6, text: "fold again" }];
+  t.mock.method(api, "check", async () => done(1));
+  sync.start();
+  try {
+    player.current = 1;
+    sync._enforceLoop();
+    await pauseAndCheck(sync);
+    assert.equal(sync.cur, 0);
+    assert.equal(sync.hits, 0);
+    player.current = 7.5; // past the last action + 1 s
+    sync._enforceLoop();
+    await pauseAndCheck(sync);
+    assert.equal(sync.cur, 1);
+  } finally {
+    delete sync.tutorial.steps[0].actions;
     sync.stop();
   }
 });

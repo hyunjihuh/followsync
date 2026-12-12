@@ -383,7 +383,7 @@ function checkLabel(row) {
   if (row.status === "pending") return "Checking…";
   if (row.status === "error") return "Request failed";
   const phase = phaseLabel[row.phase] || "No result";
-  const status = row.status === "discarded" ? " · Not applied" : "";
+  const status = row.status === "discarded" ? " · Not applied" : row.status === "too_early" ? " · Too early (video not watched yet)" : "";
   return `${phase}${row.mock ? " (mock)" : ""}${status}`;
 }
 

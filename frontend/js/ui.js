@@ -204,7 +204,11 @@ function markAction(time) {
   if (performance.now() < actionScrollHoldUntil) return;
   const li = items[Math.max(0, on)];
   if (!li) return;
-  list.scrollTo({ top: li.offsetTop - (list.clientHeight - li.offsetHeight) / 2, behavior: "smooth" });
+  // Move only when the current action is not fully in view: re-centering on every change made the
+  // list with photos sway up and down (12/12, 현지).
+  const top = li.offsetTop, bottom = top + li.offsetHeight;
+  if (top >= list.scrollTop && bottom <= list.scrollTop + list.clientHeight) return;
+  list.scrollTo({ top: Math.max(0, top - 4), behavior: "smooth" });
 }
 for (const type of ["wheel", "touchmove"])
   $("currentActions").addEventListener(type, () => (actionScrollHoldUntil = performance.now() + 4000), { passive: true });

@@ -1640,12 +1640,14 @@ body:not(.dev) .dev-only { display: none !important; }
   grid-column: 2;
   inline-size: 11rem;
   max-inline-size: 100%;
-  background: #1f7a4a;
+  background: #202126;
   color: #fff;
-  border-color: #1f7a4a;
+  border-color: #202126;
   font-weight: 600;
 }
-.guide-tools .guide-toggle:hover { background: #17623b; border-color: #17623b; }
+.guide-tools .guide-toggle:hover { background: #34363d; border-color: #34363d; }
+.guide-tools.is-recovery .guide-toggle { background: #1f7a4a; border-color: #1f7a4a; }
+.guide-tools.is-recovery .guide-toggle:hover { background: #17623b; border-color: #17623b; }
 .guide-tools .guide-toggle:focus-visible { outline: 2px solid #17704a; outline-offset: 3px; }
 @media (max-width: 640px) {
   .guide-tools-row:has(.guide-toggle:not([hidden])) {

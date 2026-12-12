@@ -265,7 +265,8 @@ export function setControls(state) {
   $("undoAdvance").hidden = !(state.notice || state.canUndo);
   $("guideTools").hidden = !showTools;
   $("resumeGuide").hidden = !(showTools && state.reviewing);
-  $("pauseGuide").hidden = !(showTools && state.running && !state.reviewing);
+  $("pauseGuide").hidden = !(showTools && state.recovering && state.running && !state.reviewing);
+  $("guideTools").classList.toggle("is-recovery", state.recovering);
   $("interactionActions").hidden = !(state.notice || state.canUndo);
   notDoneMode = state.notice ? "stay" : "undo";
   $("interactionHint").textContent = state.reviewing ? "Reviewing · Auto guide paused"

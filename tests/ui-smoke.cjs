@@ -355,16 +355,23 @@ function readStudyZip(bytes) {
   }));
   await page.locator("#start").click();
   await page.locator('.step-button[data-i="1"][aria-current="step"]').waitFor();
+  assert.equal(await page.locator("#guideTools.is-recovery").count(), 0);
+  assert.equal(await page.locator("#pauseGuide").isVisible(), false);
+  assert.equal(await page.locator("#resumeGuide").isVisible(), false);
   await page.locator("#undoAdvance").click();
   await page.locator('.step-button[data-i="0"][aria-current="step"]').waitFor();
   assert.equal(await page.locator("#guideState").textContent(), "Auto guide on");
   assert.equal(await page.locator("#resumeGuide").isVisible(), false);
   assert.match(await page.locator("#interactionHint").textContent(), /Replaying this step/);
+  assert.equal(await page.locator("#guideTools.is-recovery").count(), 1);
   await page.locator("#pauseGuide").click();
   assert.equal(await page.locator("#guideState").textContent(), "Auto guide paused");
   assert.equal(await page.locator("#videoStage #resumeGuide").count(), 0);
   await page.locator("#resumeGuide").click();
   assert.equal(await page.locator("#guideState").textContent(), "Auto guide on");
+  await page.locator('.step-button[data-i="2"]').click();
+  assert.equal(await page.locator("#guideTools.is-recovery").count(), 0);
+  assert.equal(await page.locator("#resumeGuide").isVisible(), true);
 
   assert.deepEqual(errors, []);
   console.log(

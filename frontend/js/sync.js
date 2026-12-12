@@ -49,6 +49,7 @@ export class Sync {
     this.reviewLocked = false;
     this._lastAdvance = null;
     this._replayBeforeCheck = false;
+    this.recovering = false;
     this._uncertainCount = 0;
     this._showCheckHelp = false;
     this._manualRate = false;
@@ -103,6 +104,7 @@ export class Sync {
       this.cur = 0;
       this.reviewLocked = false;
       this._replayBeforeCheck = false;
+      this.recovering = false;
       this._lastAdvance = null;
       this._resetPlayback();
       this.emit("restart", {});
@@ -141,6 +143,7 @@ export class Sync {
     this.reviewLocked = false;
     this._lastAdvance = null;
     this._replayBeforeCheck = false;
+    this.recovering = false;
     this._controls();
   }
 
@@ -149,7 +152,7 @@ export class Sync {
       started: this.started, running: this.running, finished: this.finished,
       auto: this.opts.auto, reviewing: this.reviewLocked,
       notice: this._noticeTimer !== null, canUndo: !!this._lastAdvance,
-      loops: this.loops, checkingAfterReplay: this._replayBeforeCheck,
+      loops: this.loops, checkingAfterReplay: this._replayBeforeCheck, recovering: this.recovering,
       showCheckHelp: this._showCheckHelp,
     });
   }
@@ -168,13 +171,14 @@ export class Sync {
     this._rate = rate;
   }
 
-  _moveTo(i, { replayBeforeCheck = false } = {}) {
+  _moveTo(i, { recovering = false } = {}) {
     if (!this.tutorial?.steps.length) return;
     this._cancelNotice();
     if (i !== this.cur) this._resetPlayback();
     else this.loops = 0;
     this.cur = Math.max(0, Math.min(i, this.tutorial.steps.length - 1));
-    this._replayBeforeCheck = replayBeforeCheck;
+    this.recovering = recovering;
+    this._replayBeforeCheck = recovering && this.opts.auto;
     this._trickySlow();
     this.resetChecks();
     this.player.seek(this.step.start);
@@ -224,6 +228,7 @@ export class Sync {
   }
 
   _finish(text) {
+    this.recovering = false;
     this.pause(text);
     this.finished = true;
     this.emit("status", { state: "done", text });
@@ -235,6 +240,7 @@ export class Sync {
 
   stay() {
     if (!this._noticeTimer) return;
+    this.recovering = true;
     this.emit("stay", { index: this.step.index });
     this._cancelNotice();
     this.reviewLocked = true;
@@ -269,7 +275,7 @@ export class Sync {
     this.finished = false;
     this.reviewLocked = false;
     this.emit("revoke", { index: this.tutorial.steps[previous.index].index });
-    this._moveTo(previous.index, { replayBeforeCheck: this.opts.auto });
+    this._moveTo(previous.index, { recovering: true });
     this._rate = previous.rate;
     this.player.setRate(previous.rate);
     this._manualRate = true;
@@ -294,6 +300,7 @@ export class Sync {
     const steps = this.tutorial?.steps || [];
     const i = steps.findLastIndex(step => time >= step.start);
     this.cur = Math.max(0, i);
+    this.recovering = false;
     this._replayBeforeCheck = false;
     this.loops = 0;
     this.player.seek(time);
@@ -317,6 +324,7 @@ export class Sync {
   setAuto(enabled) {
     this._cancelNotice();
     this.opts.auto = enabled;
+    this.recovering = false;
     this.reviewLocked = false;
     this._replayBeforeCheck = false;
     this.resetChecks();

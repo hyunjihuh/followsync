@@ -1,252 +1,340 @@
 {
-  "id": "Ff52KRmW3SU",
-  "source": {
-    "type": "youtube",
-    "url": "https://www.youtube.com/watch?v=Ff52KRmW3SU",
-    "video_id": "Ff52KRmW3SU",
-    "title": "Origami Heart Envelope (Jo Nakashima)",
-    "duration": 290.0
-  },
-  "steps": [
+ "id": "Ff52KRmW3SU",
+ "source": {
+  "type": "youtube",
+  "url": "https://www.youtube.com/watch?v=Ff52KRmW3SU",
+  "video_id": "Ff52KRmW3SU",
+  "title": "Origami Heart Envelope (Jo Nakashima)",
+  "duration": 290.0
+ },
+ "steps": [
+  {
+   "index": 1,
+   "title": "Make the diagonal creases",
+   "goal": "A flat red square as a diamond with both diagonal creases crossing in the center (folded and opened again).",
+   "completion_criteria": [],
+   "start": 38.0,
+   "end": 66.5,
+   "ref_frames": [
+    "/data/samples/analyzed/Ff52KRmW3SU/step-01-a.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-01-b.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-01-c.jpg"
+   ],
+   "actions": [
     {
-      "index": 1,
-      "title": "Diagonal guide creases",
-      "goal": "The square lies flat, red side up, as a diamond. Both diagonal creases cross in the center; no flaps are folded.",
-      "completion_criteria": [],
-      "start": 38.0,
-      "end": 65.5,
-      "ref_frames": [
-        "/data/samples/analyzed/Ff52KRmW3SU/step-01-a.jpg",
-        "/data/samples/analyzed/Ff52KRmW3SU/step-01-b.jpg",
-        "/data/samples/analyzed/Ff52KRmW3SU/step-01-c.jpg"
-      ],
-      "actions": [
-        {
-          "t": 42.0,
-          "text": "Fold the square in half along one diagonal and unfold"
-        },
-        {
-          "t": 54.0,
-          "text": "Fold along the other diagonal and unfold"
-        }
-      ],
-      "orientation_matters": false
+     "t": 41.5,
+     "text": "Fold the square in half along one diagonal and unfold"
     },
     {
-      "index": 2,
-      "title": "Fold corners to the center and unfold",
-      "goal": "The square lies flat again, red side up. Besides the diagonals, four short creases form a smaller square around the center where the corners were folded in.",
-      "completion_criteria": [],
-      "start": 66.0,
-      "end": 87.5,
-      "ref_frames": [
-        "/data/samples/analyzed/Ff52KRmW3SU/step-02-a.jpg",
-        "/data/samples/analyzed/Ff52KRmW3SU/step-02-b.jpg",
-        "/data/samples/analyzed/Ff52KRmW3SU/step-02-c.jpg"
-      ],
-      "actions": [
-        {
-          "t": 68.0,
-          "text": "Fold one corner to the center point"
-        },
-        {
-          "t": 76.0,
-          "text": "Fold the other three corners to the center"
-        },
-        {
-          "t": 84.0,
-          "text": "Unfold all four corners"
-        }
-      ],
-      "orientation_matters": false
-    },
-    {
-      "index": 3,
-      "title": "Turn over and add edge creases",
-      "goal": "The square is pink side up as a diamond. Extra creases run parallel to the vertical center line on both sides; the paper is still flat with nothing folded.",
-      "completion_criteria": [],
-      "start": 88.0,
-      "end": 121.5,
-      "ref_frames": [
-        "/data/samples/analyzed/Ff52KRmW3SU/step-03-a.jpg",
-        "/data/samples/analyzed/Ff52KRmW3SU/step-03-b.jpg",
-        "/data/samples/analyzed/Ff52KRmW3SU/step-03-c.jpg"
-      ],
-      "actions": [
-        {
-          "t": 88.0,
-          "text": "Turn the paper over so the pink side is up"
-        },
-        {
-          "t": 94.0,
-          "text": "Fold one edge to the nearest crease and unfold"
-        },
-        {
-          "t": 108.0,
-          "text": "Repeat on the other side and unfold"
-        }
-      ],
-      "orientation_matters": true
-    },
-    {
-      "index": 4,
-      "title": "Collapse along the creases",
-      "goal": "Red side up, the paper is collapsed along the creases into a smaller diamond with a narrow tab sticking out at the top point and at the bottom point.",
-      "completion_criteria": [],
-      "start": 122.0,
-      "end": 155.5,
-      "ref_frames": [
-        "/data/samples/analyzed/Ff52KRmW3SU/step-04-a.jpg",
-        "/data/samples/analyzed/Ff52KRmW3SU/step-04-b.jpg",
-        "/data/samples/analyzed/Ff52KRmW3SU/step-04-c.jpg"
-      ],
-      "actions": [
-        {
-          "t": 122.0,
-          "text": "Turn the paper back over, red side up"
-        },
-        {
-          "t": 126.0,
-          "text": "Push both sides toward the center along the creases"
-        },
-        {
-          "t": 140.0,
-          "text": "Flatten so a small tab sticks out at the top and bottom"
-        }
-      ],
-      "orientation_matters": true
-    },
-    {
-      "index": 5,
-      "title": "Fold the center strip",
-      "goal": "Pink side up, a pink diamond with a narrow vertical strip running down its middle from the top point to the bottom point.",
-      "completion_criteria": [],
-      "start": 156.0,
-      "end": 180.5,
-      "ref_frames": [
-        "/data/samples/analyzed/Ff52KRmW3SU/step-05-a.jpg",
-        "/data/samples/analyzed/Ff52KRmW3SU/step-05-b.jpg",
-        "/data/samples/analyzed/Ff52KRmW3SU/step-05-c.jpg"
-      ],
-      "actions": [
-        {
-          "t": 156.0,
-          "text": "Open the model flat with the pink side up"
-        },
-        {
-          "t": 160.0,
-          "text": "Fold the top point down into a narrow strip along the center"
-        }
-      ],
-      "orientation_matters": true
-    },
-    {
-      "index": 6,
-      "title": "Open into a diamond",
-      "goal": "A flat pink diamond with the center strip opened; small red triangles show at the top and bottom points.",
-      "completion_criteria": [],
-      "start": 182.0,
-      "end": 193.5,
-      "ref_frames": [
-        "/data/samples/analyzed/Ff52KRmW3SU/step-06-a.jpg",
-        "/data/samples/analyzed/Ff52KRmW3SU/step-06-b.jpg",
-        "/data/samples/analyzed/Ff52KRmW3SU/step-06-c.jpg"
-      ],
-      "actions": [
-        {
-          "t": 182.0,
-          "text": "Spread the sides out into a diamond"
-        },
-        {
-          "t": 188.0,
-          "text": "Tuck the tip of the top strip down"
-        }
-      ],
-      "orientation_matters": false
-    },
-    {
-      "index": 7,
-      "title": "Turn over and fold the sides in",
-      "goal": "Red side up, both side corners are folded in toward the vertical center line, making a tall shape with small tabs at the top and bottom.",
-      "completion_criteria": [],
-      "start": 194.0,
-      "end": 212.5,
-      "ref_frames": [
-        "/data/samples/analyzed/Ff52KRmW3SU/step-07-a.jpg",
-        "/data/samples/analyzed/Ff52KRmW3SU/step-07-b.jpg",
-        "/data/samples/analyzed/Ff52KRmW3SU/step-07-c.jpg"
-      ],
-      "actions": [
-        {
-          "t": 194.0,
-          "text": "Turn the model over, red side up"
-        },
-        {
-          "t": 198.0,
-          "text": "Fold the left and right corners to the center line"
-        }
-      ],
-      "orientation_matters": true
-    },
-    {
-      "index": 8,
-      "title": "Fold up the bottom into a heart",
-      "goal": "A tall pink rectangle with a small red heart in the middle and a red triangular flap at the top.",
-      "completion_criteria": [],
-      "start": 214.0,
-      "end": 232.5,
-      "ref_frames": [
-        "/data/samples/analyzed/Ff52KRmW3SU/step-08-a.jpg",
-        "/data/samples/analyzed/Ff52KRmW3SU/step-08-b.jpg",
-        "/data/samples/analyzed/Ff52KRmW3SU/step-08-c.jpg"
-      ],
-      "actions": [
-        {
-          "t": 214.0,
-          "text": "Fold the bottom part up"
-        },
-        {
-          "t": 222.0,
-          "text": "Shape the small center triangle into a heart"
-        }
-      ],
-      "orientation_matters": false
-    },
-    {
-      "index": 9,
-      "title": "Tuck in the top flap",
-      "goal": "A finished pink envelope: a small rectangle with a red heart at the center holding the flap closed.",
-      "completion_criteria": [],
-      "start": 234.0,
-      "end": 266.0,
-      "ref_frames": [
-        "/data/samples/analyzed/Ff52KRmW3SU/step-09-a.jpg",
-        "/data/samples/analyzed/Ff52KRmW3SU/step-09-b.jpg",
-        "/data/samples/analyzed/Ff52KRmW3SU/step-09-c.jpg"
-      ],
-      "actions": [
-        {
-          "t": 234.0,
-          "text": "Fold the top flap down"
-        },
-        {
-          "t": 246.0,
-          "text": "Tuck the flap under the heart"
-        },
-        {
-          "t": 258.0,
-          "text": "Press the envelope flat"
-        }
-      ],
-      "orientation_matters": false
+     "t": 53.5,
+     "text": "Fold along the other diagonal and unfold"
     }
-  ],
-  "created_by": "manual",
-  "version": 2,
-  "mask": [
-    0.7,
-    0.0,
-    0.3,
-    0.55
-  ]
+   ],
+   "orientation_matters": false
+  },
+  {
+   "index": 2,
+   "title": "Fold the four corners to the center",
+   "goal": "All four corners are folded to the center point, making a smaller square.",
+   "completion_criteria": [],
+   "start": 66.5,
+   "end": 84.5,
+   "ref_frames": [
+    "/data/samples/analyzed/Ff52KRmW3SU/step-02-a.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-02-b.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-02-c.jpg"
+   ],
+   "actions": [
+    {
+     "t": 68.0,
+     "text": "Fold one corner to the center point"
+    },
+    {
+     "t": 76.0,
+     "text": "Fold the other three corners to the center"
+    }
+   ],
+   "orientation_matters": false
+  },
+  {
+   "index": 3,
+   "title": "Unfold, turn over and crease one edge",
+   "goal": "The paper is open again, pink side up as a diamond, with one more crease parallel to the center line.",
+   "completion_criteria": [],
+   "start": 84.5,
+   "end": 107.0,
+   "ref_frames": [
+    "/data/samples/analyzed/Ff52KRmW3SU/step-03-a.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-03-b.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-03-c.jpg"
+   ],
+   "actions": [
+    {
+     "t": 84.5,
+     "text": "Unfold all four corners"
+    },
+    {
+     "t": 88.0,
+     "text": "Turn the paper over so the pink side is up"
+    },
+    {
+     "t": 94.0,
+     "text": "Fold one edge to the nearest crease and unfold"
+    }
+   ],
+   "orientation_matters": true
+  },
+  {
+   "index": 4,
+   "title": "Crease the other edge",
+   "goal": "Pink side up as a diamond, with creases parallel to the center line on both sides.",
+   "completion_criteria": [],
+   "start": 107.0,
+   "end": 121.0,
+   "ref_frames": [
+    "/data/samples/analyzed/Ff52KRmW3SU/step-04-a.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-04-b.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-04-c.jpg"
+   ],
+   "actions": [
+    {
+     "t": 108.0,
+     "text": "Fold the other edge to the nearest crease and unfold"
+    }
+   ],
+   "orientation_matters": true
+  },
+  {
+   "index": 5,
+   "title": "Turn back over and push the sides in",
+   "goal": "Red side up, the sides are pushed in along the creases so a pleat runs down the middle.",
+   "completion_criteria": [],
+   "start": 121.0,
+   "end": 138.0,
+   "ref_frames": [
+    "/data/samples/analyzed/Ff52KRmW3SU/step-05-a.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-05-b.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-05-c.jpg"
+   ],
+   "actions": [
+    {
+     "t": 122.0,
+     "text": "Turn the paper back over, red side up"
+    },
+    {
+     "t": 126.0,
+     "text": "Push both sides toward the center along the creases"
+    }
+   ],
+   "orientation_matters": true
+  },
+  {
+   "index": 6,
+   "title": "Collapse into a narrow shape",
+   "goal": "The paper is collapsed along the creases into a narrow shape with a small tab at each end.",
+   "completion_criteria": [],
+   "start": 138.0,
+   "end": 156.0,
+   "ref_frames": [
+    "/data/samples/analyzed/Ff52KRmW3SU/step-06-a.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-06-b.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-06-c.jpg"
+   ],
+   "actions": [
+    {
+     "t": 140.0,
+     "text": "Flatten so a small tab sticks out at the top and bottom"
+    },
+    {
+     "t": 148.5,
+     "text": "Open the model flat with the pink side up"
+    }
+   ],
+   "orientation_matters": true
+  },
+  {
+   "index": 7,
+   "title": "Fold the top of the center strip",
+   "goal": "Pink diamond with a narrow strip down the middle; the strip's top tip is folded down.",
+   "completion_criteria": [],
+   "start": 156.0,
+   "end": 169.0,
+   "ref_frames": [
+    "/data/samples/analyzed/Ff52KRmW3SU/step-07-a.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-07-b.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-07-c.jpg"
+   ],
+   "actions": [
+    {
+     "t": 157.0,
+     "text": "Fold the top point down into a narrow strip along the center"
+    }
+   ],
+   "orientation_matters": true
+  },
+  {
+   "index": 8,
+   "title": "Fold the bottom of the center strip",
+   "goal": "Pink diamond with a narrow strip down the middle, folded at both ends.",
+   "completion_criteria": [],
+   "start": 169.0,
+   "end": 181.0,
+   "ref_frames": [
+    "/data/samples/analyzed/Ff52KRmW3SU/step-08-a.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-08-b.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-08-c.jpg"
+   ],
+   "actions": [
+    {
+     "t": 169.5,
+     "text": "Fold the bottom point of the strip the same way"
+    }
+   ],
+   "orientation_matters": true
+  },
+  {
+   "index": 9,
+   "title": "Open into a diamond",
+   "goal": "A flat pink diamond with the center strip opened; small red triangles show at the top and bottom.",
+   "completion_criteria": [],
+   "start": 181.0,
+   "end": 194.0,
+   "ref_frames": [
+    "/data/samples/analyzed/Ff52KRmW3SU/step-09-a.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-09-b.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-09-c.jpg"
+   ],
+   "actions": [
+    {
+     "t": 182.0,
+     "text": "Spread the sides out into a diamond"
+    },
+    {
+     "t": 188.0,
+     "text": "Tuck the tip of the top strip down"
+    }
+   ],
+   "orientation_matters": false
+  },
+  {
+   "index": 10,
+   "title": "Turn over and fold the sides in",
+   "goal": "Red side up, both side corners are folded in to the center line, making a tall shape.",
+   "completion_criteria": [],
+   "start": 194.0,
+   "end": 216.5,
+   "ref_frames": [
+    "/data/samples/analyzed/Ff52KRmW3SU/step-10-a.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-10-b.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-10-c.jpg"
+   ],
+   "actions": [
+    {
+     "t": 194.5,
+     "text": "Turn the model over, red side up"
+    },
+    {
+     "t": 198.0,
+     "text": "Fold one side corner to the center line"
+    },
+    {
+     "t": 209.0,
+     "text": "Fold the other side corner the same way"
+    }
+   ],
+   "orientation_matters": true
+  },
+  {
+   "index": 11,
+   "title": "Fold the bottom up",
+   "goal": "A tall pink rectangle; the bottom part is folded up and a small red triangle shows in the middle.",
+   "completion_criteria": [],
+   "start": 216.5,
+   "end": 224.0,
+   "ref_frames": [
+    "/data/samples/analyzed/Ff52KRmW3SU/step-11-a.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-11-b.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-11-c.jpg"
+   ],
+   "actions": [
+    {
+     "t": 217.0,
+     "text": "Fold the bottom part up"
+    }
+   ],
+   "orientation_matters": false
+  },
+  {
+   "index": 12,
+   "title": "Shape the heart",
+   "goal": "A tall pink rectangle with a small red heart in the middle and a red triangular flap at the top.",
+   "completion_criteria": [],
+   "start": 224.0,
+   "end": 233.0,
+   "ref_frames": [
+    "/data/samples/analyzed/Ff52KRmW3SU/step-12-a.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-12-b.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-12-c.jpg"
+   ],
+   "actions": [
+    {
+     "t": 224.5,
+     "text": "Shape the small center triangle into a heart"
+    }
+   ],
+   "orientation_matters": false
+  },
+  {
+   "index": 13,
+   "title": "Fold the top flap down",
+   "goal": "The top flap is folded down over the heart; the envelope is a small rectangle.",
+   "completion_criteria": [],
+   "start": 233.0,
+   "end": 245.0,
+   "ref_frames": [
+    "/data/samples/analyzed/Ff52KRmW3SU/step-13-a.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-13-b.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-13-c.jpg"
+   ],
+   "actions": [
+    {
+     "t": 233.5,
+     "text": "Fold the top flap down"
+    }
+   ],
+   "orientation_matters": false
+  },
+  {
+   "index": 14,
+   "title": "Tuck the flap under the heart",
+   "goal": "A finished pink envelope: a small rectangle with a red heart at the center holding the flap closed.",
+   "completion_criteria": [],
+   "start": 245.0,
+   "end": 267.0,
+   "ref_frames": [
+    "/data/samples/analyzed/Ff52KRmW3SU/step-14-a.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-14-b.jpg",
+    "/data/samples/analyzed/Ff52KRmW3SU/step-14-c.jpg"
+   ],
+   "actions": [
+    {
+     "t": 246.0,
+     "text": "Tuck the flap under the heart"
+    },
+    {
+     "t": 258.0,
+     "text": "Press the envelope flat"
+    }
+   ],
+   "orientation_matters": false
+  }
+ ],
+ "created_by": "manual",
+ "version": 2,
+ "mask": [
+  0.7,
+  0.0,
+  0.3,
+  0.55
+ ]
 }

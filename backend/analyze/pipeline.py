@@ -807,7 +807,7 @@ def describe_diagrams(out_dir: Path, box, times: List[float]) -> List[Tuple[floa
     for t in times:
         f = crops / f"d_{t:.1f}.jpg"
         if not f.exists():
-            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t + 1.5:.2f}", "-i", str(videos[0]), "-frames:v", "1",
+            subprocess.run([ffmpeg_exe(), "-v", "error", "-y", "-ss", f"{t + 1.5:.2f}", "-i", str(videos[0]), "-frames:v", "1",
                             "-vf", f"crop=iw*{x1 - x0:.3f}:ih*{y1 - y0:.3f}:iw*{x0:.3f}:ih*{y0:.3f}", str(f)], check=False)
         if f.exists():
             content.append({"type": "input_text", "text": f"t={t:.1f}s"})

@@ -1666,7 +1666,7 @@ body:not(.dev) .dev-only { display: none !important; }
 
 /* Completion moment: green glow around the video, big check in the middle (12/12) */
 .video-stage { transition: box-shadow .3s; }
-.video-stage.just-done { box-shadow: 0 0 0 4px #22a55b, 0 0 24px 4px rgba(34,165,91,.45); }
+/* No glow around the video: the green outline lives on the step card below (12/12, 현지). */
 .complete-badge {
   position: absolute; inset: 0; margin: auto; z-index: 6; pointer-events: none;
   width: max-content; height: max-content; display: flex; flex-direction: column; align-items: center; gap: 8px;

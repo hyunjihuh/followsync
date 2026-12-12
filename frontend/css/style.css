@@ -1717,3 +1717,6 @@ body:not(.dev) .dev-only { display: none !important; }
 .action-list li.has-image .action-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 /* Reserve two lines for the step title so the action list below does not jump when a title wraps. */
 #currentTitle { min-height: 2.6em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* The white Pause/Resume pill sits on the dark bar: its icon was inverted to white with every other
+   transport icon and disappeared (12/12). Keep it black like the label. */
+.transport .playback-control img.icon { filter: none; opacity: 1; }

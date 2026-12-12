@@ -345,6 +345,14 @@ SEGMENT_SCHEMA = {
     },
 }
 
+LABEL_RULES = """Labels (the app shows them as buttons next to a small photo, so they must be short):
+- action text: start with a verb, 3-6 words, one move only. Good: "Fold one top corner over", "Unfold",
+  "Turn over", "Fold the front legs out". Bad: "Fold the upper-left corner inward along the guide line so the
+  edges meet" (too long), "Press the crease firmly" (tidying is not an action).
+- step title: 2-6 words, verb first, names the new shape or the fold. No colors (users fold any color):
+  say "front side" / "back side"."""
+
+
 SEGMENT_PROMPT = """You turn a hands-on video tutorial (e.g. origami) into a guide a beginner can follow.
 The guide has two layers:
 - steps (checkpoints): the paper reaches a shape the app can photograph and compare with the tutorial.
@@ -365,7 +373,7 @@ below inside each creator's step, so it usually becomes two or more of our steps
 or outro.
 {motion_note}
 For each step, in order:
-- title: short label for the checkpoint, max 8 words, starting with a verb
+- title: short label for the checkpoint, 2-6 words, starting with a verb (see Labels at the end)
 - goal: what the paper looks like when the step is finished, checkable from a photo of the user's paper.
   Write it so it stays true if the paper is rotated, mirrored left-right, or turned over: describe the outline,
   how many creases there are and how they meet, which edges or points touch, and the flaps, not "left", "right",
@@ -403,6 +411,7 @@ short enough to follow):
    The same fold repeated on the other end or the back is its own step (e.g. front legs / back legs).
 5. Never leave out an action because it was grouped: grouping only affects steps, every action is listed.
 - Steps must not overlap and must be in time order. Each step at least {min_step:.0f} s, usually 8-30 s."""
+SEGMENT_PROMPT += "\n" + LABEL_RULES
 
 SPLIT_PROMPT = """One step of a paper-folding tutorial was marked as a single step, but it is long ({length:.0f} s),
 so it may contain several shape changes. Frames from this part of the video are below, about {interval:.1f} s apart.
@@ -422,10 +431,11 @@ Look hard for these, the first pass usually misses them:
   creator stops between them; both flaps folded together in one motion = one sub-step).
 - Opening a shape back up (e.g. unfolding to a diamond) after it was finished starts a new sub-step.
 Whatever you decide about sub-steps, list every action the hands do (every fold, fold-and-unfold, turn-over,
-squash) in the sub-step it belongs to, with its start time, as described before. Checking, flattening and
+squash) in the sub-step it belongs to, with its start time. Checking, flattening and
 adjusting are not actions. Write goals that stay true if the paper is rotated, mirrored or turned over.
 Use the same fields as before (title, goal, start, end, done_at, flip_only, orientation_matters, actions).
-Times must stay within {start:.0f}-{end:.0f} s."""
+Times must stay within {start:.0f}-{end:.0f} s.
+""" + LABEL_RULES
 
 GAP_PROMPT = """Between two steps of a paper-folding tutorial there is a stretch ({start:.0f}s-{end:.0f}s) that was not
 assigned to any step. Frames from it are below, about {interval:.1f} s apart.
@@ -440,7 +450,8 @@ If this stretch is at the start of the video, unfolding or showing a finished mo
 preparing the paper are intro, not folding: only folds of the fresh sheet that the tutorial goes on to use count.
 Return the folding here as steps with the same fields as before (title, goal, start, end, done_at, flip_only,
 orientation_matters, actions), listing every action, times within {start:.0f}-{end:.0f} s.
-Return an empty list if nothing is folded here."""
+Return an empty list if nothing is folded here.
+""" + LABEL_RULES
 
 SCREEN_TEXT_SCHEMA = {
     "type": "object",
@@ -964,7 +975,7 @@ COVER_PROMPT = """Below are short stretches of a paper-folding tutorial where th
 guide lists no action. Each stretch has an id, the step it belongs to, and frames 1 second apart.
 For each id: is_action = true if the paper gets folded, creased, unfolded, turned over, rotated, squashed or
 collapsed in this stretch (a fold-and-unfold counts even if the paper looks flat again). Then t = the second the
-action starts and text = one short instruction a beginner can follow. is_action = false if the hands only adjust,
+action starts and text = a short button label: verb first, 3-6 words (e.g. "Fold one top corner over"). is_action = false if the hands only adjust,
 flatten, sharpen, hold, point or show the paper; then t = 0 and text = ""."""
 
 COVER_MAX_PER_CALL = 6
@@ -1155,7 +1166,8 @@ TITLE_TAIL_WORDS = {"the", "a", "an", "to", "of", "along", "and", "with", "into"
 def short_title(text: str, max_words: int = 8) -> str:
     """A step title from an action sentence: first clause, at most max_words, never ending on
     'the' / 'along' / ... (seen 12/11: 'Fold the right side corner inward along the')."""
-    clause = re.split(r"[;,.:(]| so | then | until | while | so that | to form | to make ", text.strip())[0].strip() or text.strip()
+    clause = re.split(r"[;,.:(]| so | then | until | while | so that | to form | to make | along | keeping | leaving | by | and press| and crease| and flatten",
+                      text.strip())[0].strip() or text.strip()
     words = clause.split()[:max_words]
     while len(words) > 2 and words[-1].lower().strip(".,;:") in TITLE_TAIL_WORDS:
         words.pop()
@@ -1195,6 +1207,11 @@ def normalize(steps: List[dict], duration: float) -> List[dict]:
         # skipped). Fold a long stretch into the next step.
         if nxt is not None and steps[i + 1]["start"] - s["end"] > MAX_GAP_SEC:
             steps[i + 1]["start"] = s["end"]
+    # Short labels in code (12/12): the prompt asks for 3-6 word actions but runs still gave whole sentences.
+    for s in steps:
+        s["title"] = short_title(s.get("title", ""), 6)
+        for a in s.get("actions") or []:
+            a["text"] = short_title(a.get("text", ""), 6)
     return [s for s in steps if s["end"] - s["start"] >= 1.0]
 
 
@@ -1272,7 +1289,38 @@ def drop_intro(steps: List[dict], frames: List[Frame]) -> List[dict]:
 
 
 MAX_STEP_SEC = 30.0     # step rule 4 (12/12: 40 s steps felt long in pilot tests)
-MAX_STEP_ACTIONS = 4    # a step with more actions is cut too (frog step 8 had 7)
+MAX_STEP_ACTIONS = 3    # a step with more actions is cut too (answer keys 12/12: 1-3 actions per step)
+
+# Rule 3 in code (12/12): opening a fold again starts the next step, so the folded moment is the photo.
+UNFOLD_RE = re.compile(r"^\s*(?:unfold|reopen|re-open|open (?:it|them|the \w+(?: \w+)?) (?:back|flat|out|up)|open (?:back|flat|out))\b", re.I)
+
+
+def cut_at_unfolds(steps: List[dict]) -> List[dict]:
+    """A step whose actions fold, then unfold, then go on is two steps: cut right before the unfold.
+    Several unfolds in a row stay together; an unfold that is already the first action is not cut."""
+    out = []
+    for s in steps:
+        acts = sorted(s.get("actions") or [], key=lambda a: a["t"])
+        cuts = [a["t"] for i, a in enumerate(acts) if i and UNFOLD_RE.match(a["text"])
+                and not UNFOLD_RE.match(acts[i - 1]["text"])
+                and s["start"] + MIN_STEP_SEC <= a["t"] <= s["end"] - MIN_STEP_SEC]
+        if not cuts:
+            out.append(s)
+            continue
+        edges = [s["start"]] + cuts + [s["end"]]
+        for i in range(len(edges) - 1):
+            lo, hi = edges[i], edges[i + 1]
+            last = i == len(edges) - 2
+            part_acts = [a for a in acts if (lo <= a["t"] < hi) or (i == 0 and a["t"] < lo) or (last and a["t"] >= hi)]
+            part = dict(s, start=lo, end=hi, actions=part_acts)
+            if not last:
+                text = part_acts[-1]["text"] if part_acts else s.get("title", "")
+                part["title"] = short_title(text)
+                part["goal"] = f"The paper while it is still folded: {text}"
+                part["done_at"] = max(lo, hi - 1.0)
+            out.append(part)
+    return out
+
 
 def enforce_max_len(steps: List[dict]) -> List[dict]:
     """Step rule 4 in code: a step longer than MAX_STEP_SEC with two or more actions is cut at action times,
@@ -1374,7 +1422,7 @@ def segment_all(vid: str, d: Path, frames: List[Frame], meta: dict, duration: fl
     on_stage("Finding steps")
     rough, r_info = one_run()
     info.update(r_info)
-    rough = enforce_max_len(rough)
+    rough = enforce_max_len(cut_at_unfolds(rough))
     info["after_max_len"] = len(rough)
     on_stage("Checking hand motion without an action")
     rough, added = cover_motion(rough, motion, frames, captions)

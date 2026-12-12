@@ -17,6 +17,13 @@ const MANUAL_ACTIONS = [
   "toggle_auto_guide",
 ];
 
+const STEP_RESULTS = {
+  auto_advance: "success",
+  undo_advance: "failure",
+  stay_on_step: "failure",
+  manual_next: "failure",
+};
+
 export class StudySession {
   constructor() {
     this.current = null;
@@ -35,6 +42,7 @@ export class StudySession {
       startedClock: performance.now(),
       counts: Object.fromEntries(MANUAL_ACTIONS.map((action) => [action, 0])),
       checks: [],
+      stepOutcomes: new Map(),
     };
   }
 
@@ -46,10 +54,20 @@ export class StudySession {
     if (this.active) this.current.checks.push(request);
   }
 
+  recordStepOutcome(index, reason) {
+    if (!this.active) return;
+    const outcomes = this.current.stepOutcomes;
+    const previous = outcomes.get(index)?.result;
+    // Keep the first failure even after a later successful retry. A review skip
+    // does not undo an earlier accepted automatic advance.
+    if (previous === "failure" || (previous === "success" && reason === "manual_next")) return;
+    outcomes.set(index, { result: STEP_RESULTS[reason], reason });
+  }
+
   // extra: optional { summary, files } from study-events.js (mode column, events.csv)
   finish(reason, extra = {}) {
     if (!this.active) return null;
-    const { participantId, tutorial, startedAt, startedClock, counts, checks } = this.current;
+    const { participantId, tutorial, startedAt, startedClock, counts, checks, stepOutcomes } = this.current;
     this.current = null;
     const summary = {
       participant_id: participantId,
@@ -62,7 +80,16 @@ export class StudySession {
       summary[`${action}_count`] = counts[action];
     }
     Object.assign(summary, extra.summary);
-    return { startedAt, summary, checks, extraFiles: extra.files || [] };
+    const stepResults = tutorial.steps.map(({ index, title }) => ({
+      step: index,
+      step_title: title,
+      result: "not_evaluated",
+      reason: "",
+      ...stepOutcomes.get(index),
+    }));
+    const extraFiles = [...(extra.files || [])];
+    if (stepResults.length) extraFiles.push({ name: "step_results.csv", rows: stepResults });
+    return { startedAt, summary, checks, extraFiles };
   }
 }
 

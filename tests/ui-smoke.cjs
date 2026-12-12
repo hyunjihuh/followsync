@@ -3,6 +3,21 @@ const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 const fs = require("node:fs");
 const path = require("node:path");
+
+function readStudyZip(bytes) {
+  const entries = new Map();
+  for (let offset = 0; bytes.readUInt32LE(offset) === 0x04034b50;) {
+    const size = bytes.readUInt32LE(offset + 18);
+    const filenameLength = bytes.readUInt16LE(offset + 26);
+    const nameStart = offset + 30;
+    const nameEnd = nameStart + filenameLength;
+    const dataStart = nameEnd + bytes.readUInt16LE(offset + 28);
+    entries.set(bytes.toString("utf8", nameStart, nameEnd), bytes.subarray(dataStart, dataStart + size));
+    offset = dataStart + size;
+  }
+  return entries;
+}
+
 (async () => {
   const browser = await chromium.launch({
     headless: true,
@@ -178,8 +193,13 @@ const path = require("node:path");
     page.waitForEvent("download"),
     page.locator("#finishSession").click(),
   ]);
-  assert.match(download.suggestedFilename(), /^followsync-study-.*\.csv$/);
-  const savedCsv = fs.readFileSync(await download.path(), "utf8");
+  assert.match(download.suggestedFilename(), /^followsync-study-.*\.zip$/);
+  const manualZip = fs.readFileSync(await download.path());
+  const manualEntries = readStudyZip(manualZip);
+  const savedCsv = manualEntries.get("session.csv").toString();
+  const manualResults = manualEntries.get("step_results.csv").toString();
+  assert.equal(manualResults.trim().split("\r\n").length, tutorial.steps.length + 1);
+  assert.match(manualResults, /7,Finish,not_evaluated,/);
   assert.equal(savedCsv.charCodeAt(0), 0xfeff);
   const [header, values] = savedCsv.slice(1).trimEnd().split("\r\n");
   const csv = Object.fromEntries(header.split(",").map((field, i) => [field, values.split(",")[i]]));
@@ -204,7 +224,7 @@ const path = require("node:path");
     page.waitForEvent("download"),
     page.locator("#downloadStudyReport").click(),
   ]);
-  assert.equal(fs.readFileSync(await retryDownload.path(), "utf8"), savedCsv);
+  assert.deepEqual(fs.readFileSync(await retryDownload.path()), manualZip);
   await page.getByRole("button", { name: "Close", exact: true }).click();
 
   const out = process.env.SCREENSHOT_DIR || "/tmp/followsync-ui-screenshots";
@@ -310,18 +330,9 @@ const path = require("node:path");
   const studyZip = await zipDownload;
   assert.match(studyZip.suggestedFilename(), /\.zip$/);
   await page.locator("#log .log-result").filter({ hasText: "Complete · Not applied" }).waitFor();
-  const bytes = fs.readFileSync(await studyZip.path());
-  const entries = new Map();
-  for (let offset = 0; bytes.readUInt32LE(offset) === 0x04034b50;) {
-    const size = bytes.readUInt32LE(offset + 18);
-    const filenameLength = bytes.readUInt16LE(offset + 26);
-    const nameStart = offset + 30;
-    const nameEnd = nameStart + filenameLength;
-    const dataStart = nameEnd + bytes.readUInt16LE(offset + 28);
-    entries.set(bytes.toString("utf8", nameStart, nameEnd), bytes.subarray(dataStart, dataStart + size));
-    offset = dataStart + size;
-  }
-  assert.deepEqual(Array.from(entries.keys()), ["session.csv", "checks.csv", "photos/check-0001.jpg", "photos/check-0002.jpg"]);
+  const entries = readStudyZip(fs.readFileSync(await studyZip.path()));
+  assert.deepEqual(Array.from(entries.keys()), ["session.csv", "checks.csv", "events.csv", "step_results.csv", "photos/check-0001.jpg", "photos/check-0002.jpg"]);
+  assert.match(entries.get("step_results.csv").toString(), /6,Fold base,not_evaluated,/);
   assert.match(entries.get("session.csv").toString(), /total_button_presses/);
   const checks = entries.get("checks.csv").toString();
   assert.match(checks, /1,photos\/check-0001\.jpg,.*?,6,.*?,error,.*?Model unavailable \(test\)/);

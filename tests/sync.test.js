@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { Sync } from "../frontend/js/sync.js";
 import { api } from "../frontend/js/api.js";
 import { DEFAULTS } from "../frontend/js/dev-settings.js";
+import { StudySession } from "../frontend/js/study-session.js";
 const tutorial = {
   id: "fixture",
   steps: [
@@ -475,4 +476,33 @@ test("skipping the last step differs from completion and new tutorial clears rec
   assert.equal(sync.started, false);
   assert.equal(sync.finished, false);
   sync.stop();
+});
+
+test("study export includes each step and preserves failures after a retry", () => {
+  const study = new StudySession();
+  const steps = Array.from({ length: 8 }, (_, i) => ({ index: i + 1, title: `Fold ${i + 1}` }));
+  study.start({ participantId: "P-01", tutorial: { source: { title: "Frog" }, steps } });
+
+  study.recordStepOutcome(1, "auto_advance");
+  study.recordStepOutcome(1, "manual_next"); // Skipping a previously accepted step during review.
+  study.recordStepOutcome(2, "auto_advance");
+  study.recordStepOutcome(2, "undo_advance");
+  study.recordStepOutcome(2, "auto_advance");
+  study.recordStepOutcome(3, "manual_next");
+  study.recordStepOutcome(4, "stay_on_step");
+  study.recordStepOutcome(8, "auto_advance");
+
+  const report = study.finish("observer_finished");
+  const { rows } = report.extraFiles.find(({ name }) => name === "step_results.csv");
+  assert.deepEqual(rows.map(({ step }) => step), steps.map(({ index }) => index));
+  assert.deepEqual(rows.map(({ result, reason }) => [result, reason]), [
+    ["success", "auto_advance"],
+    ["failure", "undo_advance"],
+    ["failure", "manual_next"],
+    ["failure", "stay_on_step"],
+    ["not_evaluated", ""],
+    ["not_evaluated", ""],
+    ["not_evaluated", ""],
+    ["success", "auto_advance"],
+  ]);
 });

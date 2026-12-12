@@ -67,8 +67,18 @@ const render = () => {
 sync
   .on("step", render)
   .on("controls", ui.setControls)
-  .on("skip", ({ index }) => { if (!completed.has(index)) skipped.add(index); render(); })
-  .on("revoke", ({ index }) => { completed.delete(index); skipped.delete(index); render(); })
+  .on("skip", ({ index, auto, completionPending }) => {
+    if (auto && !completionPending) study.recordStepOutcome(index, "manual_next");
+    if (!completed.has(index)) skipped.add(index);
+    render();
+  })
+  .on("revoke", ({ index }) => {
+    study.recordStepOutcome(index, "undo_advance");
+    completed.delete(index);
+    skipped.delete(index);
+    render();
+  })
+  .on("stay", ({ index }) => study.recordStepOutcome(index, "stay_on_step"))
   .on("restart", () => { completed.clear(); skipped.clear(); render(); })
   .on("segment-end", ({ step }) => markFinishedPlayback(step, player.time()))
   .on("motion", ui.setWorkStatus)
@@ -83,7 +93,11 @@ sync
       render();
     }
   })
-  .on("auto", ({ type, step, detail }) => study.active && studyEvents.auto(type, step ?? "", detail ?? ""))
+  .on("auto", ({ type, step, detail }) => {
+    if (!study.active) return;
+    if (type === "auto_advance") study.recordStepOutcome(step, type);
+    studyEvents.auto(type, step ?? "", detail ?? "");
+  })
   .on("status", ({ state, text, onVideo }) => {
     ui.setStatus(state, text, onVideo);
     ui.setSession(sync.running);

@@ -185,7 +185,7 @@ export class Sync {
 
   next() {
     if (!this.step) return;
-    this.emit("skip", { index: this.step.index });
+    this.emit("skip", { index: this.step.index, auto: this.opts.auto, completionPending: this._noticeTimer !== null });
     this.reviewLocked = false;
     this._lastAdvance = null;
     if (this.cur >= this.tutorial.steps.length - 1) return this._finish("Finished · Last step skipped");
@@ -226,6 +226,7 @@ export class Sync {
 
   stay() {
     if (!this._noticeTimer) return;
+    this.emit("stay", { index: this.step.index });
     this._cancelNotice();
     this.reviewLocked = true;
     this.resetChecks();

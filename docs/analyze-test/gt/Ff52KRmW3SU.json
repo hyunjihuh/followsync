@@ -163,7 +163,7 @@
    "n": 9,
    "start": 181.0,
    "end": 194.0,
-   "done": 189.5,
+   "done": 193.5,
    "title": "Open into a diamond",
    "check": "camera",
    "orientation_matters": false,
@@ -173,8 +173,8 @@
      "text": "Spread into a diamond"
     },
     {
-     "t": 188.0,
-     "text": "Tuck the top tip down"
+     "t": 187.0,
+     "text": "Tuck the bottom tip in"
     }
    ]
   },

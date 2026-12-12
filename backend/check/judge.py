@@ -23,10 +23,14 @@ class FoldAssessment(BaseModel):
     confidence: float = Field(ge=0, le=1, description="Estimated confidence in the selected phase.")
 
 
+COMPLETED_CONFIDENCE_THRESHOLD = 0.60
+
 STEP_PHASE_INSTRUCTIONS = (
     "Compare the webcam photo with the Completed reference. "
     "Use the Before reference, if provided, to identify what this step changes.\n"
-    "Compare the paper's overall outline and visible crease pattern. Ignore color and background. "
+    "Compare only the real paper's overall outline and visible crease pattern. "
+    "Ignore instructional diagrams, arrows, and guide lines in the tutorial references, "
+    "including graphics drawn over the paper. Ignore color and background. "
     "Allow rotation, lift, and curl when the outline and creases can still be compared.\n"
     "Choose one phase:\n"
     "- completed: The paper's outline and visible crease pattern match Completed for this step.\n"
@@ -157,6 +161,9 @@ def judge(tutorial: Tutorial, step: Step, image_data_url: str, *, mirror_ok: boo
         return CheckResult(completed=False, confidence=0, reason="No clear visual evidence", latency_ms=elapsed)
 
     phase = answer.phase
+    if phase == "completed" and answer.confidence <= COMPLETED_CONFIDENCE_THRESHOLD:
+        phase = "uncertain"
+
     return CheckResult(
         completed=phase == "completed",
         matched_step_index=step.index,

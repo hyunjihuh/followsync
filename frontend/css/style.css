@@ -1698,3 +1698,7 @@ body:not(.dev) .dev-only { display: none !important; }
   .steps li .draw-border rect { animation-duration: 1ms; }
   .steps li.drawing .step-progress { animation: none; }
 }
+/* Every step card the same height, so the green outlines line up (one-line titles made shorter cards). */
+.steps li { display: flex; }
+.steps li > .step-button { height: 100%; }
+.step-button .step-time { margin-top: auto; }

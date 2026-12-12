@@ -580,3 +580,26 @@ test("still folding is quiet and does not reset the help count", async (t) => {
     sync.stop();
   }
 });
+
+test("help splits: still folding after repeats offers the completed fold, unseen paper offers the hint", async (t) => {
+  const { player, sync } = fixture();
+  let phase = "in_progress";
+  t.mock.method(api, "check", async () => ({ ...wrong(), phase }));
+  let state = null;
+  sync.on("controls", (s) => { state = s; });
+  sync.start();
+  try {
+    await pauseAndCheck(sync);
+    for (let i = 0; i < 2; i++) { player.current = 10; sync._enforceLoop(); }
+    assert.equal(state.showShapeHelp, true);
+    assert.equal(state.showCheckHelp, false);
+    phase = "uncertain";
+    await pauseAndCheck(sync);
+    await pauseAndCheck(sync);
+    player.current = 10;
+    sync._enforceLoop();
+    assert.equal(state.showCheckHelp, true);
+  } finally {
+    sync.stop();
+  }
+});

@@ -287,13 +287,20 @@ export function setControls(state) {
     : !state.running ? "Playback paused"
     : state.checkingAfterReplay ? "Replaying this step before the next check"
     : state.loops ? `Repeating current step · Replay ${state.loops}` : "Following current step";
-  $("checkHelp").hidden = !(showTools && state.running && !state.reviewing && state.showCheckHelp);
-  if ($("checkHelp").hidden) setGuideExampleOpen(false);
+  const helpOn = showTools && state.running && !state.reviewing;
+  $("checkHelp").hidden = !(helpOn && (state.showCheckHelp || state.showShapeHelp));
+  // Can't see the paper -> placement hint and manual next. Still folding after repeats -> completed fold.
+  $("checkHelpText").hidden = !state.showCheckHelp;
+  $("skipFromHelp").hidden = !state.showCheckHelp;
+  $("showGuideExample").hidden = !(state.showShapeHelp && hasGuideExample);
+  if ($("checkHelp").hidden || !state.showShapeHelp) setGuideExampleOpen(false);
   videoToast();
 }
+let hasGuideExample = false;
 export function setGuideExample(step) {
   setGuideExampleOpen(false);
   const src = reference(step);
+  hasGuideExample = !!src;
   $("showGuideExample").hidden = !src;
   if (src) $("guideExampleImage").src = src;
   else $("guideExampleImage").removeAttribute("src");

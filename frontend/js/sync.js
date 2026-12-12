@@ -51,7 +51,9 @@ export class Sync {
     this._replayBeforeCheck = false;
     this.recovering = false;
     this._uncertainCount = 0;
-    this._showCheckHelp = false;
+    this._showCheckHelp = false;   // can't see the paper: placement hint + manual next
+    this._showShapeHelp = false;   // still folding after repeats: offer the completed fold
+    this._lastPhase = null;
     this._manualRate = false;
     this._userRate = null; // a speed the user picked; kept across steps for the whole tutorial
     this._rate = 1;
@@ -154,6 +156,7 @@ export class Sync {
       notice: this._noticeTimer !== null, canUndo: !!this._lastAdvance,
       loops: this.loops, checkingAfterReplay: this._replayBeforeCheck, recovering: this.recovering,
       showCheckHelp: this._showCheckHelp,
+      showShapeHelp: this._showShapeHelp,
     });
   }
 
@@ -326,6 +329,8 @@ export class Sync {
     this.hits = 0;
     this._uncertainCount = 0;
     this._showCheckHelp = false;
+    this._showShapeHelp = false;
+    this._lastPhase = null;
     this._checkGeneration++;
     this._checkedFrameTime = null;
     this._retryAt = 0;
@@ -375,6 +380,11 @@ export class Sync {
         this._countLoop();
         if (!this.reviewLocked && this._uncertainCount >= UNCERTAIN_HELP_COUNT) {
           this._showCheckHelp = true;
+        }
+        // Stuck: the step has repeated and the last check still saw it mid-fold (pilot 12/12: the
+        // completed fold helps someone who cannot get the shape, not someone the camera cannot see).
+        if (!this.reviewLocked && this.loops >= UNCERTAIN_HELP_COUNT && this._lastPhase === "in_progress") {
+          this._showShapeHelp = true;
         }
         this._controls();
       }
@@ -502,6 +512,7 @@ export class Sync {
       const confirmed =
         result.completed && result.phase === "completed" && result.matched_step_index === step.index;
       this.hits = confirmed ? this.hits + 1 : 0;
+      this._lastPhase = result.phase;
       // Still folding says nothing about whether the paper is visible: leave the help count alone.
       if (result.phase === "uncertain") this._uncertainCount++;
       else if (result.phase !== "in_progress") {

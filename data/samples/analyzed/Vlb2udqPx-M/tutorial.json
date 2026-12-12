@@ -242,7 +242,7 @@
    "goal": "A narrow body: both sides are folded to the center line, with the back legs sticking out at the bottom.",
    "completion_criteria": [],
    "start": 177.5,
-   "end": 200.5,
+   "end": 205.0,
    "ref_frames": [
     "/data/samples/analyzed/Vlb2udqPx-M/step-11-a.jpg",
     "/data/samples/analyzed/Vlb2udqPx-M/step-11-b.jpg",
@@ -265,7 +265,7 @@
    "title": "Fold the zigzag to finish the frog",
    "goal": "A finished jumping frog: the back half is folded under in a zigzag so the frog sits up.",
    "completion_criteria": [],
-   "start": 200.5,
+   "start": 205.0,
    "end": 226.0,
    "ref_frames": [
     "/data/samples/analyzed/Vlb2udqPx-M/step-12-a.jpg",
@@ -274,7 +274,7 @@
    ],
    "actions": [
     {
-     "t": 203.0,
+     "t": 205.5,
      "text": "Fold the bottom half up"
     },
     {

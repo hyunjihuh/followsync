@@ -382,14 +382,13 @@ short enough to follow):
 3. Fold-and-unfold moves that only leave creases (guide creases) that come one after another form one
    "guide creases" step. When a shape is folded and then unfolded again to come back (e.g. a kite shape
    folded and opened), the unfold is the last action of that step and done_at shows the shape before opening.
-4. Length: a step is at most 40 s. Only a step that is a single action with nowhere to split may be longer.
-   Split longer steps at an action boundary into as few steps as possible, preferring the place where the
-   position (top/bottom) or the kind of fold (diagonal/straight) changes.
-   The same fold repeated on the other side, the other end or the back: if both together take 30 s or less,
-   they are one step; if more, they are separate steps (e.g. front legs / back legs).
-   Check: about one step per 20-30 s of folding (a 4-minute video gives about 8-12 steps).
+4. Length: a step is at most 30 s. Only a step that is a single action with nowhere to split may be longer.
+   Split longer steps at an action boundary, at every place where the paper reaches a new shape a photo can
+   tell apart (e.g. flaps folded to the center, then legs folded out). There is no limit on the number of steps:
+   prefer more, shorter steps over long ones.
+   The same fold repeated on the other end or the back is its own step (e.g. front legs / back legs).
 5. Never leave out an action because it was grouped: grouping only affects steps, every action is listed.
-- Steps must not overlap and must be in time order. Each step at least {min_step:.0f} s, usually 15-40 s."""
+- Steps must not overlap and must be in time order. Each step at least {min_step:.0f} s, usually 8-30 s."""
 
 SPLIT_PROMPT = """One step of a paper-folding tutorial was marked as a single step, but it is long ({length:.0f} s),
 so it may contain several shape changes. Frames from this part of the video are below, about {interval:.1f} s apart.
@@ -398,8 +397,8 @@ Step as marked: "{title}" ({start:.0f}s-{end:.0f}s). Finished state: {goal}
 Paper at the start of this part: {prev_goal}
 
 Split it into sub-steps where the paper reaches a new stable shape worth checking from a photo. If it really is
-one shape, return exactly one sub-step covering the whole range. Each sub-step should be 40 s or shorter
-unless it is a single action. The same fold on the other side counts as one sub-step if both take 30 s or less.
+one shape, return exactly one sub-step covering the whole range. Each sub-step should be 30 s or shorter
+unless it is a single action. Make a new sub-step at every shape a photo can tell apart.
 Whatever you decide about sub-steps, list every action the hands do (every fold, fold-and-unfold, turn-over,
 squash) in the sub-step it belongs to, with its start time, as described before. Checking, flattening and
 adjusting are not actions. Write goals that stay true if the paper is rotated, mirrored or turned over.

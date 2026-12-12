@@ -1,264 +1,304 @@
 {
-  "id": "Vlb2udqPx-M",
-  "source": {
-    "type": "youtube",
-    "url": "https://www.youtube.com/watch?v=Vlb2udqPx-M",
-    "video_id": "Vlb2udqPx-M",
-    "title": "ORIGAMI JUMPING FROG (Traditional model)",
-    "duration": 250
-  },
-  "steps": [
+ "id": "Vlb2udqPx-M",
+ "source": {
+  "type": "youtube",
+  "url": "https://www.youtube.com/watch?v=Vlb2udqPx-M",
+  "video_id": "Vlb2udqPx-M",
+  "title": "ORIGAMI JUMPING FROG (Traditional model)",
+  "duration": 250
+ },
+ "steps": [
+  {
+   "index": 1,
+   "title": "Fold in half",
+   "goal": "A tall rectangle: the square is folded in half with the fold on one long side.",
+   "completion_criteria": [],
+   "start": 36.5,
+   "end": 49.5,
+   "ref_frames": [
+    "/data/samples/analyzed/Vlb2udqPx-M/step-01-a.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-01-b.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-01-c.jpg"
+   ],
+   "actions": [
     {
-      "index": 1,
-      "title": "Fold in half",
-      "goal": "A tall rectangle made from the square, with one long folded edge and one long open edge. A single crease runs straight along the length of the rectangle.",
-      "completion_criteria": [],
-      "start": 36.5,
-      "end": 49.5,
-      "ref_frames": [
-        "/data/samples/analyzed/Vlb2udqPx-M/step-01-a.jpg",
-        "/data/samples/analyzed/Vlb2udqPx-M/step-01-b.jpg",
-        "/data/samples/analyzed/Vlb2udqPx-M/step-01-c.jpg"
-      ],
-      "actions": [
-        {
-          "t": 37.0,
-          "text": "Fold the paper in half along the center line, bringing one side over the other"
-        }
-      ],
-      "orientation_matters": false
-    },
-    {
-      "index": 2,
-      "title": "Fold corner guides",
-      "goal": "The rectangle shows diagonal guide creases converging near one end, forming an X-like crease pattern in that area. The paper remains flat as a long rectangle.",
-      "completion_criteria": [],
-      "start": 49.5,
-      "end": 72.5,
-      "ref_frames": [
-        "/data/samples/analyzed/Vlb2udqPx-M/step-02-a.jpg",
-        "/data/samples/analyzed/Vlb2udqPx-M/step-02-b.jpg",
-        "/data/samples/analyzed/Vlb2udqPx-M/step-02-c.jpg"
-      ],
-      "actions": [
-        {
-          "t": 49.0,
-          "text": "Fold the top corner toward the opposite side to make a diagonal crease, then unfold"
-        },
-        {
-          "t": 54.0,
-          "text": "Fold the other top corner to the opposite side to make the second diagonal guide, then unfold"
-        }
-      ],
-      "orientation_matters": false
-    },
-    {
-      "index": 3,
-      "title": "Make the guide creases at the other end",
-      "goal": "A tall rectangle with an X of diagonal creases at both ends.",
-      "completion_criteria": [],
-      "start": 72.5,
-      "end": 96.5,
-      "ref_frames": [
-        "/data/samples/analyzed/Vlb2udqPx-M/step-03-a.jpg",
-        "/data/samples/analyzed/Vlb2udqPx-M/step-03-b.jpg",
-        "/data/samples/analyzed/Vlb2udqPx-M/step-03-c.jpg"
-      ],
-      "actions": [
-        {
-          "t": 71.0,
-          "text": "Repeat the same pair of diagonal guide folds on the other end"
-        },
-        {
-          "t": 71.5,
-          "text": "Begin folding the bottom section upward along the diagonal line, bringing the lower-right edge toward the center."
-        },
-        {
-          "t": 72.5,
-          "text": "Lift and swing the bottom corner upward; the paper opens slightly as the fold is formed."
-        },
-        {
-          "t": 82.5,
-          "text": "Reposition the lower section and continue the fold so the bottom flap is fully collapsed along the guide."
-        },
-        {
-          "t": 83.5,
-          "text": "Tuck and flatten the bottom corner into the final narrow triangular flap."
-        }
-      ],
-      "orientation_matters": false
-    },
-    {
-      "index": 4,
-      "title": "Collapse the waterbomb base",
-      "goal": "One end is collapsed into a triangle on top of the rest of the rectangle, like a house shape, with a horizontal crease where they meet.",
-      "completion_criteria": [],
-      "start": 96.5,
-      "end": 108.5,
-      "ref_frames": [
-        "/data/samples/analyzed/Vlb2udqPx-M/step-04-a.jpg",
-        "/data/samples/analyzed/Vlb2udqPx-M/step-04-b.jpg",
-        "/data/samples/analyzed/Vlb2udqPx-M/step-04-c.jpg"
-      ],
-      "actions": [
-        {
-          "t": 96.0,
-          "text": "Bring the side creases together and collapse the paper into a waterbomb base"
-        },
-        {
-          "t": 102.0,
-          "text": "Flatten the collapse into a clean pointed diamond shape"
-        }
-      ],
-      "orientation_matters": false
-    },
-    {
-      "index": 5,
-      "title": "Fold the triangle flaps up into a diamond",
-      "goal": "The triangle end has become a diamond: its side flaps are folded up to the top point, with a horizontal crease across the middle.",
-      "completion_criteria": [],
-      "start": 108.5,
-      "end": 116.5,
-      "ref_frames": [
-        "/data/samples/analyzed/Vlb2udqPx-M/step-05-a.jpg",
-        "/data/samples/analyzed/Vlb2udqPx-M/step-05-b.jpg",
-        "/data/samples/analyzed/Vlb2udqPx-M/step-05-c.jpg"
-      ],
-      "actions": [
-        {
-          "t": 103.5,
-          "text": "Fold the top flap down along the crease."
-        }
-      ],
-      "orientation_matters": false
-    },
-    {
-      "index": 6,
-      "title": "Fold the flaps into front legs",
-      "goal": "Two small points stick up at the top like front legs, above a diamond-shaped lower part.",
-      "completion_criteria": [],
-      "start": 116.5,
-      "end": 144.5,
-      "ref_frames": [
-        "/data/samples/analyzed/Vlb2udqPx-M/step-06-a.jpg",
-        "/data/samples/analyzed/Vlb2udqPx-M/step-06-b.jpg",
-        "/data/samples/analyzed/Vlb2udqPx-M/step-06-c.jpg"
-      ],
-      "actions": [
-        {
-          "t": 118.0,
-          "text": "Fold the upper side flap inward along the indicated line"
-        },
-        {
-          "t": 130.0,
-          "text": "Fold the matching flap on the other side inward the same way"
-        }
-      ],
-      "orientation_matters": false
-    },
-    {
-      "index": 7,
-      "title": "Repeat on the bottom",
-      "goal": "The model has a matching folded point on the bottom, so it reads as a compact diamond-like shape with pointed top and bottom. A central horizontal crease separates the upper and lower halves.",
-      "completion_criteria": [],
-      "start": 144.5,
-      "end": 169.5,
-      "ref_frames": [
-        "/data/samples/analyzed/Vlb2udqPx-M/step-07-a.jpg",
-        "/data/samples/analyzed/Vlb2udqPx-M/step-07-b.jpg",
-        "/data/samples/analyzed/Vlb2udqPx-M/step-07-c.jpg"
-      ],
-      "actions": [
-        {
-          "t": 144.5,
-          "text": "Begin lifting the bottom corner upward along the center line."
-        },
-        {
-          "t": 145.5,
-          "text": "Align the bottom flap with the existing crease structure and continue bringing it up."
-        },
-        {
-          "t": 159.5,
-          "text": "Finish closing the bottom flap into place against the model."
-        }
-      ],
-      "orientation_matters": false
-    },
-    {
-      "index": 8,
-      "title": "Turn over and fold the body and head",
-      "goal": "Turned over, the model is a frog body: the sides are folded in to the centre and the top is folded down into a pointed head, with legs sticking out below.",
-      "completion_criteria": [],
-      "start": 169.5,
-      "end": 200.5,
-      "ref_frames": [
-        "/data/samples/analyzed/Vlb2udqPx-M/step-08-a.jpg",
-        "/data/samples/analyzed/Vlb2udqPx-M/step-08-b.jpg",
-        "/data/samples/analyzed/Vlb2udqPx-M/step-08-c.jpg"
-      ],
-      "actions": [
-        {
-          "t": 168.0,
-          "text": "Turn the model over"
-        },
-        {
-          "t": 172.0,
-          "text": "Fold the bottom corner upward along the indicated crease"
-        },
-        {
-          "t": 175.5,
-          "text": "Fold both side corners inward."
-        },
-        {
-          "t": 185.0,
-          "text": "Fold the left and right sides inward along the indicated lines"
-        },
-        {
-          "t": 192.0,
-          "text": "Fold the upper section downward to form the head shape"
-        },
-        {
-          "t": 195.5,
-          "text": "Fold the upper section down to make the frog head."
-        }
-      ],
-      "orientation_matters": false
-    },
-    {
-      "index": 9,
-      "title": "Fold the legs to finish the frog",
-      "goal": "The finished jumping frog: a pointed head, front legs to the sides, and the body folded in a pleat underneath so it can spring.",
-      "completion_criteria": [],
-      "start": 200.5,
-      "end": 228.0,
-      "ref_frames": [
-        "/data/samples/analyzed/Vlb2udqPx-M/step-09-a.jpg",
-        "/data/samples/analyzed/Vlb2udqPx-M/step-09-b.jpg",
-        "/data/samples/analyzed/Vlb2udqPx-M/step-09-c.jpg"
-      ],
-      "actions": [
-        {
-          "t": 203.0,
-          "text": "Fold the small top layer down again to sharpen the head"
-        },
-        {
-          "t": 213.0,
-          "text": "Make a mountain fold along the center of the body"
-        },
-        {
-          "t": 217.0,
-          "text": "Make a valley fold to finish the head and body profile"
-        }
-      ],
-      "orientation_matters": false
+     "t": 37.0,
+     "text": "Fold the paper in half along the center line, bringing one side over the other"
     }
-  ],
-  "created_by": "pipeline",
-  "version": 2,
-  "mask": [
-    0.74,
-    0.0,
-    0.26,
-    0.58
-  ]
+   ],
+   "orientation_matters": false
+  },
+  {
+   "index": 2,
+   "title": "Fold corner guides",
+   "goal": "A tall rectangle with two crossing diagonal creases at one end (folded and opened again).",
+   "completion_criteria": [],
+   "start": 49.5,
+   "end": 72.5,
+   "ref_frames": [
+    "/data/samples/analyzed/Vlb2udqPx-M/step-02-a.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-02-b.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-02-c.jpg"
+   ],
+   "actions": [
+    {
+     "t": 49.5,
+     "text": "Fold one top corner to the opposite edge to make a diagonal crease, then unfold"
+    },
+    {
+     "t": 54.0,
+     "text": "Fold the other top corner to the opposite edge the same way, then unfold"
+    }
+   ],
+   "orientation_matters": false
+  },
+  {
+   "index": 3,
+   "title": "Make the guide creases at the other end",
+   "goal": "A tall rectangle with crossing diagonal creases at both ends.",
+   "completion_criteria": [],
+   "start": 72.5,
+   "end": 96.5,
+   "ref_frames": [
+    "/data/samples/analyzed/Vlb2udqPx-M/step-03-a.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-03-b.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-03-c.jpg"
+   ],
+   "actions": [
+    {
+     "t": 72.5,
+     "text": "Fold one bottom corner to the opposite edge to make a diagonal crease, then unfold"
+    },
+    {
+     "t": 82.5,
+     "text": "Fold the other bottom corner the same way, then unfold"
+    }
+   ],
+   "orientation_matters": false
+  },
+  {
+   "index": 4,
+   "title": "Collapse the waterbomb base",
+   "goal": "A triangle point sits on top of a rectangle: one end is collapsed into a waterbomb base.",
+   "completion_criteria": [],
+   "start": 96.5,
+   "end": 108.5,
+   "ref_frames": [
+    "/data/samples/analyzed/Vlb2udqPx-M/step-04-a.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-04-b.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-04-c.jpg"
+   ],
+   "actions": [
+    {
+     "t": 96.5,
+     "text": "Bring the side creases together and collapse the top into a waterbomb base"
+    },
+    {
+     "t": 102.0,
+     "text": "Flatten it into a clean triangle on top of the rectangle"
+    }
+   ],
+   "orientation_matters": false
+  },
+  {
+   "index": 5,
+   "title": "Fold the triangle flaps up into a diamond",
+   "goal": "The triangle's two lower corners are folded up to its top point, making a small diamond on top of the rectangle.",
+   "completion_criteria": [],
+   "start": 108.5,
+   "end": 116.5,
+   "ref_frames": [
+    "/data/samples/analyzed/Vlb2udqPx-M/step-05-a.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-05-b.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-05-c.jpg"
+   ],
+   "actions": [
+    {
+     "t": 108.5,
+     "text": "Fold the two lower corners of the triangle up to its top point to make a diamond"
+    }
+   ],
+   "orientation_matters": false
+  },
+  {
+   "index": 6,
+   "title": "Fold the top flaps to the center",
+   "goal": "The two side flaps of the top diamond are folded in to the center line; no legs stick out yet.",
+   "completion_criteria": [],
+   "start": 116.5,
+   "end": 132.5,
+   "ref_frames": [
+    "/data/samples/analyzed/Vlb2udqPx-M/step-06-a.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-06-b.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-06-c.jpg"
+   ],
+   "actions": [
+    {
+     "t": 118.0,
+     "text": "Fold one side flap of the top diamond in to the center line"
+    },
+    {
+     "t": 124.5,
+     "text": "Fold the other side flap in the same way"
+    }
+   ],
+   "orientation_matters": false
+  },
+  {
+   "index": 7,
+   "title": "Fold the front legs out",
+   "goal": "Two small points stick out at the top like front legs.",
+   "completion_criteria": [],
+   "start": 132.5,
+   "end": 144.5,
+   "ref_frames": [
+    "/data/samples/analyzed/Vlb2udqPx-M/step-07-a.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-07-b.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-07-c.jpg"
+   ],
+   "actions": [
+    {
+     "t": 133.0,
+     "text": "Fold one top point out to make a front leg"
+    },
+    {
+     "t": 138.5,
+     "text": "Fold the other top point out the same way"
+    }
+   ],
+   "orientation_matters": false
+  },
+  {
+   "index": 8,
+   "title": "Collapse and fold the bottom flaps",
+   "goal": "The other end is collapsed the same way and its side flaps are folded in to the center; the front legs are still out.",
+   "completion_criteria": [],
+   "start": 144.5,
+   "end": 162.5,
+   "ref_frames": [
+    "/data/samples/analyzed/Vlb2udqPx-M/step-08-a.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-08-b.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-08-c.jpg"
+   ],
+   "actions": [
+    {
+     "t": 144.5,
+     "text": "Collapse the bottom end into a waterbomb base the same way as the top"
+    },
+    {
+     "t": 152.5,
+     "text": "Fold the bottom side flaps in to the center line"
+    }
+   ],
+   "orientation_matters": false
+  },
+  {
+   "index": 9,
+   "title": "Fold the back legs out",
+   "goal": "Points stick out at both ends: front legs at the top and back legs at the bottom.",
+   "completion_criteria": [],
+   "start": 162.5,
+   "end": 169.5,
+   "ref_frames": [
+    "/data/samples/analyzed/Vlb2udqPx-M/step-09-a.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-09-b.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-09-c.jpg"
+   ],
+   "actions": [
+    {
+     "t": 162.5,
+     "text": "Fold the bottom points out to make the back legs"
+    }
+   ],
+   "orientation_matters": false
+  },
+  {
+   "index": 10,
+   "title": "Turn over and fold the bottom point up",
+   "goal": "Seen from the back: a plain diamond with the legs peeking out, its bottom point folded up.",
+   "completion_criteria": [],
+   "start": 169.5,
+   "end": 177.5,
+   "ref_frames": [
+    "/data/samples/analyzed/Vlb2udqPx-M/step-10-a.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-10-b.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-10-c.jpg"
+   ],
+   "actions": [
+    {
+     "t": 169.5,
+     "text": "Turn the model over"
+    },
+    {
+     "t": 172.0,
+     "text": "Fold the bottom corner up along the crease"
+    }
+   ],
+   "orientation_matters": true
+  },
+  {
+   "index": 11,
+   "title": "Fold the sides and the head",
+   "goal": "The left and right sides are folded in and the top is folded down, making the frog body and head.",
+   "completion_criteria": [],
+   "start": 177.5,
+   "end": 200.5,
+   "ref_frames": [
+    "/data/samples/analyzed/Vlb2udqPx-M/step-11-a.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-11-b.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-11-c.jpg"
+   ],
+   "actions": [
+    {
+     "t": 178.0,
+     "text": "Fold both side corners in"
+    },
+    {
+     "t": 185.0,
+     "text": "Fold the left and right sides in along the lines"
+    },
+    {
+     "t": 192.0,
+     "text": "Fold the top section down to make the frog head"
+    }
+   ],
+   "orientation_matters": false
+  },
+  {
+   "index": 12,
+   "title": "Fold the zigzag to finish the frog",
+   "goal": "A finished jumping frog: the back half is folded under in a zigzag so the frog sits up.",
+   "completion_criteria": [],
+   "start": 200.5,
+   "end": 226.0,
+   "ref_frames": [
+    "/data/samples/analyzed/Vlb2udqPx-M/step-12-a.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-12-b.jpg",
+    "/data/samples/analyzed/Vlb2udqPx-M/step-12-c.jpg"
+   ],
+   "actions": [
+    {
+     "t": 203.0,
+     "text": "Fold the bottom half of the body up"
+    },
+    {
+     "t": 213.0,
+     "text": "Make a mountain fold along the center of the body"
+    },
+    {
+     "t": 217.0,
+     "text": "Make a valley fold to finish the zigzag legs"
+    }
+   ],
+   "orientation_matters": false
+  }
+ ],
+ "created_by": "pipeline",
+ "version": 2,
+ "mask": [
+  0.74,
+  0.0,
+  0.26,
+  0.58
+ ]
 }

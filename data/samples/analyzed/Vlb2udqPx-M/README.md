@@ -9,3 +9,10 @@ from the one before: step 3 ends when both ends are creased (96.5 s); old step 5
 changes) is split into "flaps up into a diamond" and "flaps into front legs"; old step 7 (7 s, hands
 cover the paper, looked the same as step 6) is merged into "turn over and fold the body and head".
 Done frames: 46.5, 71.5, 95.5, 107.5, 115.5, 142.5, 166.5, 196.5, 225.5 s.
+
+12/12 night: 12 steps. No cap on the number of steps any more (현지). Long steps split where the
+paper reaches a shape a photo can tell apart, checked against the video's own diagram changes:
+flaps to center / front legs out; bottom collapse+flaps / back legs out; turn over + bottom point up /
+sides + head. Last step ends at 226.0 s (end card appears at 226.5 s). Action times all inside their
+step; action texts for steps 3 and 5 rewritten to match what the hands do.
+Known limit: steps 2 and 3 only leave creases, which a photo cannot show.

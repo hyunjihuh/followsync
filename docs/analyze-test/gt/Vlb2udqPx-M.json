@@ -105,8 +105,8 @@
   {
    "n": 6,
    "start": 116.5,
-   "end": 132.5,
-   "done": 131.5,
+   "end": 127.5,
+   "done": 126.75,
    "title": "Fold the top flaps up",
    "check": "camera",
    "orientation_matters": false,
@@ -123,7 +123,7 @@
   },
   {
    "n": 7,
-   "start": 132.5,
+   "start": 127.5,
    "end": 144.5,
    "done": 142.5,
    "title": "Fold the front legs out",
@@ -131,7 +131,7 @@
    "orientation_matters": false,
    "actions": [
     {
-     "t": 133.0,
+     "t": 128.0,
      "text": "Fold one front leg out"
     },
     {

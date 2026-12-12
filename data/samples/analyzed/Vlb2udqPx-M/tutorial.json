@@ -126,7 +126,7 @@
    "goal": "The two side flaps of the top diamond are each folded up along the center line; no legs stick out yet.",
    "completion_criteria": [],
    "start": 116.5,
-   "end": 132.5,
+   "end": 127.5,
    "ref_frames": [
     "/data/samples/analyzed/Vlb2udqPx-M/step-06-a.jpg",
     "/data/samples/analyzed/Vlb2udqPx-M/step-06-b.jpg",
@@ -149,7 +149,7 @@
    "title": "Fold the front legs out",
    "goal": "Two small points stick out at the top like front legs.",
    "completion_criteria": [],
-   "start": 132.5,
+   "start": 127.5,
    "end": 144.5,
    "ref_frames": [
     "/data/samples/analyzed/Vlb2udqPx-M/step-07-a.jpg",
@@ -158,7 +158,7 @@
    ],
    "actions": [
     {
-     "t": 133.0,
+     "t": 128.0,
      "text": "Fold one front leg out"
     },
     {

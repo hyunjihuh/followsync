@@ -425,11 +425,11 @@ export function setMode(health) {
 // Completion moment (12/12): the whole video glows green, a big check sits in the middle and a short
 // chime plays, so a finished step is felt without reading the small check on its card.
 let chimeCtx = null;
-function chime() {
+function chime(notes = [[880, 0], [1318.5, 0.12]]) {
   try {
     chimeCtx ??= new (window.AudioContext || window.webkitAudioContext)();
     const now = chimeCtx.currentTime;
-    [[880, 0], [1318.5, 0.12]].forEach(([freq, at]) => {
+    notes.forEach(([freq, at]) => {
       const osc = chimeCtx.createOscillator();
       const gain = chimeCtx.createGain();
       osc.type = "sine";
@@ -445,7 +445,33 @@ function chime() {
     /* Sound is optional. */
   }
 }
+// The whole tutorial is done (12/14, 현지): a "well done" card that stays until it is closed, with a short
+// rising chime and a burst of paper confetti.
+function finishCard() {
+  const stage = $("videoStage");
+  if (!stage) return;
+  stage.querySelector(".finish-card")?.remove();
+  const total = stage.closest("body")?.querySelectorAll("#steps li").length || 0;
+  const card = document.createElement("div");
+  card.className = "finish-card";
+  card.setAttribute("role", "status");
+  card.innerHTML = `<div class="finish-confetti" aria-hidden="true">${Array.from({ length: 28 }, (_, i) =>
+    `<i style="--x:${Math.round(Math.cos(i * 2.4) * (120 + (i % 5) * 30))}px;--y:${Math.round(Math.sin(i * 2.4) * (90 + (i % 4) * 25) - 40)}px;--r:${i * 47}deg;--d:${(i % 6) * 40}ms;--c:${["#22a55b", "#f5b400", "#3b82f6", "#ef4444", "#a855f7"][i % 5]}"></i>`).join("")}</div>
+    <div class="finish-check" aria-hidden="true">✓</div>
+    <div class="finish-title">Well done!</div>
+    <div class="finish-sub">${total ? `All ${total} steps complete` : "All steps complete"}</div>
+    <button type="button" class="finish-close">Close</button>`;
+  card.querySelector(".finish-close").onclick = () => card.remove();
+  stage.append(card);
+  chime([[784, 0], [988, 0.12], [1175, 0.24], [1568, 0.38]]);
+}
+
 export function celebrate(index, last) {
+  if (last) {
+    drawStepBorder(index, performance.now());
+    finishCard();
+    return;
+  }
   const stage = $("videoStage");
   const badge = $("completeBadge");
   if (!stage || !badge) return;

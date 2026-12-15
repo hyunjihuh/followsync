@@ -3,12 +3,13 @@ import { api } from "./api.js";
 import { Player } from "./player.js?v=two-layer";
 import { Camera } from "./camera.js";
 import { bindPhonePairing } from "./phone-pairing.js";
-import { Sync } from "./sync.js?v=1214a";
+import { Sync } from "./sync.js?v=1215a";
 import { bindDevPanel } from "./dev-settings.js";
 import { setHandMoveLimit } from "./work-motion.js";
-import { StudySession, downloadStudyReport } from "./study-session.js?v=1214a";
+import { StudySession, downloadStudyReport } from "./study-session.js?v=1215a";
+import { ScreenRecorder } from "./screen-recorder.js?v=1215a";
 import { StudyEvents } from "./study-events.js?v=two-layer";
-import * as ui from "./ui.js?v=1214a";
+import * as ui from "./ui.js?v=1215a";
 const $ = (id) => document.getElementById(id);
 const player = new Player("player");
 const camera = new Camera($("cam"), $("phonePreview"));
@@ -243,8 +244,15 @@ function exportStudy(report) {
   });
 }
 
+let screenRecorder = null;
+
 function endStudy(reason) {
-  const report = study.finish(reason, studyEvents.finish());
+  const recorder = screenRecorder;
+  screenRecorder = null;
+  recorder?.stop(); // logs "stopped" before the timeline is closed
+  const extra = studyEvents.finish();
+  if (recorder?.startedAt) extra.summary = { ...(extra.summary || {}), recording_started_at: recorder.startedAt };
+  const report = study.finish(reason, extra);
   if (!report) return;
   lastStudyReport = report;
   $("finishSession").hidden = true;
@@ -252,7 +260,16 @@ function endStudy(reason) {
   $("downloadStudyReport").textContent = report.checks.length || report.extraFiles?.length
     ? "Download last session ZIP"
     : "Download last session CSV";
-  exportStudy(report);
+  // Wait for the recorder to hand over its last chunk, then export once with the video inside.
+  void (recorder ? recorder.bytes() : Promise.resolve(null))
+    .catch(() => null)
+    .then((bytes) => {
+      if (bytes?.length) {
+        report.binaryFiles = [{ name: "screen-recording.webm", bytes }];
+        $("downloadStudyReport").textContent = "Download last session ZIP";
+      }
+      exportStudy(report);
+    });
 }
 
 function startOrResume() {
@@ -267,6 +284,11 @@ function startOrResume() {
   ui.resetLog();
   study.start({ participantId: $("participantId").value, tutorial });
   studyEvents.start(sync.opts.auto ? "Visual" : "Manual");
+  screenRecorder = new ScreenRecorder(
+    (detail) => studyEvents.add("system", "screen_recording", sync.step?.index ?? "", detail),
+    (on) => { $("recIndicator").hidden = !on; },
+  );
+  screenRecorder.start();
   $("finishSession").hidden = false;
 }
 

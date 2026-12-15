@@ -111,6 +111,8 @@ function csv(rows) {
 function exportBlob(report) {
   const summary = csv([report.summary]);
   const extra = (report.extraFiles || []).map((file) => ({ name: file.name, bytes: new TextEncoder().encode(csv(file.rows)) }));
+  // Already-encoded files such as the screen recording (screen-recorder.js) go into the ZIP as they are.
+  extra.push(...(report.binaryFiles || []));
   if (!report.checks.length && extra.length) {
     return studyZip([{ name: "session.csv", bytes: new TextEncoder().encode(summary) }, ...extra]);
   }
@@ -151,7 +153,7 @@ function download(report) {
   const url = URL.createObjectURL(exportBlob(report));
   const link = document.createElement("a");
   link.href = url;
-  const extension = report.checks.length || report.extraFiles?.length ? "zip" : "csv";
+  const extension = report.checks.length || report.extraFiles?.length || report.binaryFiles?.length ? "zip" : "csv";
   link.download = `followsync-study-${report.startedAt.replace(/[:.]/g, "-")}.${extension}`;
   document.body.append(link);
   link.click();

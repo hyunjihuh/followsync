@@ -1749,3 +1749,11 @@ body:not(.dev) .dev-only { display: none !important; }
   80% { opacity: 1; }
   100% { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; }
 }
+
+/* Screen recording of a user-test session (12/15). Fixed in a corner so showing it moves nothing. */
+.rec-indicator {
+  position: fixed; left: 12px; bottom: 12px; z-index: 50; pointer-events: none;
+  padding: 4px 10px; border-radius: 999px; background: #fff; color: #d92d20; border: 1px solid #f3b8b3;
+  font: 700 12px/1.4 system-ui, sans-serif; letter-spacing: .04em; box-shadow: 0 2px 8px rgba(0,0,0,.12);
+}
+.rec-indicator[hidden] { display: none; }

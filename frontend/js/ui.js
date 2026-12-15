@@ -420,6 +420,19 @@ export function setMode(health) {
   $("mode").title = health.mock
     ? "Mock checks and sample steps; not real AI evaluation."
     : "AI checks: " + health.check_model;
+  // Without an API key the server quietly fakes every check. Say so loudly, so a test
+  // is never run on fake checks by mistake (the 12/15 user test was).
+  document.getElementById("demoBanner")?.remove();
+  if (health.mock) {
+    const b = document.createElement("div");
+    b.id = "demoBanner";
+    b.className = "demo-banner";
+    b.setAttribute("role", "alert");
+    b.textContent =
+      "DEMO MODE - AI checks are OFF (no API key on this server). Results are fake. " +
+      "For user tests use https://followsync-rmpt.onrender.com/";
+    document.body.prepend(b);
+  }
 }
 
 // Completion moment (12/12): the whole video glows green, a big check sits in the middle and a short

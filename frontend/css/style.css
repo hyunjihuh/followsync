@@ -1762,3 +1762,7 @@ body:not(.dev) .dev-only { display: none !important; }
 .quick-pick { display: inline-flex; gap: 6px; margin-left: 8px; }
 .quick-pick button { font-size: 13px; padding: 7px 12px; white-space: nowrap; }
 .quick-pick button.active { background: #111; color: #fff; border-color: #111; }
+
+/* Loud warning when the server runs without an API key (mock checks) */
+.demo-banner { background: #d62828; color: #fff; font-weight: 700; font-size: 15px;
+  text-align: center; padding: 10px 16px; position: sticky; top: 0; z-index: 1000; }

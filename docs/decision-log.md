@@ -205,3 +205,7 @@
 ## 12/15 - Frog / Heart quick pick
 - Header gets two buttons, Frog and Heart, that load the study tutorials with one click (no link to paste). The loaded one is highlighted.
 - Why: the retest runs on the Render link with only these two videos; pasting links was a stumbling point.
+
+## 12/16 - Red DEMO MODE banner without an API key
+- When the server has no API key it silently fakes every check (mock). The page now shows a red banner across the top saying AI checks are off and pointing to the Render link.
+- Why: the 12/15 user test ran on localhost without a key and nobody noticed, because the app looked normal. Render has the key, so the banner never shows there.

@@ -3,13 +3,13 @@ import { api } from "./api.js";
 import { Player } from "./player.js?v=two-layer";
 import { Camera } from "./camera.js";
 import { bindPhonePairing } from "./phone-pairing.js";
-import { Sync } from "./sync.js?v=1215a";
+import { Sync } from "./sync.js?v=1215b";
 import { bindDevPanel } from "./dev-settings.js";
 import { setHandMoveLimit } from "./work-motion.js";
-import { StudySession, downloadStudyReport } from "./study-session.js?v=1215a";
-import { ScreenRecorder } from "./screen-recorder.js?v=1215a";
+import { StudySession, downloadStudyReport } from "./study-session.js?v=1215b";
+import { ScreenRecorder } from "./screen-recorder.js?v=1215b";
 import { StudyEvents } from "./study-events.js?v=two-layer";
-import * as ui from "./ui.js?v=1215a";
+import * as ui from "./ui.js?v=1215b";
 const $ = (id) => document.getElementById(id);
 const player = new Player("player");
 const camera = new Camera($("cam"), $("phonePreview"));
@@ -219,6 +219,7 @@ $("analyzeForm").onsubmit = async (e) => {
     const nextTutorial = await api.analyze(url);
     if (version !== loadVersion) return;
     await openTutorial(nextTutorial, version);
+    markQuickPick(nextTutorial.source.video_id);
     analyzeNote("");
     try {
       localStorage.setItem(
@@ -508,6 +509,7 @@ $("url").value = "https://www.youtube.com/watch?v=Vlb2udqPx-M";
     if (!saved || version !== loadVersion) return;
     $("url").value = saved.source.url;
     await openTutorial(saved, version);
+    markQuickPick(saved.source.video_id);
   } catch (error) {
     if (version === loadVersion)
       ui.setStatus(
@@ -555,6 +557,18 @@ function linkField(open) {
   $("url").select();
 }
 $("changeVideo").addEventListener("click", () => linkField(true));
+// The two study tutorials load with one click, no link to paste.
+document.querySelectorAll(".quick-pick [data-video]").forEach((b) =>
+  b.addEventListener("click", () => {
+    if ($("analyze").disabled) return;
+    $("url").value = "https://www.youtube.com/watch?v=" + b.dataset.video;
+    $("analyzeForm").requestSubmit();
+  }),
+);
+function markQuickPick(vid) {
+  document.querySelectorAll(".quick-pick [data-video]").forEach((b) =>
+    b.classList.toggle("active", b.dataset.video === vid));
+}
 $("url").addEventListener("keydown", (e) => {
   if (e.key === "Escape" && tutorial) { $("url").value = linkBefore; linkField(false); }
 });

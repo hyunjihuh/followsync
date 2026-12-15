@@ -201,3 +201,7 @@
 - 12/13 학(FSijU52XJ7w) 1회: A4로 정사각형 만들기(접고 자르고 펴기)가 단계로 들어감 → 앞쪽 6단계 안에 자르기가 있으면 거기까지(+바로 뒤 펴기) 준비로 보고 뺌. 아웃트로는 잘 빠짐. 완성 사진은 손에 들고 접는 구간에서 접는 중 사진이 많음.
 - 12/14 마지막 단계 완료 시 'Well done!' 완료 카드(컨페티+올라가는 차임, Close로 닫음) 추가 (현지 요청).
 - 12/15 사용자 테스트 화면 녹화 자동화: 세션 시작(Start following) 때 브라우저 화면 공유 창이 뜨고('이 탭' 선택), 세션 끝(Finish)에 녹화가 세션 ZIP 안 screen-recording.webm으로 들어감. 거절/미지원이면 녹화 없이 그대로 진행. 시작·종료 시각은 events.csv(screen_recording)와 session.csv(recording_started_at)에 남김. 녹화 중엔 왼쪽 아래 ● REC 표시.
+
+## 12/15 - Frog / Heart quick pick
+- Header gets two buttons, Frog and Heart, that load the study tutorials with one click (no link to paste). The loaded one is highlighted.
+- Why: the retest runs on the Render link with only these two videos; pasting links was a stumbling point.
